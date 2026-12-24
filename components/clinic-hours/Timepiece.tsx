@@ -1,3 +1,4 @@
+import { surfaceTexture } from "../three/surfaceTexture";
 import {
   memo,
   useMemo,
@@ -7,7 +8,7 @@ import {
   useLayoutEffect,
 } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Group, MathUtils, Vector2, DataTexture, RepeatWrapping } from "three";
+import { Group, MathUtils, Vector2 } from "three";
 import { gsap } from "@/lib/gsap";
 import {
   Dial,
@@ -29,11 +30,7 @@ function brushing() {
     data[i] = data[i + 1] = data[i + 2] = v;
     data[i + 3] = 255;
   }
-  const map = new DataTexture(data, 16, 256);
-  map.wrapS = map.wrapT = RepeatWrapping;
-  map.repeat.set(8, 1);
-  map.needsUpdate = true;
-  return map;
+  return surfaceTexture(data, 16, 256, 8);
 }
 
 const Housing = memo(function Housing({ bezel = false }: { bezel?: boolean }) {
@@ -124,8 +121,9 @@ function Glass({ small }: { small: boolean }) {
           opacity={0.039}
           depthWrite={false}
           roughness={0.09}
-          metalness={0.36}
-          clearcoat={0.52}
+          ior={1.52}
+          clearcoat={0.75}
+          clearcoatRoughness={0.06}
         />
       )}
     </mesh>

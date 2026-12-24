@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ArrowRight, CalendarDays, FolderClosed } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { editorial } from "@/app/fonts";
 import { APPOINTMENT_HREF } from "@/components/navigation/nav-items";
@@ -22,7 +22,9 @@ function Content({ service }: { service: Service }) {
   return (
     <>
       <div className="p-top">
-        <span className="p-num tabular-nums">{service.number}</span>
+        <span className="p-num tabular-nums">
+          <FolderClosed aria-hidden /> Service {service.number}
+        </span>
         <span className="p-icon">
           <Icon aria-hidden />
         </span>
@@ -61,6 +63,7 @@ export function ServiceDetails({ services, index, prevIndex, reduced, onSelect }
       }
       const q = gsap.utils.selector(now);
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.timeScale(2.5);
       if (out) {
         const o = gsap.utils.selector(out);
         tl.to(o(".p-num"), { autoAlpha: 0, y: -8, duration: 0.25, ease: "power2.in" }, 0)
@@ -99,7 +102,7 @@ export function ServiceDetails({ services, index, prevIndex, reduced, onSelect }
       <a href={APPOINTMENT_HREF} className="p-cta">
         <CalendarDays aria-hidden />
         Book Consultation
-        <ArrowRight aria-hidden className="p-cta-arrow" />
+        <ArrowUpRight aria-hidden className="p-cta-arrow" />
       </a>
 
       <div className="p-pager">
@@ -112,7 +115,12 @@ export function ServiceDetails({ services, index, prevIndex, reduced, onSelect }
           <span>Prev</span>
         </button>
         <span className="p-count tabular-nums" aria-hidden>
-          {service.number} / {String(n).padStart(2, "0")}
+          <span>{service.number} / {String(n).padStart(2, "0")}</span>
+          <span className="p-progress">
+            {services.map((item, i) => (
+              <i key={item.id} data-current={i === index} />
+            ))}
+          </span>
         </span>
         <button
           type="button"

@@ -21,12 +21,13 @@ function Letters({ word, gap }: { word: string; gap: number }) {
  * whole shaped words (never split into characters) so conjuncts and vowel
  * signs always render correctly.
  */
-export function BrandTypography() {
+export function BrandTypography({ animated = true }: { animated?: boolean }) {
+  const hide = animated ? { "data-intro-hide": "" } : {};
   return (
     <>
       <span
         data-brand="aastha"
-        data-intro-hide
+        {...hide}
         className="absolute flex whitespace-nowrap leading-none text-charcoal"
         style={{
           left: u(AASTHA.left),
@@ -41,7 +42,7 @@ export function BrandTypography() {
 
       <span
         data-brand="clinic"
-        data-intro-hide
+        {...hide}
         className="brand-clinic absolute flex whitespace-nowrap leading-none"
         style={{
           left: u(CLINIC.left),
@@ -56,7 +57,7 @@ export function BrandTypography() {
 
       <span
         data-brand="rule-left"
-        data-intro-hide
+        {...hide}
         className="absolute rounded-full bg-emerald"
         style={{
           left: u(RULES.left.left),
@@ -68,7 +69,7 @@ export function BrandTypography() {
       />
       <span
         data-brand="rule-right"
-        data-intro-hide
+        {...hide}
         className="absolute rounded-full bg-emerald"
         style={{
           left: u(RULES.right.left),
@@ -93,7 +94,7 @@ export function BrandTypography() {
       >
         <span
           data-brand="gujarati"
-          data-intro-hide
+          {...hide}
           className="flex whitespace-nowrap leading-none text-charcoal"
           style={{
             fontFamily: "var(--font-gujarati-brand), 'Noto Sans Gujarati', sans-serif",

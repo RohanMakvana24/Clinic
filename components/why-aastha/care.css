@@ -1,13 +1,13 @@
 .care {
   position: relative;
-  background: var(--ivory);
+  background: linear-gradient(var(--surface-desk), var(--ivory) var(--blend-depth));
   font-family: var(--font-manrope), sans-serif;
 }
 .care-stage {
   display: grid;
   grid-template-columns: 42% 58%;
   align-content: center;
-  padding: clamp(38px, 5svh, 80px) 0 clamp(22px, 3svh, 50px) 7%;
+  padding: clamp(38px, 5svh, 80px) 0 clamp(22px, 3svh, 50px) var(--page-inset);
   position: relative;
   isolation: isolate;
   overflow: clip;
@@ -32,8 +32,8 @@
   gap: 16px;
   text-transform: uppercase;
   font-weight: 800;
-  font-size: clamp(11px, 0.86vw, 16px);
-  letter-spacing: 0.19em;
+  font-size: var(--label-size);
+  letter-spacing: var(--label-tracking);
 }
 .care-heading p:first-child span:after {
   content: "";
@@ -43,18 +43,16 @@
 }
 .care-heading h2 {
   font-size: clamp(36px, 4.02vw, 78px);
-  line-height: 1.1;
-  letter-spacing: -0.045em;
-  margin: 1.35vw 0;
+  line-height: var(--title-leading);
+  letter-spacing: var(--title-tracking);
+  margin: var(--heading-gap) 0;
 }
 .care-heading b:last-child {
   color: var(--brand-emerald);
 }
 .care-heading p:last-child,
 #care-detail p {
-  font:
-    500 clamp(16px, 1.24vw, 23px) / 1.48 var(--font-figtree),
-    sans-serif;
+  font: var(--intro-font);
   color: var(--ink-soft);
   max-width: 43ch;
 }
@@ -221,11 +219,10 @@
   .care-stage {
     display: flex;
     flex-direction: column;
-    padding: 3rem 6% 1.8rem;
+    padding: var(--section-space) var(--page-gutter) 32px;
   }
   .care-heading h2 {
-    font-size: min(8.9vw, 64px);
-    margin: 16px 0;
+    font-size: min(var(--section-title), 8.9vw);
   }
   .care-art {
     width: 113.6%;
@@ -262,7 +259,7 @@
   }
   .care-heading p:last-child,
   #care-detail p {
-    font-size: clamp(16px, min(1.24vw, 2.22svh), 23px);
+    font-size: min(var(--intro-size), 2.22svh);
   }
   .care-list {
     margin: 2.6svh 0 2svh;

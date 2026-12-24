@@ -1,4 +1,5 @@
 "use client";
+import { surfaceTexture } from "../three/surfaceTexture";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import {
   Component,
@@ -9,8 +10,6 @@ import {
   type ReactNode,
 } from "react";
 import {
-  DataTexture,
-  RepeatWrapping,
   Mesh,
   MathUtils,
   PCFShadowMap,
@@ -47,11 +46,7 @@ function satin() {
     bytes[i] = bytes[i + 1] = bytes[i + 2] = v;
     bytes[i + 3] = 255;
   }
-  const t = new DataTexture(bytes, 64, 128);
-  t.wrapS = t.wrapT = RepeatWrapping;
-  t.repeat.set(22, 1);
-  t.needsUpdate = true;
-  return t;
+  return surfaceTexture(bytes, 64, 128, 22);
 }
 const views = [
   [-0.38, 1.76, 10.9],
@@ -179,12 +174,12 @@ function Artwork({
       >
         <meshPhysicalMaterial
           color="#007051"
-          metalness={0.18}
+          metalness={0.04}
           roughness={0.4}
           roughnessMap={fabric}
-          sheen={0.36}
+          sheen={0.58}
           sheenColor="#65ae91"
-          sheenRoughness={0.46}
+          sheenRoughness={0.38}
           clearcoat={0.09}
           clearcoatRoughness={0.42}
         />

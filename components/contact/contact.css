@@ -1,18 +1,17 @@
 .contact {
   position: relative;
   overflow: clip;
-  background: #f6f1e7;
+  background: var(--surface-contact);
   color: var(--brand-charcoal);
   font-family: var(--font-manrope), sans-serif;
-  padding: clamp(56px, 6vw, 110px) 0 clamp(32px, 3vw, 56px);
+  padding: var(--section-space) 0 calc(var(--section-space) * 0.6);
 }
 .contact-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: clamp(20px, 3vw, 56px);
-  max-width: 1480px;
+  width: calc(100% - 2 * var(--page-inset));
   margin: auto;
-  padding: 0 clamp(20px, 4vw, 64px);
 }
 .contact-intro {
   grid-column: 1 / -1;
@@ -30,9 +29,9 @@
   display: flex;
   align-items: center;
   gap: 1.25em;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
-  font-size: clamp(11px, 0.88vw, 15px);
+  font-size: var(--label-size);
   font-weight: 800;
 }
 .contact-intro p:first-child span:after {
@@ -42,10 +41,10 @@
   background: #6e897c;
 }
 .contact-intro h2 {
-  font-size: clamp(46px, 5.2vw, 100px);
-  letter-spacing: -0.048em;
-  line-height: 1.02;
-  margin: 0.2em 0;
+  font-size: var(--section-title);
+  letter-spacing: var(--title-tracking);
+  line-height: var(--title-leading);
+  margin: var(--heading-gap) 0;
 }
 .contact-intro h2 b {
   display: inline-block;
@@ -55,7 +54,7 @@
 }
 .contact-intro p:last-child {
   color: var(--ink-soft);
-  font-size: clamp(15px, 1.15vw, 20px);
+  font: var(--intro-font);
   max-width: 48ch;
 }
 

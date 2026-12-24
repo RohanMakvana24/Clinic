@@ -1,6 +1,6 @@
 .doctor-desk {
   position: relative;
-  background: #f5efe4;
+  background: var(--surface-desk);
   color: #18271f;
   text-align: center;
   font-family: var(--font-manrope), sans-serif;
@@ -11,7 +11,7 @@
   isolation: isolate;
 }
 .desk-heading {
-  padding: 3vw 4% 1.2vw;
+  padding: clamp(32px, 3vw, 56px) var(--page-gutter) var(--heading-gap);
   position: relative;
   z-index: 1;
   pointer-events: none;
@@ -29,8 +29,8 @@
   gap: 1.6em;
   text-transform: uppercase;
   font-weight: 800;
-  letter-spacing: 0.105em;
-  font-size: clamp(11px, 1.15vw, 22px);
+  letter-spacing: var(--label-tracking);
+  font-size: var(--label-size);
 }
 .desk-heading p:first-child span:before,
 .desk-heading p:first-child span:after {
@@ -40,22 +40,23 @@
   background: currentColor;
 }
 .desk-heading h2 {
-  font-size: clamp(33px, 5.44vw, 120px);
-  line-height: 1.19;
-  letter-spacing: -0.04em;
-  margin: 0.65vw 0;
+  font-size: var(--section-title);
+  line-height: var(--title-leading);
+  letter-spacing: var(--title-tracking);
+  margin: var(--heading-gap) 0;
 }
 .desk-heading em {
   font-style: normal;
   color: #05432c;
 }
 .desk-heading p:last-child {
-  font-weight: 550;
-  font-size: clamp(14px, 1.28vw, 26px);
+  font: var(--intro-font);
+  text-wrap: balance;
 }
 .desk-viewport {
   width: 100%;
   aspect-ratio: 1.78;
+  mask-image: linear-gradient(transparent, #000 9% 95%, transparent);
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -70,12 +71,9 @@
 [data-live="true"] .desk-heading {
   position: absolute;
   inset: 0 0 auto;
-  background: radial-gradient(
-    ellipse 46% 100% at center 35%,
-    #f7efe1eb 8%,
-    #f9f0e088 62%,
-    transparent
-  );
+  background:
+    linear-gradient(var(--surface-desk), transparent 40%),
+    radial-gradient(ellipse 46% 100% at center 35%, #f7efe1eb 8%, #f9f0e088 62%, transparent);
 }
 .desk-controls,
 .desk-controls button,
@@ -126,7 +124,8 @@
 }
 .desk-reading {
   max-width: 760px;
-  width: 92%;
+  width: calc(100% - 2 * var(--page-gutter));
+  font-size: var(--body-size);
   margin: 1rem auto 0;
   line-height: 1.65;
 }
@@ -183,7 +182,7 @@
   .desk-heading,
   [data-live="true"] .desk-heading {
     position: relative;
-    padding: 36px 5% 22px;
+    padding: var(--section-space) var(--page-gutter) 22px;
   }
   .desk-viewport {
     aspect-ratio: 1.38;
@@ -214,10 +213,6 @@
   .desk-controls button:first-child,
   .desk-controls button:nth-child(6) {
     flex: 0.55;
-  }
-  .desk-heading h2 {
-    font-size: 9.3vw;
-    margin: 12px 0;
   }
   .desk-heading p:last-child {
     max-width: 38ch;

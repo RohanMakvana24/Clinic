@@ -5,8 +5,11 @@
   min-height: calc(100svh - var(--nav-h));
   display: flex;
   flex-direction: column;
-  padding-bottom: 3vw;
-  background: linear-gradient(155deg, #fffdfa 30%, #eee6de);
+  padding-bottom: clamp(24px, 2.2vw, 40px);
+  background:
+    linear-gradient(to top, var(--surface-treatments), transparent var(--blend-depth)),
+    radial-gradient(ellipse at 78% 34%, #fffefb 2%, transparent 43%),
+    linear-gradient(152deg, #fffdf9 30%, #ede5dc);
   font-family: var(--font-manrope), sans-serif;
 }
 .hero-stage {
@@ -14,13 +17,13 @@
   display: flex;
   align-items: center;
   flex: 1;
-  min-height: 41vw;
+  min-height: min(40vw, 68svh);
 }
 .hero-art {
   position: absolute;
-  width: 68%;
+  width: min(66%, 109svh, 1160px);
   aspect-ratio: 1.56;
-  right: 0;
+  right: max(0px, (100% - 1920px) / 2);
   top: 50%;
   transform: translateY(-50%);
   mask-image:
@@ -28,6 +31,13 @@
     linear-gradient(transparent, #000 8% 90%, transparent);
   mask-composite: intersect;
   pointer-events: none;
+}
+@media (min-width: 1921px) {
+  .hero-art {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 16% 93%, transparent),
+      linear-gradient(transparent, #000 8% 90%, transparent);
+  }
 }
 /* Pre-rendered still of the same scene: shown until the live canvas paints,
    and as the fallback where WebGL is unavailable. */
@@ -69,7 +79,7 @@
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   font:
-    600 max(11px, 0.8vw) / 1 var(--font-figtree),
+    600 clamp(10px, 0.7vw, 14px) / 1 var(--font-figtree),
     sans-serif;
   color: #3d4547;
   pointer-events: none;
@@ -102,30 +112,41 @@
 .hero-copy {
   position: relative;
   z-index: 1;
-  margin-left: 8.5%;
-  padding: 3vw 0;
+  margin-left: var(--page-inset);
+  padding: clamp(32px, 4svh, 64px) 0;
 }
 .hero-kicker {
   display: flex;
   align-items: center;
   gap: 1em;
-  letter-spacing: 0.23em;
-  font-size: 1.04vw;
+  letter-spacing: var(--label-tracking);
+  font-size: var(--label-size);
   font-weight: 800;
   text-transform: uppercase;
   color: #42494a;
 }
-.hero-kicker:after {
-  content: "";
-  width: 8vw;
-  height: 1px;
-  background: #808987;
+.hero-kicker svg {
+  width: 4.25em;
+  stroke: var(--brand-emerald);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ready="true"] .hero-kicker svg {
+    animation: hero-trace 1.35s ease-out .2s both;
+  }
+  @keyframes hero-trace {
+    from { stroke-dashoffset: 100; }
+    to { stroke-dashoffset: 0; }
+  }
 }
 .hero-copy h1 {
-  font-size: 7.15vw;
+  font-size: clamp(48px, min(6vw, 11.8svh), 116px);
   letter-spacing: -0.048em;
   line-height: 0.96;
-  margin: 2vw 0 3.1vw;
+  margin: clamp(20px, 1.8vw, 32px) 0 clamp(24px, 2.25vw, 40px);
   color: #15262c;
 }
 .hero-copy h1 span {
@@ -151,24 +172,25 @@
 }
 .hero-description {
   font:
-    500 1.58vw/1.38 var(--font-figtree),
+    500 clamp(14px, 1.28vw, 22px)/1.38 var(--font-figtree),
     sans-serif;
   color: #45494b;
 }
 .hero-actions {
   display: flex;
   gap: 1vw;
-  margin-top: 3vw;
+  margin-top: clamp(24px, 2.4vw, 40px);
 }
 .hero-actions button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
-  border-radius: 4em;
+  border-radius: 12px;
   padding: 0 1.45em;
   height: 3.2em;
-  font-size: 1.1vw;
+  min-height: 44px;
+  font-size: clamp(12px, 0.98vw, 16px);
   font-weight: 800;
   cursor: pointer;
   transition: background 0.3s;
@@ -200,38 +222,55 @@
 .clinic-info {
   position: relative;
   display: grid;
-  grid-template-columns: 26fr 37fr 37fr;
-  margin: 0 7%;
-  padding: 1.7vw 0;
-  background: #fffdf9db;
-  border-radius: 1.6vw;
-  box-shadow: 0 14px 55px #54331b0c;
+  grid-template-columns: 25fr 38fr 37fr;
+  margin: 0 var(--page-inset);
+  padding: clamp(18px, 1.45vw, 25px) 0;
+  background: #fffefaeb;
+  border: 1px solid #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 15px 44px -22px #53381d33, 0 0 0 1px #43301a0a;
 }
-.clinic-info > div {
+.clinic-info > a {
   display: flex;
-  gap: 1.4vw;
-  padding: 0 2.25vw;
+  gap: clamp(10px, 1vw, 16px);
+  padding: 0 clamp(16px, 1.7vw, 28px);
   align-items: flex-start;
-  justify-content: center;
-  font-size: clamp(12px, 0.96vw, 19px);
-  line-height: 1.55;
-  font-weight: 550;
+  font: 500 clamp(13px, 1vw, 16px) / 1.45 var(--font-figtree), sans-serif;
+  color: var(--ink-soft);
 }
-.clinic-info > div + div {
-  border-left: 1px solid #20292c45;
+.clinic-info > a + a {
+  border-left: 1px solid var(--hairline);
+}
+.clinic-info > a:focus-visible {
+  outline: 2px solid var(--brand-emerald);
+  outline-offset: 3px;
+}
+.clinic-info > a span {
+  text-wrap: pretty;
 }
 .clinic-info strong {
   display: block;
-  font-size: 1.2em;
-  font-weight: 800;
+  margin-bottom: 4px;
+  font: 800 1.04em / 1.35 var(--font-manrope), sans-serif;
+  color: var(--brand-charcoal);
 }
 .clinic-info svg {
   flex: none;
-  width: 2.9vw;
-  height: auto;
-  stroke-width: 1.7;
   color: var(--brand-emerald);
-  margin-top: 0.22em;
+  stroke-width: 1.7;
+}
+.clinic-info svg:first-child {
+  width: clamp(36px, 3vw, 48px);
+  height: auto;
+  padding: 0.62em;
+  border-radius: 12px;
+  background: #eaf2eb;
+}
+.clinic-info svg:last-child {
+  margin-left: auto;
+  width: 1.1em;
+  height: 1.1em;
+  color: #5a7469;
 }
 @keyframes arrive {
   from {
@@ -294,20 +333,15 @@
 }
 @media (max-width: 1050px) {
   .hero-actions button {
-    font-size: 1.35vw;
+    font-size: max(11px, 1.2vw);
     padding: 0 1em;
   }
   .hero-description {
-    font-size: 1.85vw;
+    font-size: max(14px, 1.6vw);
   }
-  .hero-kicker {
-    font-size: 1.3vw;
-  }
-  .clinic-info {
-    margin: 0 4%;
-  }
-  .clinic-info > div {
+  .clinic-info > a {
     padding: 0 1.4vw;
+    gap: 8px;
   }
 }
 @media (max-width: 800px), (max-width: 1023px) and (orientation: portrait) {
@@ -320,25 +354,22 @@
     justify-content: center;
   }
   .hero-copy {
-    margin: 0 6%;
+    margin: 0 var(--page-gutter);
     padding: 36px 0 0;
   }
-  .hero-kicker {
-    font-size: clamp(10px, 2vw, 14px);
-  }
   .hero-copy h1 {
-    font-size: min(15vw, 92px);
+    font-size: min(13vw, 80px);
     margin: 20px 0 28px;
   }
   .hero-description {
-    font-size: clamp(14px, 4.2vw, 21px);
+    font-size: clamp(14px, 3.8vw, 18px);
   }
   .hero-actions {
     gap: 2vw;
     margin-top: 22px;
   }
   .hero-actions button {
-    font-size: clamp(11px, 3.2vw, 16px);
+    font-size: clamp(11px, 3vw, 14px);
     padding: 0 0.93em;
     height: 3.6em;
     gap: 0.45em;
@@ -347,6 +378,7 @@
     position: relative;
     top: auto;
     transform: none;
+    right: auto;
     width: 108%;
     margin: 0 -4% -2%;
     mask-image: linear-gradient(transparent, #000 10% 90%, transparent);
@@ -357,21 +389,18 @@
   }
   .clinic-info {
     display: block;
-    padding: 4px 6%;
-    border-radius: 22px;
+    padding: 2px 5%;
+    border-radius: 16px;
   }
-  .clinic-info > div {
+  .clinic-info > a {
     justify-content: flex-start;
-    gap: 16px;
-    padding: 17px 0;
-    font-size: 13px;
+    gap: 12px;
+    padding: 16px 0;
+    font-size: 14px;
   }
-  .clinic-info > div + div {
+  .clinic-info > a + a {
     border: 0;
     border-top: 1px solid #20292c22;
-  }
-  .clinic-info svg {
-    width: 29px;
   }
 }
 @media (max-width: 360px) {
@@ -497,7 +526,7 @@
   min-height: 1.5em;
   margin-top: 1.6vw;
   font:
-    600 max(12px, 0.9vw) / 1.2 var(--font-figtree),
+    600 clamp(12px, 0.8vw, 15px) / 1.2 var(--font-figtree),
     sans-serif;
   letter-spacing: 0.01em;
   color: #4b5254;
@@ -586,8 +615,8 @@
 .clinic-info:hover::after {
   opacity: 1;
 }
-.clinic-info > div {
-  transition: transform 0.5s var(--ease-out-quint);
+.clinic-info > a {
+  transition: color 0.5s var(--ease-out-quint);
 }
 .clinic-info svg {
   transition:
@@ -595,10 +624,13 @@
     color 0.3s;
 }
 @media (hover: hover) and (pointer: fine) {
-  .clinic-info > div:hover {
-    transform: translateY(-3px);
+  .clinic-info > a:hover {
+    color: var(--brand-emerald);
   }
-  .clinic-info > div:hover svg {
+  .clinic-info > a:hover svg:last-child {
+    transform: translate(2px, -2px);
+  }
+  .clinic-info > a:hover svg:first-child {
     transform: rotate(-8deg) scale(1.08);
   }
 }
@@ -606,7 +638,7 @@
 @media (max-width: 800px), (max-width: 1023px) and (orientation: portrait) {
   .open-status {
     margin-top: 18px;
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 

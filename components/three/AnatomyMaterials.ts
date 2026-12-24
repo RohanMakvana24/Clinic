@@ -49,7 +49,7 @@ export function createAnatomyMaterial(map: Texture | null, normalMap: Texture | 
   const material = new MeshStandardMaterial({
     map,
     normalMap,
-    roughness: 0.36,
+    roughness: 0.43,
     metalness: 0,
     transparent: true,
     depthWrite: true,
@@ -90,6 +90,11 @@ float aGlow = clamp(uNetwork + uPulse + aRegion * 1.2, 0.0, 1.0);
 vec3 bodyCol = mix(uBodyShade, uBody, shade);
 bodyCol = mix(bodyCol, uLymphLit, aRegion * 0.16);
 diffuseColor.rgb = mix(bodyCol, mix(uLymph, uLymphLit, aGlow), aLymph);`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+roughnessFactor = mix(roughnessFactor, 0.26, aLymph);`,
       )
       .replace(
         "#include <normal_fragment_maps>",

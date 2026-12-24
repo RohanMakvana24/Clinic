@@ -1,10 +1,11 @@
 "use client";
 
-import {AppointmentDialog} from "../clinic-hours/AppointmentDialog";
+import { AppointmentDialog } from "../clinic-hours/AppointmentDialog";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  ArrowUpRight,
   CalendarDays,
   CirclePlay,
   Clock,
@@ -42,7 +43,7 @@ function Actions() {
           </span>
         </button>
       </div>
-      <AppointmentDialog modal={modal}/>
+      <AppointmentDialog modal={modal} />
     </>
   );
 }
@@ -50,29 +51,32 @@ function Actions() {
 function ClinicInfo() {
   return (
     <div className="clinic-info">
-      <div>
-        <Stethoscope />
-        <p>
+      <a href="#about-doctor">
+        <Stethoscope aria-hidden />
+        <span>
           <strong>{clinic.doctor}</strong>
           {clinic.degree}
-        </p>
-      </div>
-      <div>
-        <Clock />
-        <p>
+        </span>
+        <ArrowUpRight aria-hidden />
+      </a>
+      <a href="#clinic-timings">
+        <Clock aria-hidden />
+        <span>
           <strong>Clinic Timings</strong>
-          {clinic.weekdays}
+          {clinic.weekdays.replace(/ (AM|PM)/g, "\u00a0$1")}
           <br />
-          {clinic.sunday}
-        </p>
-      </div>
-      <div>
-        <MapPin />
-        <p>
+          {clinic.sunday.replace(/ (AM|PM)/g, "\u00a0$1")}
+        </span>
+        <ArrowUpRight aria-hidden />
+      </a>
+      <a href="#contact">
+        <MapPin aria-hidden />
+        <span>
           <strong>Our Location</strong>
           {clinic.address}
-        </p>
-      </div>
+        </span>
+        <ArrowUpRight aria-hidden />
+      </a>
     </div>
   );
 }
@@ -209,7 +213,12 @@ export default function Hero() {
       <div className="hero-glow" aria-hidden />
       <div className="hero-stage">
         <div className="hero-copy">
-          <p className="hero-kicker">Aastha Clinic • Rajkot</p>
+          <p className="hero-kicker">
+            <svg viewBox="0 0 64 24" fill="none" aria-hidden>
+              <path d="M1 13h16l5-6 6 15 7-20 5 11h6l4-5 4 5h9" />
+            </svg>
+            Aastha Clinic · Rajkot
+          </p>
           <h1 className={editorial.className}>
             <span>
               <b>Care Begins</b>

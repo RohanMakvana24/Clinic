@@ -64,12 +64,30 @@ function useMagnetic(reduced: boolean) {
 
 export function Navbar() {
   const headerRef = useRef<HTMLElement>(null);
+  const links = useRef<HTMLUListElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const reduced = useReducedMotion();
   const active = useActiveSection(SECTION_IDS);
   const ctaRef = useMagnetic(reduced);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  // Follow the active label even when the font loads or the desktop menu reappears.
+  useEffect(() => {
+    const list = links.current!;
+    const item = list.querySelector<HTMLElement>('[aria-current="true"]')?.parentElement;
+    if (!item) return;
+    const position = () => {
+      if (!item.offsetWidth) return;
+      list.style.setProperty("--active-left", item.offsetLeft + "px");
+      list.style.setProperty("--active-width", item.offsetWidth + "px");
+    };
+    const observer = new ResizeObserver(position);
+    observer.observe(list);
+    observer.observe(item);
+    position();
+    return () => observer.disconnect();
+  }, [active]);
 
   // Compact state is written straight to the DOM — no re-render on scroll.
   useEffect(() => {
@@ -101,7 +119,7 @@ export function Navbar() {
 
       <nav
         aria-label="Primary"
-        className="site-nav relative mx-auto grid max-w-[1320px] grid-cols-[1fr_auto] items-center gap-6 px-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-10"
+        className="site-nav relative mx-auto grid grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]"
       >
         <a
           href="#home"
@@ -114,7 +132,7 @@ export function Navbar() {
           </span>
         </a>
 
-        <ul className="hidden items-center gap-7 lg:flex xl:gap-9">
+        <ul ref={links} className="nav-links hidden items-center gap-7 lg:flex xl:gap-9">
           {NAV_ITEMS.map((item) => {
             const current = active === item.id;
             return (
@@ -127,7 +145,6 @@ export function Navbar() {
                   }`}
                 >
                   {item.label}
-                  <span className="nav-active-dot" aria-hidden="true" />
                 </a>
               </li>
             );
@@ -145,11 +162,11 @@ export function Navbar() {
           >
             <span
               data-magnetic-inner
-              className="inline-flex items-center gap-2.5 rounded-full bg-emerald py-3 pl-6 pr-5 text-[14px] font-nav font-bold text-white shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_6px_18px_-10px_rgb(4_108_75/0.55)] transition-colors duration-300 group-hover:bg-[#035a3e]"
+              className="inline-flex items-center gap-2.5 rounded-full bg-emerald py-2 pl-5 pr-2 text-[14px] font-nav font-bold text-white shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_6px_18px_-10px_rgb(4_108_75/0.55)] transition-colors duration-300 group-hover:bg-[#035a3e]"
             >
               Book Appointment
-              <span className="grid size-6 place-items-center overflow-hidden rounded-full bg-white/14">
-                <ArrowUpRight className="cta-arrow size-3.5" strokeWidth={2.25} aria-hidden="true" />
+              <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white/15">
+                <ArrowUpRight className="cta-arrow size-4" strokeWidth={2.25} aria-hidden="true" />
               </span>
             </span>
           </a>

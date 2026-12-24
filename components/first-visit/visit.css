@@ -1,6 +1,6 @@
 .visit {
   position: relative;
-  background: #f7f1e5;
+  background: linear-gradient(var(--surface-hours), var(--surface-visit) var(--blend-depth));
   color: var(--brand-charcoal);
   font-family: var(--font-manrope), sans-serif;
 }
@@ -11,12 +11,12 @@
   position: relative;
   height: 100svh;
   min-height: 640px;
-  padding: calc(var(--nav-h) + 2vh) clamp(20px, 5vw, 96px) 3vh;
+  padding: calc(var(--nav-h) + 2vh) var(--page-gutter) 3vh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(24px, 4vw, 80px);
-  max-width: 1600px;
+  max-width: calc(var(--content-width) + 2 * var(--page-gutter));
   margin: auto;
   overflow: hidden;
 }
@@ -24,6 +24,7 @@
   content: "";
   position: absolute;
   inset: 0;
+  mask-image: linear-gradient(transparent, #000 18% 82%, transparent);
   background:
     radial-gradient(
       circle at calc(100% - var(--d) / 2 - 5vw) 55%,
@@ -56,9 +57,9 @@
   display: flex;
   align-items: center;
   gap: 1.2em;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
-  font-size: clamp(11px, 0.88vw, 15px);
+  font-size: var(--label-size);
   font-weight: 800;
 }
 .visit-eyebrow::after {
@@ -68,9 +69,9 @@
   background: #6e897c;
 }
 .visit-copy h2 {
-  font-size: clamp(40px, 4.4vw, 84px);
-  letter-spacing: -0.045em;
-  line-height: 1;
+  font-size: var(--section-title);
+  letter-spacing: var(--title-tracking);
+  line-height: var(--title-leading);
 }
 .visit-copy h2 em {
   font-style: normal;
@@ -123,7 +124,7 @@
   margin-top: 4px;
 }
 .visit-card > p {
-  font-size: clamp(14.5px, 1.05vw, 17px);
+  font-size: var(--body-size);
   line-height: 1.6;
   color: var(--ink-soft);
   margin: 14px 0 16px;
@@ -472,14 +473,17 @@
 /* ─────────────── Small screens ─────────────── */
 @media (max-width: 899px) {
   .visit-pin {
-    --d: min(80vw, 38svh);
+    /* Reserve room for the checklist, controls and fixed navbar. */
+    --d: clamp(132px, 100svh - 560px, min(78vw, 42svh));
+    height: auto;
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: repeat(4, auto);
+    align-content: center;
     align-items: start;
     justify-items: center;
     gap: 14px;
-    padding: calc(var(--nav-h) + 12px) 18px 34px;
-    min-height: 0;
+    padding: calc(var(--nav-h) + 12px) var(--page-gutter) 34px;
+    min-height: 100svh;
   }
   .visit-copy {
     display: contents;
@@ -488,12 +492,13 @@
     display: none;
   }
   .visit-copy h2 {
-    font-size: 30px;
+    font-size: clamp(30px, 5svh, var(--section-title));
     order: -2;
     text-align: center;
   }
   .visit-dial {
     order: -1;
+    margin-block: 6px;
   }
   .visit-card {
     width: 100%;
@@ -531,6 +536,48 @@
   .visit-demo {
     bottom: 10px;
     font-size: 10.5px;
+  }
+}
+@media (max-width: 389px), (max-width: 899px) and (max-height: 760px) {
+  .visit-pin {
+    --d: clamp(132px, 100svh - 585px, 72vw);
+    padding-top: calc(var(--nav-h-compact) + 6px);
+    padding-bottom: 40px;
+    gap: 8px;
+  }
+  .visit-dial {
+    margin-block: 12px;
+  }
+  .visit-card {
+    padding: 10px 12px;
+  }
+  .visit-card-head {
+    gap: 10px;
+  }
+  .visit-card h3 {
+    font-size: 23px;
+  }
+  .visit-card > p {
+    line-height: 1.4;
+  }
+  .visit-card ul button {
+    padding: 5px 8px;
+    gap: 8px;
+  }
+  .visit-ready {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .visit-ready a {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .visit-demo {
+    width: 90%;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+    bottom: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

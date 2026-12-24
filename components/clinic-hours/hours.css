@@ -1,16 +1,16 @@
 .hours {
   position: relative;
   overflow: clip;
-  background: #f9f6ef;
+  background: linear-gradient(var(--ivory), var(--surface-hours) var(--blend-depth));
   color: var(--brand-charcoal);
   font-family: var(--font-manrope), sans-serif;
-  padding: clamp(50px, 5vw, 96px) 0;
+  padding: var(--section-space) 0;
 }
 .hours-layout {
   display: grid;
-  grid-template-columns: 55% 38%;
+  grid-template-columns: 55% calc(45% - var(--page-inset));
   align-content: center;
-  max-width: 1920px;
+  max-width: calc(var(--content-width) + 2 * var(--page-gutter));
   margin: auto;
 }
 .hours-intro,
@@ -108,9 +108,9 @@
 }
 .hours-intro p:first-child span,
 .hours-now small {
-  letter-spacing: 0.16em;
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
-  font-size: clamp(11px, 0.88vw, 15px);
+  font-size: var(--label-size);
   font-weight: 800;
 }
 .hours-intro p:first-child span {
@@ -125,10 +125,10 @@
   background: #6e897c;
 }
 .hours-intro h2 {
-  font-size: clamp(52px, 5.5vw, 105px);
-  letter-spacing: -0.048em;
-  line-height: 1.02;
-  margin: 0.23em 0;
+  font-size: var(--section-title);
+  letter-spacing: var(--title-tracking);
+  line-height: var(--title-leading);
+  margin: var(--heading-gap) 0;
 }
 .hours-intro b:last-child,
 .hours-now time,
@@ -139,9 +139,7 @@
 .hours-intro p:last-of-type,
 .hours-status p {
   color: var(--ink-soft);
-  font:
-    500 clamp(16px, 1.25vw, 22px) / 1.48 var(--font-figtree),
-    sans-serif;
+  font: var(--intro-font);
   max-width: 45ch;
 }
 .hours-now,
@@ -168,7 +166,7 @@
   min-height: 3em;
 }
 .hours-status p {
-  font-size: clamp(14px, 1vw, 18px);
+  font-size: var(--body-size);
   max-width: none;
 }
 .hours-date {
@@ -283,7 +281,7 @@
 }
 @media (max-width: 1100px) {
   .hours-layout {
-    grid-template-columns: 51% 45%;
+    grid-template-columns: 51% calc(49% - var(--page-gutter));
   }
   .hours-row {
     gap: 8px;
@@ -293,14 +291,11 @@
   .hours-layout {
     display: flex;
     flex-direction: column;
-    width: min(88%, 600px);
+    width: min(calc(100% - 2 * var(--page-gutter)), 600px);
   }
   .hours-visual {
     width: 100vw;
     max-width: 640px;
-  }
-  .hours-intro h2 {
-    font-size: clamp(52px, 12.6vw, 78px);
   }
   .hours-art {
     mask-image: linear-gradient(transparent, #000 12% 88%, transparent);
@@ -326,9 +321,6 @@
   }
 }
 @media (max-width: 520px) {
-  .hours-layout {
-    width: 90%;
-  }
   .hours-row {
     font-size: 13px;
     gap: 7px;

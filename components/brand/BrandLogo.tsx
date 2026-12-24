@@ -7,25 +7,31 @@ import { DIVIDER, u } from "./geometry";
 type BrandLogoProps = {
   ref?: Ref<HTMLDivElement>;
   className?: string;
+  /** Set to false for static placements (e.g. footer) so the intro timeline only targets the navbar logo. */
+  animated?: boolean;
 };
 
 /**
  * The complete horizontal brand composition:
  * Medical icon → divider → AASTHA CLINIC → ECG line → Gujarati name.
  *
- * One DOM instance exists on the page. It lives in the navbar slot; during
- * the intro it is fitted to the centre of the viewport and then travels home
- * via GSAP Flip, so the loading logo *is* the navigation logo.
+ * The animated navbar instance is fitted to the centre of the viewport during
+ * the intro and travels home via GSAP Flip; static placements (e.g. footer)
+ * render the exact same composition without intro hooks.
  */
-export function BrandLogo({ ref, className = "" }: BrandLogoProps) {
+export function BrandLogo({ ref, className = "", animated = true }: BrandLogoProps) {
   return (
-    <div ref={ref} data-brand-logo className={`brand-logo ${className}`}>
+    <div
+      ref={ref}
+      {...(animated ? { "data-brand-logo": "" } : {})}
+      className={`brand-logo ${className}`}
+    >
       <span className="sr-only">Aastha Clinic</span>
       <div aria-hidden="true">
-        <MedicalIcon />
+        <MedicalIcon animated={animated} />
         <span
           data-brand="divider"
-          data-intro-hide
+          {...(animated ? { "data-intro-hide": "" } : {})}
           className="absolute rounded-full bg-emerald"
           style={{
             left: u(DIVIDER.left),
@@ -34,8 +40,8 @@ export function BrandLogo({ ref, className = "" }: BrandLogoProps) {
             height: u(DIVIDER.height),
           }}
         />
-        <BrandTypography />
-        <ECGLine />
+        <BrandTypography animated={animated} />
+        <ECGLine animated={animated} />
       </div>
     </div>
   );

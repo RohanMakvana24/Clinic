@@ -13,10 +13,38 @@
   --ink-soft: #4a5457;
   --hairline: rgb(31 40 42 / 0.08);
 
+  /* Shared text measure and rhythm. Pinned scenes constrain these to their viewport. */
+  --content-width: 1360px;
+  --page-gutter: max(20px, 5vw);
+  --page-inset: max(var(--page-gutter), (100% - var(--content-width)) / 2);
+  /* Shared edge colours keep adjoining backgrounds continuous across scroll pins. */
+  --blend-depth: clamp(80px, 16svh, 180px);
+  --surface-treatments: #f2ece4;
+  --surface-desk: #f5efe4;
+  --surface-hours: #f9f6ef;
+  --surface-visit: #f7f1e5;
+  --surface-contact: #f6f1e7;
+  --section-space: clamp(52px, 6vw, 96px);
+  --heading-gap: clamp(14px, 1.25vw, 20px);
+  --section-title: clamp(2.25rem, 4.65vw, 4.875rem);
+  --title-leading: 1.06;
+  --title-tracking: -0.04em;
+  --label-size: clamp(0.6875rem, 0.85vw, 0.8125rem);
+  --label-tracking: 0.16em;
+  --intro-size: clamp(1rem, 1.24vw, 1.25rem);
+  --intro-font: 500 var(--intro-size) / 1.5 var(--font-figtree), sans-serif;
+  --body-size: clamp(0.9375rem, 1.1vw, 1.0625rem);
+
   --nav-h: 72px;
   --nav-h-compact: 64px;
   --logo-h: 46px;
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 899px) {
+  :root {
+    --section-title: clamp(2.125rem, 9.5vw, 3rem);
+  }
 }
 
 @media (min-width: 640px) {
@@ -112,6 +140,7 @@ body {
 
 /* ───────────────────────── Navigation ───────────────────────── */
 .site-nav {
+  width: calc(100% - 2 * var(--page-inset));
   height: var(--nav-h);
   transition: height 0.45s var(--ease-out-quint);
 }
@@ -121,57 +150,61 @@ body {
 }
 
 .nav-bg {
-  transition:
-    background-color 0.45s var(--ease-out-quint),
-    backdrop-filter 0.45s var(--ease-out-quint);
+  background-color: #fffdf9;
+  border: 1px solid transparent;
+  border-bottom-color: var(--hairline);
+  transition: inset 0.45s var(--ease-out-quint), border-radius 0.45s var(--ease-out-quint),
+    box-shadow 0.45s ease, background-color 0.45s ease;
 }
 
 [data-scrolled="true"] .nav-bg {
-  background-color: rgb(250 248 244 / 0.82);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  backdrop-filter: saturate(1.4) blur(14px);
+  inset: 5px max(8px, var(--page-inset) - 26px);
+  border-radius: 18px;
+  border-color: rgb(47 64 55 / 0.12);
+  background-color: rgb(255 253 249 / 0.92);
+  backdrop-filter: saturate(1.25) blur(18px);
+  box-shadow: 0 8px 28px -12px rgb(28 51 39 / 0.22);
 }
 
-.nav-link {
+.nav-links {
   position: relative;
-  transition: color 0.3s ease;
+  isolation: isolate;
 }
-
-.nav-link::after {
+.nav-links::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -6px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: var(--brand-emerald);
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 0.45s var(--ease-out-quint);
+  left: -10px;
+  width: calc(var(--active-width, 0px) + 20px);
+  height: 100%;
+  z-index: -1;
+  border-radius: 12px;
+  background: #046c4b0e;
+  transform: translateX(var(--active-left, 0px));
+  opacity: 0;
 }
-
-.nav-link:hover::after,
-.nav-link:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left center;
+.nav-links:has([aria-current="true"])::before {
+  opacity: 1;
 }
-
-.nav-active-dot {
-  position: absolute;
-  left: 50%;
-  bottom: -12px;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  border-radius: 9999px;
-  background: var(--brand-emerald);
-  transform: scale(0);
-  transition: transform 0.4s var(--ease-out-quint);
+html[data-intro]:not(.intro-done) .nav-links::before {
+  opacity: 0;
 }
-
-.nav-link[aria-current="true"] .nav-active-dot {
-  transform: scale(1);
+.nav-link {
+  position: relative;
+  transition: color 0.25s ease;
+}
+.nav-link[aria-current="true"] {
+  color: var(--brand-emerald);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-links::before {
+    transition: transform 0.48s var(--ease-out-quint), width 0.4s var(--ease-out-quint), opacity 0.25s;
+  }
+}
+@media (max-width: 639px) {
+  [data-scrolled="true"] .nav-bg {
+    inset-block: 3px;
+    border-radius: 15px;
+  }
 }
 
 .cta-arrow {
@@ -301,5 +334,103 @@ html.menu-lock body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Animate only the copy. The pinned stages and WebGL canvases keep their
+   original coordinate systems and the navigation anchors stay in place. */
+@supports (view-timeline-name: --section) and (animation-range: cover 0% cover 40svh) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Anchor the timeline to the section, outside its clipped content. */
+    main > :is([data-section], .clinic-footer) {
+      view-timeline-name: --section;
+    }
+
+    :is(.visit-eyebrow, .visit-copy h2, .faq-head, .fcf-top) {
+      animation: section-arrive linear both;
+      animation-timeline: --section;
+      animation-range: cover 0% cover 38svh;
+    }
+
+    /* The desktop dial places the first-visit heading farther down the screen. */
+    @media (min-width: 900px) {
+      :is(.visit-eyebrow, .visit-copy h2) {
+        animation-range: cover 14svh cover 54svh;
+      }
+    }
+
+    :is(.svc-head, .desk-heading, .care-heading, .hours-intro, .contact-intro) {
+      animation: section-depart linear both;
+      animation-timeline: --section;
+      animation-range: cover 85svh cover 115svh;
+    }
+
+    :is(.faq-head, .fcf-top):focus-within {
+      animation: none;
+    }
+  }
+}
+
+@keyframes section-arrive {
+  from {
+    opacity: 0.35;
+    translate: 0 24px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes section-depart {
+  from { translate: none; }
+  to { translate: 0 -18px; }
+}
+
+/* Keep compact controls easy to tap on phones and touch tablets. */
+@media (max-width: 700px), (pointer: coarse) {
+  .svc-stage .svc-buttons button,
+  .p-pager button,
+  .visit-ready a,
+  .faq-related button,
+  .faq-ask,
+  .contact-line button,
+  .contact .rx-days button,
+  .contact .rx-sessions button,
+  .rx-again {
+    min-height: 44px;
+  }
+
+  .svc-stage .svc-buttons button,
+  .contact-line button,
+  .contact .rx-days button {
+    min-width: 44px;
+  }
+
+  .contact-line button {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .faq-ask {
+    margin-block: 14px 8px;
+  }
+
+  .fcf-cols .fcf-list li + li {
+    margin-top: 0;
+  }
+
+  .fcf-cols .fcf-ct {
+    margin-bottom: 4px;
+  }
+
+  .fcf-list .fcf-link,
+  .fcf-legal .fcf-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 }

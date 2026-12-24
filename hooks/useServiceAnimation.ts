@@ -62,7 +62,7 @@ export function useServiceAnimation(
         .fromTo(r, { v: 0 }, { v: 1, duration: 2.1, ease: "power2.inOut", onUpdate: wake }, 0.8)
         .from(q(".svc-tab"), { autoAlpha: 0, x: -18, duration: 0.6, stagger: 0.05 }, 1.0)
         .from(q(".svc-nav-note"), { autoAlpha: 0, duration: 0.6 }, 1.5)
-        .from(q(".svc-panel"), { autoAlpha: 0, y: 26, duration: 0.9 }, 1.35);
+        .from(q(".svc-panel"), { autoAlpha: 0, y: 10, duration: 0.9 }, 1.35);
 
       ScrollTrigger.create({
         trigger: section.current,

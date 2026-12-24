@@ -148,6 +148,7 @@ function World(props: DeskProps & { dpr: number; ready: () => void }) {
       <Environment frames={1} resolution={64}>
         <color attach="background" args={["#676251"]} />
         <Lightformer
+          color="#fff2df"
           position={[-5, 2, 0]}
           rotation-y={Math.PI / 2}
           scale={[5, 6, 1]}
@@ -160,6 +161,7 @@ function World(props: DeskProps & { dpr: number; ready: () => void }) {
           intensity={2}
         />
         <Lightformer
+          color="#e3efff"
           position={[0, 1, 5]}
           rotation-y={Math.PI}
           scale={[8, 2, 1]}
@@ -196,6 +198,7 @@ function World(props: DeskProps & { dpr: number; ready: () => void }) {
         <meshStandardMaterial
           color="#e6b083"
           map={wood}
+          roughness={0.82}
           roughnessMap={wood}
           bumpMap={wood}
           bumpScale={0.024}

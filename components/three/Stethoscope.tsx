@@ -3,11 +3,11 @@ import { useTexture } from "@react-three/drei";
 import { CatmullRomCurve3, Group, Vector2, Vector3 } from "three";
 
 type Point = [number, number, number];
-const steel = { color: "#d6d9da", metalness: 0.95, roughness: 0.165 };
+const steel = { color: "#d6d9da", metalness: 0.95, roughness: 0.14 };
 export const rubber = {
   color: "#00573f",
-  roughness: 0.31,
-  clearcoat: 0.12,
+  roughness: 0.39,
+  clearcoat: 0.07,
   clearcoatRoughness: 0.3,
 };
 const gasket = { color: "#112522", roughness: 0.48 };

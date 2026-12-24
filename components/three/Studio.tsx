@@ -19,7 +19,8 @@ export default function Studio({ small }: { small: boolean }) {
       <Environment resolution={small ? 64 : 128} frames={1}>
         <color attach="background" args={["#222524"]} />
         <Lightformer
-          intensity={3.3}
+          intensity={3.6}
+          color="#fff1dc"
           position={[0, 5, 0]}
           rotation-x={Math.PI / 2}
           scale={[8, 2, 1]}
@@ -31,10 +32,11 @@ export default function Studio({ small }: { small: boolean }) {
           scale={[3, 4, 1]}
         />
         <Lightformer
-          intensity={3}
+          intensity={4.2}
+          color="#dcecff"
           position={[5, 1, 0]}
           rotation-y={-Math.PI / 2}
-          scale={[2, 8, 1]}
+          scale={[1.4, 8, 1]}
         />
         <Lightformer intensity={3} position={[0, 1, -5]} scale={[9, 1, 1]} />
         <Lightformer
@@ -50,7 +52,7 @@ export default function Studio({ small }: { small: boolean }) {
           scale={[1, 5, 1]}
         />
         <Lightformer
-          intensity={2}
+          intensity={1.45}
           position={[0, -4, 0]}
           rotation-x={-Math.PI / 2}
           scale={[8, 8, 1]}
