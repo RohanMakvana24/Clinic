@@ -1,0 +1,622 @@
+.clinic-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: calc(100svh - var(--nav-h));
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 3vw;
+  background: linear-gradient(155deg, #fffdfa 30%, #eee6de);
+  font-family: var(--font-manrope), sans-serif;
+}
+.hero-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: 41vw;
+}
+.hero-art {
+  position: absolute;
+  width: 68%;
+  aspect-ratio: 1.56;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  mask-image:
+    linear-gradient(90deg, transparent, #000 16%),
+    linear-gradient(transparent, #000 8% 90%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+/* Pre-rendered still of the same scene: shown until the live canvas paints,
+   and as the fallback where WebGL is unavailable. */
+.hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/images/stethoscope-poster.webp) center/cover no-repeat;
+  transition: opacity 0.8s var(--ease-out-quint);
+}
+.hero-art[data-live="true"]::before {
+  opacity: 0;
+}
+.hero-canvas {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out-quint);
+}
+.hero-canvas:active {
+  cursor: grabbing;
+}
+[data-live="true"] .hero-canvas {
+  opacity: 1;
+}
+.drag-hint {
+  position: absolute;
+  right: 7%;
+  top: 9%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.55em 1em 0.55em 0.8em;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.72);
+  border: 1px solid rgb(31 40 42 / 0.08);
+  box-shadow: 0 8px 24px -14px rgb(43 32 24 / 0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font:
+    600 max(11px, 0.8vw) / 1 var(--font-figtree),
+    sans-serif;
+  color: #3d4547;
+  pointer-events: none;
+  animation: hint-in 0.8s var(--ease-out-quint) 1.2s both;
+  transition:
+    opacity 0.5s ease,
+    translate 0.5s var(--ease-out-quint);
+}
+.drag-hint svg {
+  width: 1.25em;
+  height: auto;
+  color: var(--brand-emerald);
+  animation: hint-nudge 2.6s ease-in-out 2s infinite;
+}
+.hero-art[data-dragged="true"] .drag-hint {
+  opacity: 0;
+  translate: 0 6px;
+}
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes hint-nudge {
+  0%, 60%, 100% { rotate: 0deg; }
+  20% { rotate: -14deg; }
+  40% { rotate: 10deg; }
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  margin-left: 8.5%;
+  padding: 3vw 0;
+}
+.hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  letter-spacing: 0.23em;
+  font-size: 1.04vw;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #42494a;
+}
+.hero-kicker:after {
+  content: "";
+  width: 8vw;
+  height: 1px;
+  background: #808987;
+}
+.hero-copy h1 {
+  font-size: 7.15vw;
+  letter-spacing: -0.048em;
+  line-height: 0.96;
+  margin: 2vw 0 3.1vw;
+  color: #15262c;
+}
+.hero-copy h1 span {
+  display: block;
+  overflow: hidden;
+  padding: 0.09em 0.07em 0.26em 0;
+  margin: -0.09em 0 -0.26em;
+}
+.hero-copy b {
+  display: block;
+  font-weight: 400;
+}
+.hero-copy em {
+  position: relative;
+  font-style: normal;
+  color: var(--brand-emerald);
+}
+.hero-copy em svg {
+  position: absolute;
+  width: 82%;
+  right: 5%;
+  bottom: 0;
+}
+.hero-description {
+  font:
+    500 1.58vw/1.38 var(--font-figtree),
+    sans-serif;
+  color: #45494b;
+}
+.hero-actions {
+  display: flex;
+  gap: 1vw;
+  margin-top: 3vw;
+}
+.hero-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  border-radius: 4em;
+  padding: 0 1.45em;
+  height: 3.2em;
+  font-size: 1.1vw;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.3s;
+  border: 1px solid #20292c40;
+}
+.hero-actions button:first-child {
+  background: var(--brand-emerald);
+  color: white;
+  border-color: transparent;
+}
+.hero-actions button:first-child:hover {
+  background: #034f38;
+}
+.hero-actions button:last-child:hover {
+  background: white;
+}
+.hero-actions button:focus-visible {
+  outline: 3px solid #087b60;
+  outline-offset: 4px;
+}
+.hero-actions svg {
+  width: 1.17em;
+  height: auto;
+  transition: translate 0.3s;
+}
+.hero-actions button:first-child:hover svg:last-child {
+  translate: 3px;
+}
+.clinic-info {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26fr 37fr 37fr;
+  margin: 0 7%;
+  padding: 1.7vw 0;
+  background: #fffdf9db;
+  border-radius: 1.6vw;
+  box-shadow: 0 14px 55px #54331b0c;
+}
+.clinic-info > div {
+  display: flex;
+  gap: 1.4vw;
+  padding: 0 2.25vw;
+  align-items: flex-start;
+  justify-content: center;
+  font-size: clamp(12px, 0.96vw, 19px);
+  line-height: 1.55;
+  font-weight: 550;
+}
+.clinic-info > div + div {
+  border-left: 1px solid #20292c45;
+}
+.clinic-info strong {
+  display: block;
+  font-size: 1.2em;
+  font-weight: 800;
+}
+.clinic-info svg {
+  flex: none;
+  width: 2.9vw;
+  height: auto;
+  stroke-width: 1.7;
+  color: var(--brand-emerald);
+  margin-top: 0.22em;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+@keyframes rise {
+  from {
+    translate: 0 125%;
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-js .clinic-hero[data-ready="false"] > * {
+    opacity: 0;
+  }
+  [data-ready="true"]
+    :is(
+      .hero-art,
+      .hero-kicker,
+      .hero-description,
+      .hero-actions button,
+      .open-status,
+      .clinic-info
+    ) {
+    animation: arrive 0.85s var(--ease-out-quint) both;
+  }
+  [data-ready="true"] h1 b {
+    animation: rise 0.95s var(--ease-out-quint) 0.1s both;
+  }
+  [data-ready="true"] h1 span + span b {
+    animation-delay: 0.2s;
+  }
+  [data-ready="true"] .hero-description {
+    animation-delay: 0.36s;
+  }
+  [data-ready="true"] em svg {
+    animation: draw 1.2s ease 0.5s both;
+  }
+  [data-ready="true"] .hero-actions button {
+    animation-delay: 0.55s;
+  }
+  [data-ready="true"] .hero-actions button + button {
+    animation-delay: 0.64s;
+  }
+  [data-ready="true"] .open-status {
+    animation-delay: 0.7s;
+  }
+  [data-ready="true"] .clinic-info {
+    animation-delay: 0.78s;
+  }
+}
+@media (max-width: 1050px) {
+  .hero-actions button {
+    font-size: 1.35vw;
+    padding: 0 1em;
+  }
+  .hero-description {
+    font-size: 1.85vw;
+  }
+  .hero-kicker {
+    font-size: 1.3vw;
+  }
+  .clinic-info {
+    margin: 0 4%;
+  }
+  .clinic-info > div {
+    padding: 0 1.4vw;
+  }
+}
+@media (max-width: 800px), (max-width: 1023px) and (orientation: portrait) {
+  .clinic-hero {
+    padding-bottom: 28px;
+  }
+  .hero-stage {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .hero-copy {
+    margin: 0 6%;
+    padding: 36px 0 0;
+  }
+  .hero-kicker {
+    font-size: clamp(10px, 2vw, 14px);
+  }
+  .hero-copy h1 {
+    font-size: min(15vw, 92px);
+    margin: 20px 0 28px;
+  }
+  .hero-description {
+    font-size: clamp(14px, 4.2vw, 21px);
+  }
+  .hero-actions {
+    gap: 2vw;
+    margin-top: 22px;
+  }
+  .hero-actions button {
+    font-size: clamp(11px, 3.2vw, 16px);
+    padding: 0 0.93em;
+    height: 3.6em;
+    gap: 0.45em;
+  }
+  .hero-art {
+    position: relative;
+    top: auto;
+    transform: none;
+    width: 108%;
+    margin: 0 -4% -2%;
+    mask-image: linear-gradient(transparent, #000 10% 90%, transparent);
+  }
+  .drag-hint {
+    right: 5%;
+    top: 3%;
+  }
+  .clinic-info {
+    display: block;
+    padding: 4px 6%;
+    border-radius: 22px;
+  }
+  .clinic-info > div {
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 17px 0;
+    font-size: 13px;
+  }
+  .clinic-info > div + div {
+    border: 0;
+    border-top: 1px solid #20292c22;
+  }
+  .clinic-info svg {
+    width: 29px;
+  }
+}
+@media (max-width: 360px) {
+  .hero-actions button:first-child svg:last-child {
+    display: none;
+  }
+}
+.hero-art > div {
+  position: absolute !important;
+  inset: 0;
+}
+@media (min-width: 1024px) {
+  .hero-stage:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      36deg,
+      transparent 58%,
+      #a0846a1a 60%,
+      transparent 63%,
+      transparent 72%,
+      #a0846a1a 74%,
+      transparent 77%
+    );
+    mask-image: linear-gradient(black, transparent 72%);
+  }
+}
+
+/* ───────────── Premium interaction layer ───────────── */
+
+/* Cursor light — a soft emerald bloom with a warm core that glides after the pointer. */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out-quint);
+  background:
+    radial-gradient(
+      34vw circle at var(--mx, 62%) var(--my, 42%),
+      rgb(255 255 255 / 0.55),
+      transparent 60%
+    ),
+    radial-gradient(
+      48vw circle at var(--mx, 62%) var(--my, 42%),
+      rgb(4 108 75 / 0.075),
+      transparent 65%
+    );
+}
+.clinic-hero[data-pointer="true"] .hero-glow {
+  opacity: 1;
+}
+.hero-stage {
+  z-index: 1;
+}
+
+/* Buttons: inner label carries the layout so magnetism never shifts the pill. */
+.hero-actions button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background 0.3s,
+    box-shadow 0.45s var(--ease-out-quint),
+    border-color 0.3s;
+}
+.btn-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  white-space: nowrap;
+  will-change: transform;
+}
+.hero-actions button:first-child {
+  box-shadow: 0 10px 26px -14px rgb(4 108 75 / 0.7);
+}
+.hero-actions button:first-child:hover {
+  box-shadow: 0 18px 36px -16px rgb(4 108 75 / 0.75);
+}
+/* Light sweep across the primary CTA */
+.hero-actions button:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.22) 50%,
+    transparent 65%
+  );
+  translate: -120% 0;
+  transition: translate 0.9s var(--ease-out-quint);
+}
+.hero-actions button:first-child:hover::after {
+  translate: 120% 0;
+}
+.hero-actions button:last-child:hover {
+  border-color: rgb(4 108 75 / 0.35);
+}
+.hero-actions button:last-child svg {
+  transition:
+    translate 0.3s,
+    scale 0.45s var(--ease-out-quint);
+}
+.hero-actions button:last-child:hover svg {
+  scale: 1.15;
+  color: var(--brand-emerald);
+}
+
+/* "Trust." underline redraws on hover */
+.hero-copy h1 em:hover svg {
+  animation: draw 0.9s var(--ease-out-quint) both;
+}
+
+/* Live open / closed status */
+.open-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 1.5em;
+  margin-top: 1.6vw;
+  font:
+    600 max(12px, 0.9vw) / 1.2 var(--font-figtree),
+    sans-serif;
+  letter-spacing: 0.01em;
+  color: #4b5254;
+}
+.open-status i {
+  position: relative;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #9aa19f;
+}
+.open-status[data-state="open"] {
+  color: var(--brand-emerald);
+}
+.open-status[data-state="open"] i {
+  background: #12a06e;
+}
+.open-status[data-state="open"] i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: beacon 2.2s var(--ease-out-quint) infinite;
+}
+@keyframes beacon {
+  from {
+    opacity: 0.55;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 3.2;
+  }
+}
+[data-active="false"] .open-status i::after {
+  animation-play-state: paused;
+}
+
+/* Info card: cursor-tracked emerald edge light + lifting items */
+.clinic-info {
+  isolation: isolate;
+  transition: box-shadow 0.6s var(--ease-out-quint);
+}
+.clinic-info::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    320px circle at var(--cx, -999px) var(--cy, -999px),
+    rgb(4 108 75 / 0.55),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.clinic-info::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--cx, -999px) var(--cy, -999px),
+    rgb(4 108 75 / 0.05),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.clinic-info:hover {
+  box-shadow: 0 22px 60px -18px #54331b26;
+}
+.clinic-info:hover::before,
+.clinic-info:hover::after {
+  opacity: 1;
+}
+.clinic-info > div {
+  transition: transform 0.5s var(--ease-out-quint);
+}
+.clinic-info svg {
+  transition:
+    transform 0.6s var(--ease-out-quint),
+    color 0.3s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .clinic-info > div:hover {
+    transform: translateY(-3px);
+  }
+  .clinic-info > div:hover svg {
+    transform: rotate(-8deg) scale(1.08);
+  }
+}
+
+@media (max-width: 800px), (max-width: 1023px) and (orientation: portrait) {
+  .open-status {
+    margin-top: 18px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow,
+  .clinic-info::before,
+  .clinic-info::after,
+  .hero-actions button::after,
+  .open-status i::after,
+  .drag-hint svg {
+    display: none;
+  }
+}

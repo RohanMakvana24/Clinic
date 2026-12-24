@@ -1,0 +1,303 @@
+.ft {
+  --gold: #d4b07a;
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, #17483a 0%, #0e2b23 70%), #0e2b23;
+  color: #efe6d4;
+  font-family: var(--font-manrope), sans-serif;
+  padding: clamp(56px, 6vw, 104px) clamp(20px, 5vw, 96px) 28px;
+}
+
+/* ─────────────── Call to action ─────────────── */
+.ft-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1440px;
+  margin: auto;
+}
+.ft-cta h2 {
+  font-size: clamp(38px, 4.6vw, 86px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  max-width: 13ch;
+  color: #fbf5ea;
+}
+.ft-cta em {
+  font-style: normal;
+  color: var(--gold);
+}
+.ft-book {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: 99px;
+  background: #fbf5ea;
+  color: #0e2b23;
+  font-weight: 800;
+  font-size: 15px;
+  transition:
+    transform 0.3s var(--ease-out-quint),
+    background 0.3s;
+}
+.ft-book:hover {
+  transform: translateY(-3px);
+  background: #fff;
+}
+.ft-book svg {
+  width: 19px;
+}
+
+/* ─────────────── Pulse wordmark ─────────────── */
+.ft-pulse {
+  --mx: 50%;
+  position: relative;
+  max-width: 1440px;
+  margin: clamp(28px, 4vw, 56px) auto 0;
+  display: grid;
+  place-items: center;
+  cursor: crosshair;
+  user-select: none;
+}
+.ft-word {
+  grid-area: 1 / 1;
+  font-size: clamp(96px, 21vw, 360px);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  color: transparent;
+  -webkit-text-stroke: 1px #3d6a5a;
+}
+/* A lit copy that shows only around the heartbeat. */
+.ft-word-lit {
+  color: #1f5a47;
+  -webkit-text-stroke: 1px #6fb894;
+  mask-image: radial-gradient(
+    circle at var(--mx) 50%,
+    #000 0,
+    #0000 clamp(80px, 12vw, 200px)
+  );
+}
+.ft-pulse svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 46%;
+  overflow: visible;
+}
+.ft-line,
+.ft-glow {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.ft-line {
+  stroke: #9ef0c6;
+  stroke-width: 2.5;
+}
+.ft-glow {
+  stroke: #4ee0a0;
+  stroke-width: 10;
+  opacity: 0.25;
+  filter: blur(6px);
+}
+
+/* ─────────────── Columns ─────────────── */
+.ft-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.3fr;
+  gap: clamp(28px, 4vw, 64px);
+  max-width: 1440px;
+  margin: clamp(32px, 4vw, 64px) auto 0;
+  padding-top: clamp(28px, 3vw, 48px);
+  border-top: 1px solid #ffffff1f;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ft-grid h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.ft-grid h3 svg {
+  width: 15px;
+}
+.ft-grid p,
+.ft-grid address {
+  color: #cfc5b1;
+  font-style: normal;
+}
+.ft-mark {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.ft-mark img {
+  background: #fbf5ea;
+  border-radius: 16px;
+  padding: 6px;
+}
+.ft-mark strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fbf5ea;
+  letter-spacing: 0.01em;
+}
+.ft-mark span {
+  font-family: var(--font-gujarati);
+  color: var(--gold);
+  font-size: 15px;
+}
+.ft-brand > p {
+  max-width: 34ch;
+  margin-bottom: 16px;
+}
+.ft-brand .open-status {
+  color: #efe6d4;
+}
+.ft-grid ul {
+  display: grid;
+  gap: 6px;
+}
+.ft-grid nav a {
+  position: relative;
+  color: #e6dcc7;
+  transition: color 0.25s;
+}
+.ft-grid nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease-out-quint);
+}
+.ft-grid nav a:hover {
+  color: #fff;
+}
+.ft-grid nav a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.ft-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-weight: 750;
+  color: #9ef0c6;
+}
+.ft-link svg {
+  width: 16px;
+  transition: transform 0.3s;
+}
+.ft-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ─────────────── Bottom bar ─────────────── */
+.ft-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  max-width: 1440px;
+  margin: clamp(36px, 4vw, 64px) auto 0;
+  padding-top: 22px;
+  border-top: 1px solid #ffffff1f;
+  font-size: 13px;
+  color: #a99f8b;
+}
+.ft-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  border: 1px solid #ffffff2e;
+  color: #efe6d4;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.ft-top svg {
+  width: 17px;
+}
+.ft-top:hover {
+  background: #ffffff12;
+  border-color: #ffffff55;
+}
+.ft-top:hover svg:last-child {
+  animation: ft-up 0.6s var(--ease-out-quint);
+}
+.ft-heart {
+  color: #ff8a80;
+  animation: ft-beat 1.2s ease-in-out infinite;
+}
+@keyframes ft-beat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  10% {
+    transform: scale(1.25);
+  }
+  25% {
+    transform: scale(1.12);
+  }
+}
+@keyframes ft-up {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.ft a:focus-visible,
+.ft button:focus-visible {
+  outline: 3px solid #9ef0c6;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  .ft-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .ft-grid {
+    grid-template-columns: 1fr;
+  }
+  .ft-cta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .ft-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-heart {
+    animation: none;
+  }
+}

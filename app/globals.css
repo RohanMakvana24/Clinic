@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Brand tokens ───────────────────────── */
+:root {
+  /* Sampled from the approved reference artwork */
+  --brand-charcoal: #1f282a;
+  --brand-emerald: #046c4b;
+  --brand-emerald-top: #047752;
+  --brand-emerald-bottom: #036542;
+
+  --ivory: #faf8f4;
+  --ivory-deep: #f3f0e9;
+  --ink-soft: #4a5457;
+  --hairline: rgb(31 40 42 / 0.08);
+
+  --nav-h: 72px;
+  --nav-h-compact: 64px;
+  --logo-h: 46px;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --nav-h: 84px;
+    --nav-h-compact: 70px;
+    --logo-h: 51px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --nav-h: 90px;
+    --nav-h-compact: 74px;
+    --logo-h: 56px;
+  }
+}
+
+@theme inline {
+  --color-ivory: var(--ivory);
+  --color-ivory-deep: var(--ivory-deep);
+  --color-charcoal: var(--brand-charcoal);
+  --color-emerald: var(--brand-emerald);
+  --color-emerald-top: var(--brand-emerald-top);
+  --color-emerald-bottom: var(--brand-emerald-bottom);
+  --color-ink-soft: var(--ink-soft);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-nav: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-gujarati: var(--font-gujarati-brand), "Noto Sans Gujarati", sans-serif;
+}
+
+html {
+  background: var(--ivory);
+  color: var(--brand-charcoal);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--ivory);
+  overflow-x: clip;
+}
+
+::selection {
+  background: rgb(4 108 75 / 0.16);
+}
+
+/* ───────────────────────── Brand logo ───────────────────────── */
+.brand-logo {
+  /* 1 reference unit = logo height / 556 (see components/brand/geometry.ts) */
+  --u: calc(var(--logo-h) / 556);
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(1885 * var(--u));
+  height: calc(556 * var(--u));
+  transform-origin: 0 0;
+  contain: layout style;
+}
+
+.brand-letter-clip {
+  display: inline-block;
+  /* clip only below the baseline box so letters can rise into view */
+  clip-path: inset(-0.4em -0.3em 0 -0.3em);
+}
+
+.brand-letter {
+  display: inline-block;
+  will-change: auto;
+}
+
+.brand-clinic .brand-letter {
+  background: linear-gradient(
+    180deg,
+    var(--brand-emerald-top) 12%,
+    #036c48 50%,
+    var(--brand-emerald-bottom) 88%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Compact (scrolled) navbar shrinks the logo with a transform, not layout */
+.brand-scaler {
+  display: block;
+  transform-origin: 0 50%;
+  transition: transform 0.45s var(--ease-out-quint);
+}
+
+[data-scrolled="true"] .brand-scaler {
+  transform: scale(0.86);
+}
+
+/* ───────────────────────── Navigation ───────────────────────── */
+.site-nav {
+  height: var(--nav-h);
+  transition: height 0.45s var(--ease-out-quint);
+}
+
+[data-scrolled="true"] .site-nav {
+  height: var(--nav-h-compact);
+}
+
+.nav-bg {
+  transition:
+    background-color 0.45s var(--ease-out-quint),
+    backdrop-filter 0.45s var(--ease-out-quint);
+}
+
+[data-scrolled="true"] .nav-bg {
+  background-color: rgb(250 248 244 / 0.82);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+
+.nav-link {
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--brand-emerald);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.45s var(--ease-out-quint);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.nav-active-dot {
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 9999px;
+  background: var(--brand-emerald);
+  transform: scale(0);
+  transition: transform 0.4s var(--ease-out-quint);
+}
+
+.nav-link[aria-current="true"] .nav-active-dot {
+  transform: scale(1);
+}
+
+.cta-arrow {
+  transition: transform 0.45s var(--ease-out-quint);
+}
+
+.cta:hover .cta-arrow,
+.cta:focus-visible .cta-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* Hamburger morph */
+.burger-line {
+  transition:
+    transform 0.45s var(--ease-out-quint),
+    opacity 0.25s ease;
+  transform-origin: center;
+}
+
+[aria-expanded="true"] .burger-line:nth-child(1) {
+  transform: translateY(4px) rotate(45deg);
+}
+
+[aria-expanded="true"] .burger-line:nth-child(2) {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+/* ───────────────────────── Intro states (pre-paint) ─────────────────────────
+ * <html data-intro> is written by an inline <head> script before first paint.
+ * These rules hold the initial hidden states so nothing flashes before the
+ * animation takes over. JS adds .intro-js when it takes control and
+ * .intro-done when finished; if JS never runs, the fail-safe keyframes reveal
+ * the site after a short delay so the loader can never block access.
+ */
+html.intro-lock,
+html.intro-lock body {
+  overflow: hidden;
+}
+
+html:not([data-intro="full"]) .brand-loader,
+html.intro-done .brand-loader {
+  display: none;
+}
+
+html[data-intro="full"]:not(.intro-done) [data-intro-hide] {
+  opacity: 0;
+}
+
+html[data-intro="short"]:not(.intro-done) [data-nav-reveal] {
+  opacity: 0;
+}
+
+html[data-intro="full"]:not(.intro-js) .brand-loader {
+  animation: intro-failsafe-hide 0.6s ease 4.5s forwards;
+}
+
+html[data-intro="full"]:not(.intro-js) [data-intro-hide],
+html[data-intro="short"]:not(.intro-js) [data-nav-reveal] {
+  animation: intro-failsafe-show 0.6s ease 4.5s forwards;
+}
+
+@keyframes intro-failsafe-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes intro-failsafe-show {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ───────────────────────── Loader ───────────────────────── */
+.brand-loader {
+  background:
+    radial-gradient(120% 90% at 50% 45%, var(--ivory) 0%, var(--ivory) 55%, var(--ivory-deep) 100%);
+}
+
+.loader-slot {
+  aspect-ratio: 1885 / 556;
+  width: min(86vw, 940px, calc(54svh * 1885 / 556));
+}
+
+@media (min-width: 640px) {
+  .loader-slot {
+    width: min(78vw, 940px, calc(54svh * 1885 / 556));
+  }
+}
+
+.ambient-ring {
+  border-radius: 9999px;
+  border: 1px solid rgb(4 108 75 / 0.075);
+}
+
+.ripple-ring {
+  border-radius: 9999px;
+  border: 1.5px solid rgb(4 108 75 / 0.5);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ───────────────────────── Page canvas ───────────────────────── */
+html {
+  scroll-behavior: smooth;
+}
+
+html.menu-lock,
+html.menu-lock body {
+  overflow: hidden;
+}
+
+[data-section] {
+  scroll-margin-top: var(--nav-h-compact);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
