@@ -11,6 +11,7 @@ type MobileMenuProps = {
   onClose: () => void;
   toggleRef: RefObject<HTMLButtonElement | null>;
   activeId: string;
+  hashPrefix?: string;
   reduced: boolean;
 };
 
@@ -21,7 +22,7 @@ const FOCUSABLE = "a[href], button:not([disabled])";
  * Keyboard: focus moves into the menu on open, Tab is trapped between the
  * toggle and the menu, Escape closes and focus returns to the toggle.
  */
-export function MobileMenu({ id, open, onClose, toggleRef, activeId, reduced }: MobileMenuProps) {
+export function MobileMenu({ id, open, onClose, toggleRef, activeId, hashPrefix = "", reduced }: MobileMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
 
@@ -128,7 +129,7 @@ export function MobileMenu({ id, open, onClose, toggleRef, activeId, reduced }: 
             return (
               <li key={item.id} data-menu-item className="border-b border-[var(--hairline)]">
                 <a
-                  href={`#${item.id}`}
+                  href={`${hashPrefix}#${item.id}`}
                   onClick={onClose}
                   aria-current={current ? "true" : undefined}
                   className="group flex items-baseline gap-4 py-5 outline-none focus-visible:text-emerald"

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { gsap } from "@/lib/gsap";
@@ -67,6 +68,8 @@ export function Navbar() {
   const links = useRef<HTMLUListElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const hashPrefix = pathname === "/" ? "" : "/";
   const reduced = useReducedMotion();
   const active = useActiveSection(SECTION_IDS);
   const ctaRef = useMagnetic(reduced);
@@ -122,7 +125,7 @@ export function Navbar() {
         className="site-nav relative mx-auto grid grid-cols-[1fr_auto] items-center gap-6 lg:grid-cols-[1fr_auto_1fr]"
       >
         <a
-          href="#home"
+          href={pathname === "/" ? "#home" : "/"}
           aria-label="Aastha Clinic — home"
           className="justify-self-start rounded-md outline-offset-4 focus-visible:outline-2 focus-visible:outline-emerald"
           onClick={closeMenu}
@@ -134,11 +137,11 @@ export function Navbar() {
 
         <ul ref={links} className="nav-links hidden items-center gap-7 lg:flex xl:gap-9">
           {NAV_ITEMS.map((item) => {
-            const current = active === item.id;
+            const current = pathname === "/" && active === item.id;
             return (
               <li key={item.id} data-nav-link data-nav-reveal data-intro-hide>
                 <a
-                  href={`#${item.id}`}
+                  href={`${hashPrefix}#${item.id}`}
                   aria-current={current ? "true" : undefined}
                   className={`nav-link block py-2 text-[14.5px] font-nav font-bold tracking-[0.005em] outline-offset-4 focus-visible:outline-2 focus-visible:outline-emerald ${
                     current ? "text-charcoal" : "text-ink-soft hover:text-emerald"
@@ -196,7 +199,8 @@ export function Navbar() {
         open={menuOpen}
         onClose={closeMenu}
         toggleRef={toggleRef}
-        activeId={active}
+        activeId={pathname === "/" ? active : ""}
+        hashPrefix={hashPrefix}
         reduced={reduced}
       />
     </header>

@@ -1,133 +1,177 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { Check, Copy, MapPin, MessageCircle, Phone } from "lucide-react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { gsap } from "@/lib/gsap";
+
+import { useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Calendar,
+  Check,
+  Clock,
+  Copy,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import { editorial } from "@/app/fonts";
+import { useISTTime } from "@/hooks/useISTTime";
 import { clinic } from "@/lib/clinic-data";
 import { availability } from "@/lib/clinic-schedule";
-import { useISTTime } from "@/hooks/useISTTime";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import PulseMap from "./PulseMap";
-import RxPad from "./RxPad";
 import "./contact.css";
 
 export default function ContactSection() {
-  const root = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
   const now = useISTTime();
   const status = now ? availability(now) : null;
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (reduced) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top 85%",
-            once: true,
-          },
-        })
-        .from(".contact-intro span", {
-          yPercent: 105,
-          opacity: 0,
-          stagger: 0.09,
-          duration: 0.8,
-          ease: "power3.out",
-        })
-        .from(
-          ".contact-lines > *, .rx",
-          { opacity: 0, y: 18, stagger: 0.08, duration: 0.6 },
-          0.4,
-        );
-    }, root);
-    return () => ctx.revert();
-  }, [reduced]);
-
   async function copyAddress() {
-    await navigator.clipboard.writeText("Aastha Clinic, " + clinic.address);
+    const text = `Aastha Clinic, ${clinic.address}`;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    window.setTimeout(() => setCopied(false), 1800);
   }
 
   return (
     <section
-      ref={root}
       id="contact"
       data-section
-      className="contact"
+      className="contact-editorial"
       aria-labelledby="contact-title"
     >
-      <div className="contact-layout">
-        <div className="contact-intro">
-          <p>
-            <span>08 / Contact</span>
-          </p>
-          <h2 id="contact-title" className={editorial.className}>
-            <b>
-              <span>Find your way</span>
-            </b>{" "}
-            <b>
-              <span>to care.</span>
-            </b>
-          </h2>
-          <p>
-            <span>
-              Pick where you are coming from and follow the pulse to Aastha
-              Clinic, then send your appointment request.
-            </span>
-          </p>
-        </div>
-
-        <PulseMap reduced={reduced} />
-
-        <div className="contact-side">
-          <div className="contact-lines">
-            <p className="contact-status" data-open={!!status?.active}>
-              <i aria-hidden />
-              {status ? status.title + " · " + status.message : "—"}
+      <div className="contact-shell">
+        <div className="contact-frame">
+          <header className="contact-header">
+            <div>
+              <p className="contact-eyebrow">08 / Contact & Location</p>
+              <h2
+                id="contact-title"
+                className={`contact-title ${editorial.className}`}
+              >
+                Find your way to <em>care.</em>
+              </h2>
+            </div>
+            <p className="contact-lede">
+              Located near Mayani Chowk on Chandreshnagar Main Road, Rajkot. Use
+              the live map for directions or prepare your appointment slip in
+              minutes.
             </p>
-            <div className="contact-line">
-              <MapPin />
-              <address>{clinic.address}</address>
-              <button onClick={copyAddress} aria-label="Copy address">
-                {copied ? <Check /> : <Copy />}
-              </button>
-            </div>
-            <div className="contact-buttons">
-              {clinic.phone ? (
-                <a href={"tel:+" + clinic.phone}>
-                  <Phone /> Call clinic
-                </a>
-              ) : (
-                <span aria-disabled>
-                  <Phone /> Call · soon
-                </span>
-              )}
-              {clinic.whatsapp ? (
-                <a
-                  href={"https://wa.me/" + clinic.whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle /> WhatsApp
-                </a>
-              ) : (
-                <span aria-disabled>
-                  <MessageCircle /> WhatsApp · soon
-                </span>
-              )}
-            </div>
+          </header>
+
+          <div className="contact-grid">
+            {/* ─── Left: Real Interactive Clinic Map ─── */}
+            <PulseMap />
+
+            {/* ─── Right: Clean Direct Details & Booking Studio Link ─── */}
+            <aside className="contact-panel" aria-label="Clinic details and booking">
+              <div className="contact-panel-top">
+                <p className="contact-status" data-open={Boolean(status?.active)}>
+                  <i aria-hidden />
+                  <span>
+                    {status
+                      ? `${status.title} · ${status.message}`
+                      : "Loading Rajkot clinic hours…"}
+                  </span>
+                </p>
+
+                <div className="contact-detail-list">
+                  <div className="contact-detail-row">
+                    <MapPin aria-hidden />
+                    <div className="contact-detail-body">
+                      <span className="contact-detail-label">Address</span>
+                      <address>{clinic.address}</address>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={copyAddress}
+                      aria-label={copied ? "Address copied" : "Copy clinic address"}
+                      className="contact-copy-btn"
+                    >
+                      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                    </button>
+                  </div>
+
+                  <div className="contact-detail-row">
+                    <Clock aria-hidden />
+                    <div className="contact-detail-body">
+                      <span className="contact-detail-label">Clinic Hours</span>
+                      <p>{clinic.weekdays}</p>
+                      <p>{clinic.sunday}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="contact-quick-row">
+                  {clinic.phone ? (
+                    <a href={`tel:+${clinic.phone}`} className="contact-quick-btn">
+                      <Phone aria-hidden />
+                      <span>Call clinic</span>
+                    </a>
+                  ) : (
+                    <span className="contact-quick-btn" aria-disabled>
+                      <Phone aria-hidden />
+                      <span>Call · soon</span>
+                    </span>
+                  )}
+                  {clinic.whatsapp ? (
+                    <a
+                      href={`https://wa.me/${clinic.whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="contact-quick-btn"
+                    >
+                      <MessageCircle aria-hidden />
+                      <span>WhatsApp</span>
+                    </a>
+                  ) : (
+                    <span className="contact-quick-btn" aria-disabled>
+                      <MessageCircle aria-hidden />
+                      <span>WhatsApp · soon</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Clean CTA card routing to dedicated /appointment studio */}
+              <div className="contact-book-card">
+                <div className="contact-book-head">
+                  <Calendar aria-hidden />
+                  <span>Ready to visit?</span>
+                </div>
+                <h3 className={editorial.className}>
+                  Prepare your appointment request.
+                </h3>
+                <p>
+                  Select your care concern, pick a morning or evening slot, and
+                  generate a printable or copyable request slip for{" "}
+                  {clinic.doctor}.
+                </p>
+                <Link href="/appointment" className="contact-book-cta">
+                  <span>Open Appointment Studio</span>
+                  <ArrowRight aria-hidden />
+                </Link>
+              </div>
+            </aside>
           </div>
-          <RxPad />
+
+          <footer className="contact-footer">
+            <p>
+              {clinic.doctor} · {clinic.degree} · Rajkot, Gujarat
+            </p>
+            <p>Demo content · Contact details await clinic confirmation.</p>
+          </footer>
         </div>
       </div>
-      <small className="contact-demo">
-        Demo content · Contact details await clinic confirmation.
-      </small>
     </section>
   );
 }

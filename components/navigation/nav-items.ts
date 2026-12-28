@@ -8,4 +8,4 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: "Contact", id: "contact" },
 ];
 
-export const APPOINTMENT_HREF = "#contact";
+export const APPOINTMENT_HREF = "/appointment";

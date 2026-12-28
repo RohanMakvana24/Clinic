@@ -257,7 +257,7 @@ export default function ReviewsSection() {
                 </p>
               </div>
               <div className="reviews-spotlight-actions">
-                <a href="#contact" className="reviews-cta">
+                <a href="/appointment" className="reviews-cta">
                   <span>Request appointment</span>
                   <ArrowRight aria-hidden />
                 </a>
@@ -282,7 +282,7 @@ export default function ReviewsSection() {
               <span aria-hidden>·</span>
               <span>Sample reviews awaiting clinic approval</span>
             </p>
-            <a href="#contact" className="reviews-link">
+            <a href="/appointment" className="reviews-link">
               <span>Book a consultation</span>
               <ArrowRight aria-hidden />
             </a>

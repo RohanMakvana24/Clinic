@@ -271,7 +271,7 @@ export default function FaqSection() {
                   )}
                 </p>
 
-                <a href="#contact" className="faq-rail-cta">
+                <a href="/appointment" className="faq-rail-cta">
                   <span>Still unsure? Ask the doctor</span>
                   <ArrowRight aria-hidden />
                 </a>
@@ -300,7 +300,7 @@ export default function FaqSection() {
                     >
                       Show all questions
                     </button>
-                    <a href="#contact" className="faq-rail-cta">
+                    <a href="/appointment" className="faq-rail-cta">
                       <span>Ask the doctor</span>
                       <ArrowRight aria-hidden />
                     </a>
@@ -391,7 +391,7 @@ export default function FaqSection() {
                                 ))}
                               </div>
 
-                              <a href="#contact" className="faq-ask-inline">
+                              <a href="/appointment" className="faq-ask-inline">
                                 <span>Ask about this</span>
                                 <ArrowRight aria-hidden />
                               </a>
