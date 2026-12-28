@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { BrandLoader } from "@/components/loading/BrandLoader";
-import { Navbar } from "@/components/navigation/Navbar";
-import { BrandTransitionProvider, IntroContent } from "@/components/providers/BrandTransitionProvider";
+import { SiteShell } from "@/components/providers/SiteShell";
 import { introModeScript } from "@/lib/intro";
 import { anekGujaratiBrand, figtree, manrope } from "./fonts";
 import "./globals.css";
@@ -28,11 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: introModeScript }} />
       </head>
       <body className="min-h-svh font-sans">
-        <BrandTransitionProvider>
-          <BrandLoader />
-          <Navbar />
-          <IntroContent>{children}</IntroContent>
-        </BrandTransitionProvider>
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

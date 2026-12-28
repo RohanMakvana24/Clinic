@@ -12,7 +12,7 @@ export const INTRO_STORAGE_KEY = "aastha:intro-seen";
 /** Hard ceiling: the overlay can never block the site longer than this. */
 export const INTRO_FAILSAFE_MS = 7000;
 
-export const introModeScript = `(function(){var d=document.documentElement,m="full";try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)m="reduced";else if(sessionStorage.getItem("${INTRO_STORAGE_KEY}"))m="short"}catch(e){}d.setAttribute("data-intro",m)})()`;
+export const introModeScript = `(function(){var d=document.documentElement;try{if(location.pathname.indexOf("/admin")===0){d.setAttribute("data-intro","admin");return}}catch(e){}var m="full";try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)m="reduced";else if(sessionStorage.getItem("${INTRO_STORAGE_KEY}"))m="short"}catch(e){}d.setAttribute("data-intro",m)})()`;
 
 export function readIntroMode(): IntroMode {
   const v = document.documentElement.getAttribute("data-intro");

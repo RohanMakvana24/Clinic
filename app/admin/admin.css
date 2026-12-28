@@ -1,0 +1,424 @@
+/* Isolated styling for /admin routes only. Scoped strictly under .admin-portal. */
+
+.admin-portal {
+  --admin-emerald-deep: #023b29;
+  --admin-emerald: #046c4b;
+  --admin-emerald-hover: #035a3e;
+  --admin-emerald-soft: #eef6f3;
+  --admin-ink: #162123;
+  --admin-ink-muted: #526063;
+  --admin-border: #dfe5e3;
+  --admin-surface: #ffffff;
+  --admin-surface-subtle: #f7f9f8;
+  --admin-danger: #b42318;
+  --admin-danger-bg: #fef3f2;
+  --admin-danger-border: #fecdca;
+
+  min-height: 100svh;
+  background-color: var(--admin-surface);
+  color: var(--admin-ink);
+  font-family: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Override public brand scaler/logo dimensions cleanly inside admin */
+.admin-portal .admin-brand-lockup .brand-logo {
+  --logo-h: 40px;
+}
+
+@media (min-width: 1024px) {
+  .admin-portal .admin-brand-lockup .brand-logo {
+    --logo-h: 42px;
+  }
+}
+
+/* Deep emerald architectural panel with subtle dot grid */
+.admin-portal .admin-brand-panel {
+  background-color: var(--admin-emerald-deep);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgb(6 125 87 / 0.55) 0%, transparent 48%),
+    radial-gradient(circle at 86% 88%, rgb(3 90 62 / 0.65) 0%, transparent 52%);
+}
+
+.admin-portal .admin-dot-pattern {
+  background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.75) 0%, rgb(0 0 0 / 0.25) 60%, transparent 100%);
+}
+
+.admin-portal .admin-grid-lines {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(circle at 75% 75%, rgb(0 0 0 / 0.85) 0%, transparent 70%);
+}
+
+/* Refined SVG pulse animation */
+@media (prefers-reduced-motion: no-preference) {
+  .admin-portal .admin-ecg-trace {
+    stroke-dasharray: 520;
+    stroke-dashoffset: 520;
+    animation: admin-ecg-draw 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .admin-portal .admin-modal-card {
+    animation: admin-modal-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .admin-portal .admin-backdrop {
+    animation: admin-fade-in 0.18s ease-out;
+  }
+}
+
+@keyframes admin-ecg-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes admin-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes admin-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Custom crisp checkbox styling */
+.admin-portal .admin-checkbox {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.5px solid #c3ceca;
+  background-color: #ffffff;
+  transition:
+    background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.admin-portal .admin-checkbox:checked {
+  background-color: var(--admin-emerald);
+  border-color: var(--admin-emerald);
+}
+
+.admin-portal .admin-checkbox:checked::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 1.9px solid #ffffff;
+  border-bottom: 1.9px solid #ffffff;
+  transform: rotate(-45deg) translate(0.5px, -0.5px);
+}
+
+.admin-portal .admin-checkbox:focus-visible {
+  outline: 2px solid rgb(4 108 75 / 0.38);
+  outline-offset: 2px;
+}
+
+/* Field input focus and error transition */
+.admin-portal .admin-input {
+  transition:
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-portal .admin-input:focus {
+  border-color: var(--admin-emerald);
+  box-shadow: 0 0 0 3.5px rgb(4 108 75 / 0.12);
+  outline: none;
+}
+
+.admin-portal .admin-input[aria-invalid="true"] {
+  border-color: var(--admin-danger);
+  background-color: #fffbfa;
+}
+
+.admin-portal .admin-input[aria-invalid="true"]:focus {
+  border-color: var(--admin-danger);
+  box-shadow: 0 0 0 3.5px rgb(180 35 24 / 0.11);
+}
+
+/* Refined primary button transition */
+.admin-portal .admin-btn-primary {
+  background-color: var(--admin-emerald);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.14) inset,
+    0 10px 22px -12px rgb(2 59 41 / 0.65);
+  transition:
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms ease;
+}
+
+.admin-portal .admin-btn-primary:hover:not(:disabled) {
+  background-color: var(--admin-emerald-hover);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.16) inset,
+    0 12px 24px -12px rgb(2 59 41 / 0.72);
+}
+
+.admin-portal .admin-btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+/* ───────────────────── Authenticated Admin Shell (Phase 1B) ───────────────────── */
+.admin-portal .admin-shell {
+  --admin-canvas: #f6f8fa;
+  --admin-line: #e5e9ec;
+  --admin-line-strong: #d5dcdf;
+  --admin-nav-active-bg: #edf6f2;
+  --admin-nav-hover-bg: #f3f6f5;
+  --admin-sidebar-w: 252px;
+  --admin-sidebar-w-collapsed: 72px;
+
+  min-height: 100svh;
+  background-color: var(--admin-canvas);
+}
+
+/* Subtle custom scrollbar inside sidebar */
+.admin-portal .admin-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.admin-portal .admin-sidebar-scroll:hover {
+  scrollbar-color: rgb(22 33 35 / 0.16) transparent;
+}
+
+.admin-portal .admin-sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.admin-portal .admin-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-portal .admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 9999px;
+}
+
+.admin-portal .admin-sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgb(22 33 35 / 0.16);
+}
+
+/* Smooth CSS grid collapse for navigation groups */
+.admin-portal .admin-group-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 210ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 170ms ease;
+}
+
+.admin-portal .admin-group-body[data-open="false"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.admin-portal .admin-group-inner {
+  overflow: hidden;
+}
+
+/* Smooth desktop sidebar width & main offset transitions */
+@media (min-width: 1024px) {
+  .admin-portal .admin-sidebar-desktop {
+    transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .admin-portal .admin-shell-main {
+    transition: padding-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Crisp collapsed-rail tooltip */
+.admin-portal .admin-tooltip-bubble {
+  animation: admin-tooltip-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes admin-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translate(-4px, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-portal .admin-sidebar-desktop,
+  .admin-portal .admin-shell-main,
+  .admin-portal .admin-group-body {
+    transition: none;
+  }
+
+  .admin-portal .admin-tooltip-bubble,
+  .admin-portal .admin-popover,
+  .admin-portal .admin-toast {
+    animation: none;
+  }
+}
+
+.admin-portal .admin-popover {
+  animation: admin-popover-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
+}
+
+@keyframes admin-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.admin-portal .admin-toast {
+  animation: admin-toast-in 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes admin-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-portal .admin-drawer-panel {
+    animation: admin-drawer-in 210ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes admin-drawer-in {
+  from {
+    transform: translateX(28px);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Printable summary & receipt styling */
+.admin-print-only {
+  display: none;
+}
+
+@media print {
+  .admin-print-hidden,
+  .admin-sidebar-desktop,
+  .admin-toast,
+  header {
+    display: none !important;
+  }
+
+  .admin-portal .admin-shell-main {
+    padding-left: 0 !important;
+  }
+
+  .admin-portal main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  body.admin-printing-receipt .admin-shell-main {
+    display: none !important;
+  }
+
+  .admin-print-only {
+    display: block !important;
+  }
+
+  body.admin-printing-receipt .admin-receipt-print-area {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    background: #ffffff !important;
+    padding: 24px !important;
+    display: block !important;
+  }
+
+  /* Phase 3E: Reusable Print Center real-dimension output */
+  body.admin-printing-center .admin-shell-main,
+  body.admin-printing-center .admin-sidebar-desktop,
+  body.admin-printing-center .print-controls-hidden {
+    display: none !important;
+  }
+
+  body.admin-printing-center .admin-print-center-overlay {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+
+  body.admin-printing-center .admin-print-workspace {
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body.admin-printing-center .admin-print-workspace > div {
+    display: block !important;
+  }
+
+  body.admin-printing-center .admin-print-workspace > div > div {
+    transform: none !important;
+  }
+
+  body.admin-printing-center .admin-print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-card-face {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
