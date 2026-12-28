@@ -2,7 +2,7 @@ import ClinicHours from "@/components/clinic-hours/ClinicHours";
 import ContactSection from "@/components/contact/ContactSection";
 import FaqSection from "@/components/faq/FaqSection";
 import Footer from "@/components/footer/Footer";
-import FirstVisit from "@/components/first-visit/FirstVisit";
+import ReviewsSection from "@/components/reviews/ReviewsSection";
 import WhyAastha from "@/components/why-aastha/WhyAastha";
 import DoctorDesk from "@/components/doctor/DoctorDesk";
 import Hero from "@/components/hero/Hero";
@@ -16,7 +16,7 @@ export default function Home() {
       <DoctorDesk />
       <WhyAastha />
       <ClinicHours />
-      <FirstVisit />
+      <ReviewsSection />
       <FaqSection />
       <ContactSection />
       <Footer />

@@ -1,0 +1,386 @@
+/* ─────────────── 06 / Patient Stories — Testimonials 02 Marquee ─────────────── */
+.reviews-section {
+  position: relative;
+  overflow-x: clip;
+  background: linear-gradient(
+    var(--surface-hours),
+    var(--surface-visit) var(--blend-depth),
+    var(--surface-visit)
+  );
+  color: var(--brand-charcoal);
+  font-family: var(--font-manrope), sans-serif;
+  padding-block: clamp(56px, 7vw, 96px);
+}
+
+.reviews-shell {
+  width: 100%;
+  max-width: calc(var(--content-width) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.reviews-frame {
+  position: relative;
+  border-inline: 1px solid #dfd3bc;
+  padding-block: clamp(28px, 3.8vw, 44px) clamp(24px, 3vw, 36px);
+}
+
+/* ─────────────── Header ─────────────── */
+.reviews-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: end;
+  padding-inline: clamp(18px, 2.5vw, 32px);
+  padding-bottom: clamp(22px, 3vw, 32px);
+}
+
+.reviews-heading-col {
+  display: grid;
+  gap: 10px;
+}
+
+.reviews-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  font-size: var(--label-size);
+  font-weight: 800;
+  color: var(--brand-charcoal);
+}
+
+.reviews-eyebrow::after {
+  content: "";
+  width: 4.5em;
+  height: 1px;
+  background: #6e897c;
+}
+
+.reviews-title {
+  font-size: clamp(2.25rem, 4.1vw, 4.1rem);
+  line-height: 1.04;
+  letter-spacing: var(--title-tracking);
+  text-wrap: balance;
+  color: var(--brand-charcoal);
+}
+
+.reviews-title em {
+  font-style: normal;
+  color: var(--brand-emerald);
+}
+
+.reviews-controls-col {
+  display: grid;
+  gap: 16px;
+}
+
+.reviews-subtitle {
+  font-size: clamp(0.95rem, 1.08vw, 1.05rem);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 56ch;
+}
+
+.reviews-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.reviews-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #efe7d8;
+  border: 1px solid #e1d5be;
+}
+
+.reviews-filter-btn {
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #535d58;
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--ease-out-quint),
+    color 0.18s var(--ease-out-quint);
+}
+
+.reviews-filter-btn:hover {
+  color: var(--brand-charcoal);
+}
+
+.reviews-filter-btn[aria-selected="true"] {
+  background: #fffdf8;
+  color: var(--brand-emerald);
+  box-shadow: 0 1px 3px rgb(31 40 42 / 0.08);
+}
+
+.reviews-pause-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid #d9cbb2;
+  background: #fffdf8;
+  color: var(--brand-charcoal);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.18s var(--ease-out-quint),
+    color 0.18s var(--ease-out-quint);
+}
+
+.reviews-pause-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.reviews-pause-btn:hover {
+  border-color: var(--brand-emerald);
+  color: var(--brand-emerald);
+}
+
+/* ─────────────── Full-bleed Architectural Marquee Band ─────────────── */
+.reviews-band,
+.reviews-divider-row,
+.reviews-rule {
+  position: relative;
+}
+
+.reviews-band::before,
+.reviews-band::after,
+.reviews-divider-row::before,
+.reviews-divider-row::after,
+.reviews-rule::before,
+.reviews-rule::after {
+  content: "";
+  position: absolute;
+  left: -100vw;
+  width: 200vw;
+  height: 1px;
+  background: #dfd3bc;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.reviews-band::before,
+.reviews-divider-row::before,
+.reviews-rule::before {
+  top: 0;
+}
+
+.reviews-band::after,
+.reviews-divider-row::after,
+.reviews-rule::after {
+  bottom: 0;
+}
+
+.reviews-band .rfm-initial-child-container,
+.reviews-band .rfm-marquee {
+  align-items: stretch !important;
+}
+
+.reviews-band .rfm-child {
+  display: flex;
+  align-items: stretch;
+}
+
+.reviews-divider-row,
+.reviews-gap-row {
+  height: 14px;
+  background: var(--surface-visit);
+}
+
+/* ─────────────── Spotlight Expanded Review Bar ─────────────── */
+.reviews-spotlight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 28px;
+  padding: 20px clamp(18px, 2.5vw, 32px);
+  background: #fffdf8;
+  border-bottom: 1px solid #dfd3bc;
+  animation: reviews-spotlight-in 0.28s var(--ease-out-quint) both;
+}
+
+@keyframes reviews-spotlight-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reviews-spotlight-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.reviews-spotlight-quote {
+  font-size: clamp(1.1rem, 1.55vw, 1.4rem);
+  line-height: 1.35;
+  color: var(--brand-charcoal);
+}
+
+.reviews-spotlight-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.reviews-spotlight-meta strong {
+  color: var(--brand-emerald);
+}
+
+.reviews-spotlight-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.reviews-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: var(--brand-emerald);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.18s var(--ease-out-quint);
+}
+
+.reviews-cta svg {
+  width: 15px;
+  height: 15px;
+}
+
+.reviews-cta:hover {
+  background: var(--brand-emerald-bottom);
+}
+
+.reviews-close-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid #dfd3bc;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    color 0.16s,
+    border-color 0.16s;
+}
+
+.reviews-close-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.reviews-close-btn:hover {
+  color: var(--brand-charcoal);
+  border-color: #bfa981;
+}
+
+/* ─────────────── Quiet Footer Strip ─────────────── */
+.reviews-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding-inline: clamp(18px, 2.5vw, 32px);
+  padding-top: 20px;
+}
+
+.reviews-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6b6355;
+}
+
+.reviews-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--brand-emerald);
+  white-space: nowrap;
+  transition: gap 0.18s var(--ease-out-quint);
+}
+
+.reviews-link svg {
+  width: 15px;
+  height: 15px;
+}
+
+.reviews-link:hover {
+  gap: 10px;
+}
+
+.reviews-section button:focus-visible,
+.reviews-section a:focus-visible {
+  outline: 2.5px solid var(--brand-emerald);
+  outline-offset: 2px;
+}
+
+/* ─────────────── Responsive ─────────────── */
+@media (max-width: 959px) {
+  .reviews-header {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .reviews-spotlight {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 639px) {
+  .reviews-filter-btn {
+    min-height: 40px;
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+
+  .reviews-pause-btn {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviews-spotlight {
+    animation: none;
+  }
+}

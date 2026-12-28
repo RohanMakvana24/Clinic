@@ -16,7 +16,7 @@ const columns = [
     title: "Your visit",
     links: [
       { label: "Book Appointment", href: APPOINTMENT_HREF },
-      { label: "Your First Visit", href: "#first-visit" },
+      { label: "Patient Reviews", href: "#reviews" },
       { label: "Questions", href: "#faq" },
       { label: "Get directions", href: directions },
     ],
