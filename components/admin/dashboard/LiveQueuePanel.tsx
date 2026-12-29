@@ -4,6 +4,13 @@ import { ArrowUpRight, Clock, ListOrdered, PhoneCall } from "lucide-react";
 import Link from "next/link";
 import { Button, EmptyState, PatientAvatar } from "@/components/admin/ui";
 import { formatTime } from "@/lib/admin-format";
+import {
+  formatTokenNumber,
+  getKolkataDateISO,
+  isHighPriority,
+  isTokenOnDate,
+  sortQueueTokens,
+} from "@/lib/admin-queue";
 import type { QueueToken } from "@/lib/admin-types";
 
 type LiveQueuePanelProps = {
@@ -22,10 +29,15 @@ export function LiveQueuePanel({
   onCallNext,
   onOpenPatient,
 }: LiveQueuePanelProps) {
-  const current = tokens.find((t) => t.status === "In Consultation") ?? null;
-  const waiting = tokens
-    .filter((t) => t.status === "Waiting")
-    .sort((a, b) => a.tokenNumber - b.tokenNumber);
+  const todayISO = getKolkataDateISO();
+  const todays = tokens.filter(
+    (t) => t.status !== "Cancelled" && isTokenOnDate(t, todayISO),
+  );
+  const current =
+    todays.find((t) => t.status === "In Consultation") ??
+    todays.find((t) => t.status === "Called") ??
+    null;
+  const waiting = sortQueueTokens(todays.filter((t) => t.status === "Waiting"));
   const nextFour = waiting.slice(0, 4);
 
   return (
@@ -67,7 +79,7 @@ export function LiveQueuePanel({
                 Current Token
               </span>
               <span className="font-mono text-[13px] font-bold text-[#046c4b] tabular-nums">
-                #{String(current.tokenNumber).padStart(2, "0")}
+                #{formatTokenNumber(current.tokenNumber)}
               </span>
             </div>
 
@@ -132,14 +144,14 @@ export function LiveQueuePanel({
                     className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
                   >
                     <span className="grid size-7 shrink-0 place-items-center rounded-md bg-[#f3f6f5] font-mono text-[11.5px] font-semibold text-[#2c383b] tabular-nums">
-                      #{String(token.tokenNumber).padStart(2, "0")}
+                      #{formatTokenNumber(token.tokenNumber)}
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-medium text-[#162123] hover:text-[#046c4b]">
                         {token.patientName}
                       </p>
                       <p className="truncate text-[11.5px] text-[#6d7a7d] tabular-nums">
-                        {token.priority === "Urgent" ? "Urgent · " : ""}
+                        {isHighPriority(token.priority) ? "Priority · " : ""}
                         {formatTime(token.checkedInAt)}
                       </p>
                     </div>
@@ -162,7 +174,7 @@ export function LiveQueuePanel({
         >
           {waiting.length === 0
             ? "No Patients Waiting"
-            : `Call Next (Token #${String(nextFour[0].tokenNumber).padStart(2, "0")})`}
+            : `Call Next (Token #${formatTokenNumber(nextFour[0].tokenNumber)})`}
         </Button>
       </div>
     </section>

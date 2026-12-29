@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { BillingOverviewClient } from "@/components/admin/billing/BillingOverviewClient";
 
-export const metadata: Metadata = { title: "Billing — Aastha Clinic Admin" };
+export const instant = false;
 
 export default function BillingPage() {
-  return <ModulePlaceholder href="/admin/billing" />;
+  return <BillingOverviewClient />;
 }

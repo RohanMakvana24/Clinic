@@ -10,7 +10,7 @@ import type {
 
 export type FormFieldProps = {
   label: string;
-  htmlFor: string;
+  htmlFor?: string;
   required?: boolean;
   hint?: string;
   error?: string;
@@ -97,7 +97,7 @@ export type SelectOption = {
 
 export type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
   invalid?: boolean;
-  options: SelectOption[];
+  options?: SelectOption[];
   placeholder?: string;
 };
 
@@ -105,6 +105,7 @@ export function Select({
   invalid,
   options,
   placeholder,
+  children,
   className = "",
   ...props
 }: SelectProps) {
@@ -120,11 +121,13 @@ export function Select({
             {placeholder}
           </option>
         )}
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-            {opt.label}
-          </option>
-        ))}
+        {options
+          ? options.map((opt) => (
+              <option key={opt.value} value={opt.value} disabled={opt.disabled}>
+                {opt.label}
+              </option>
+            ))
+          : children}
       </select>
       <ChevronDown
         className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[#6d7a7d]"

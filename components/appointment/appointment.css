@@ -1111,3 +1111,306 @@
     display: none !important;
   }
 }
+
+/* ─────────────── Phase 4C: Online Request Integration ─────────────── */
+.appt-slot-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  text-decoration: line-through;
+  background: #f1ece2;
+  border-color: #dfd5c2;
+  color: #7c7261;
+}
+
+.appt-slot-btn:disabled:hover {
+  transform: none;
+  border-color: #dfd5c2;
+}
+
+.appt-slot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11.5px;
+  color: #6b6355;
+  margin-top: 6px;
+}
+
+.appt-slot-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.appt-slot-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  border: 1px solid #d7c9ae;
+  background: #fffdf8;
+}
+
+.appt-slot-dot[data-kind="selected"] {
+  background: var(--brand-emerald);
+  border-color: var(--brand-emerald);
+}
+
+.appt-slot-dot[data-kind="unavailable"] {
+  background: #e9e2d4;
+  border-color: #d6cbb5;
+}
+
+.appt-gender-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.appt-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+}
+
+.appt-status-pill[data-tone="amber"] {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+.appt-status-pill[data-tone="blue"] {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+.appt-status-pill[data-tone="cyan"] {
+  background: #cffafe;
+  color: #155e75;
+  border-color: #67e8f9;
+}
+.appt-status-pill[data-tone="orange"] {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #fdba74;
+}
+.appt-status-pill[data-tone="purple"] {
+  background: #f3e8ff;
+  color: #6b21a8;
+  border-color: #d8b4fe;
+}
+.appt-status-pill[data-tone="emerald"] {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+.appt-status-pill[data-tone="red"] {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+.appt-status-pill[data-tone="gray"] {
+  background: #e5e7eb;
+  color: #374151;
+  border-color: #d1d5db;
+}
+
+.appt-ref-banner[data-tone="pending"] {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.appt-ref-banner[data-tone="confirmed"] {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.appt-ref-banner[data-tone="cancelled"] {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.appt-history-card {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.appt-history-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.appt-history-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #f2c9c5;
+  background: #fff5f5;
+  color: #a8442b;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.appt-history-cancel-btn:hover {
+  background: #fee2e2;
+}
+
+.appt-confirm-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #f2c9c5;
+  background: #fef2f2;
+  font-size: 11.5px;
+  color: #991b1b;
+}
+
+.appt-confirm-inline-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.appt-home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid #d7c9ae;
+  background: transparent;
+  color: var(--brand-charcoal);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.16s, color 0.16s;
+}
+
+.appt-home-link:hover {
+  border-color: var(--brand-emerald);
+  color: var(--brand-emerald);
+}
+
+/* Phase 4E Status Progress Indicator & History Timeline */
+.appt-status-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.appt-status-step {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+
+.appt-status-step-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: #e2d5bc;
+  transition: background-color 0.2s;
+}
+
+.appt-status-step[data-done="true"] .appt-status-step-bar {
+  background: var(--brand-emerald);
+}
+
+.appt-status-step[data-cancelled="true"] .appt-status-step-bar {
+  background: #dc2626;
+}
+
+.appt-status-step span {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #7c7261;
+  line-height: 1.15;
+}
+
+.appt-status-step[data-done="true"] span {
+  color: var(--brand-emerald);
+}
+
+.appt-history-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.appt-history-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #d7c9ae;
+  background: #fffdf8;
+  color: var(--brand-charcoal);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.appt-history-action-btn:hover {
+  border-color: var(--brand-emerald);
+  color: var(--brand-emerald);
+}
+
+.appt-public-timeline {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e6dbc5;
+  background: #fffdf8;
+}
+
+.appt-public-timeline-item {
+  display: grid;
+  gap: 1px;
+  padding-left: 10px;
+  border-left: 2px solid var(--brand-emerald);
+  font-size: 11px;
+  color: var(--brand-charcoal);
+}
+
+.appt-public-timeline-item small {
+  font-size: 10px;
+  color: #7c7261;
+}
+
+.appt-token-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #ebf3ee;
+  border: 1px solid #b6dac7;
+  color: var(--brand-emerald);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+

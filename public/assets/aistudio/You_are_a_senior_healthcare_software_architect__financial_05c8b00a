@@ -1,0 +1,61 @@
+﻿Continue our existing Aastha Clinic Management System.
+
+
+I have prepared the complete Phase 10 development requirements
+in the following Google Docs document:
+
+
+[PASTE GOOGLE DOCS LINK HERE]
+
+
+Read the entire document carefully, including all 67 sections.
+
+
+Implement all three subphases sequentially:
+
+
+Phase 10A — Medicine Master and Inventory Management
+Phase 10B — Suppliers, Purchases and Purchase Returns
+Phase 10C — Dispensing, Billing Integration and Stock Reports
+
+
+Inspect and reuse the existing Phase 7 medicine catalogue,
+prescriptions, Phase 8 billing functionality, Phase 9 printing
+system and centralized demo storage.
+
+
+Preserve all existing functionality and demonstration records.
+
+
+Pay special attention to:
+
+
+- Independent homeopathy potency-wise inventory.
+- Batch and expiry tracking.
+- Purchase receipt stock updates.
+- Prevention of duplicate stock deductions.
+- Partial dispensing.
+- Supplier outstanding calculations.
+- Prescription and billing synchronization.
+- All 25 test scenarios in Section 63.
+
+
+Implement directly in the current project.
+
+
+Do not provide only a development plan.
+
+
+If you cannot access the Google Docs document, inform me before
+modifying the project. Do not guess its contents.
+
+
+If execution limits interrupt implementation, preserve completed
+work and report exactly where to continue.
+
+
+Run relevant tests, inventory calculations, lint, type checking
+and production build.
+
+
+Complete Phase 10 only. Do not start Phase 11.

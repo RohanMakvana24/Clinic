@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Download,
   Eye,
+  FileCheck2,
   FileText,
   FlaskConical,
   FolderOpen,
@@ -291,13 +292,20 @@ export function CentralDocumentsClient() {
           </p>
         </div>
 
-        <Button
-          icon={Upload}
-          onClick={() => setUploadOpen(true)}
-          className="h-9 self-start sm:self-auto"
-        >
-          Upload Document
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <Link href="/admin/certificates">
+            <Button variant="secondary" icon={FileCheck2} className="h-9">
+              Certificates &amp; Letters
+            </Button>
+          </Link>
+          <Button
+            icon={Upload}
+            onClick={() => setUploadOpen(true)}
+            className="h-9"
+          >
+            Upload Document
+          </Button>
+        </div>
       </header>
 
       {/* 4 Summary Cards */}

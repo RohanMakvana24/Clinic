@@ -5,12 +5,16 @@ import { useSyncExternalStore } from "react";
 export type PrintDocType =
   | "id-card"
   | "registration-slip"
+  | "token-slip"
+  | "appointment-request-slip"
+  | "appointment-slip"
+  | "daily-register"
   | "registration-form"
   | "case-paper"
   | "patient-summary"
   | "patient-list";
 
-export type PaperSize = "A4" | "A5" | "THERMAL_80" | "CARD_CR80";
+export type PaperSize = "A4" | "A5" | "A6" | "THERMAL_80" | "CARD_CR80";
 export type PageOrientation = "portrait" | "landscape";
 export type ColorMode = "color" | "monochrome";
 export type HeaderAlign = "left" | "center" | "right";
@@ -61,11 +65,14 @@ export type PrintTemplateConfig = {
 
 export type PrintPreferencesState = {
   defaultDocType: PrintDocType;
-  templates: Record<Exclude<PrintDocType, "patient-list">, PrintTemplateConfig>;
+  templates: Record<
+    Exclude<PrintDocType, "patient-list" | "daily-register">,
+    PrintTemplateConfig
+  >;
 };
 
 export const PRINT_TEMPLATE_META: ReadonlyArray<{
-  id: Exclude<PrintDocType, "patient-list">;
+  id: Exclude<PrintDocType, "patient-list" | "daily-register">;
   title: string;
   subtitle: string;
   supportedPapers: PaperSize[];
@@ -84,6 +91,27 @@ export const PRINT_TEMPLATE_META: ReadonlyArray<{
     subtitle: "Compact visit & token slip for A5 or 80mm thermal printers",
     supportedPapers: ["THERMAL_80", "A5"],
     tag: "80mm / A5",
+  },
+  {
+    id: "token-slip",
+    title: "Queue Token Slip",
+    subtitle: "Compact queue token printout for 80mm thermal or A6 printers",
+    supportedPapers: ["THERMAL_80", "A6"],
+    tag: "80mm / A6",
+  },
+  {
+    id: "appointment-request-slip",
+    title: "Appointment Request Slip",
+    subtitle: "Pending booking acknowledgement with reference QR code",
+    supportedPapers: ["A5", "THERMAL_80", "A4"],
+    tag: "A5 / 80mm",
+  },
+  {
+    id: "appointment-slip",
+    title: "Confirmed Appointment Slip",
+    subtitle: "Confirmed visit & token slip with QR & arrival instructions",
+    supportedPapers: ["A5", "THERMAL_80", "A4"],
+    tag: "A5 / 80mm",
   },
   {
     id: "registration-form",
@@ -111,6 +139,10 @@ export const PRINT_TEMPLATE_META: ReadonlyArray<{
 export const ALL_PRINT_DOC_LABELS: Record<PrintDocType, string> = {
   "id-card": "Patient ID Card",
   "registration-slip": "Registration Slip",
+  "token-slip": "Queue Token Slip",
+  "appointment-request-slip": "Appointment Request Slip",
+  "appointment-slip": "Confirmed Appointment Slip",
+  "daily-register": "Daily Appointment Register",
   "registration-form": "Patient Registration Form",
   "case-paper": "Case Registration Paper",
   "patient-summary": "Patient Summary",
@@ -120,6 +152,7 @@ export const ALL_PRINT_DOC_LABELS: Record<PrintDocType, string> = {
 export const PAPER_SIZE_LABELS: Record<PaperSize, string> = {
   A4: "A4 (210 × 297 mm)",
   A5: "A5 (148 × 210 mm)",
+  A6: "A6 (105 × 148 mm)",
   THERMAL_80: "80mm Thermal Roll",
   CARD_CR80: "ID Card (85.6 × 53.98 mm)",
 };
@@ -172,6 +205,66 @@ export const DEFAULT_PRINT_PREFERENCES: PrintPreferencesState = {
       fontScale: "normal",
       signatureSpaceMm: 10,
       colorMode: "monochrome",
+      prePrintedLetterhead: false,
+      prePrintedHeaderMm: 24,
+      prePrintedFooterMm: 12,
+      cardOrientation: "horizontal",
+      cardSide: "both",
+      blankForm: false,
+      summarySections: { ...DEFAULT_SUMMARY_SECTIONS },
+    },
+    "token-slip": {
+      docType: "token-slip",
+      paperSize: "THERMAL_80",
+      orientation: "portrait",
+      margins: { top: 4, right: 4, bottom: 4, left: 4 },
+      showLetterhead: true,
+      showLogo: true,
+      headerAlign: "center",
+      footerText: "Please wait for your token to be called.",
+      fontScale: "normal",
+      signatureSpaceMm: 8,
+      colorMode: "monochrome",
+      prePrintedLetterhead: false,
+      prePrintedHeaderMm: 20,
+      prePrintedFooterMm: 10,
+      cardOrientation: "horizontal",
+      cardSide: "both",
+      blankForm: false,
+      summarySections: { ...DEFAULT_SUMMARY_SECTIONS },
+    },
+    "appointment-request-slip": {
+      docType: "appointment-request-slip",
+      paperSize: "A5",
+      orientation: "portrait",
+      margins: { top: 8, right: 8, bottom: 8, left: 8 },
+      showLetterhead: true,
+      showLogo: true,
+      headerAlign: "center",
+      footerText: "Pending confirmation — Aastha Clinic, Rajkot.",
+      fontScale: "normal",
+      signatureSpaceMm: 8,
+      colorMode: "color",
+      prePrintedLetterhead: false,
+      prePrintedHeaderMm: 24,
+      prePrintedFooterMm: 12,
+      cardOrientation: "horizontal",
+      cardSide: "both",
+      blankForm: false,
+      summarySections: { ...DEFAULT_SUMMARY_SECTIONS },
+    },
+    "appointment-slip": {
+      docType: "appointment-slip",
+      paperSize: "A5",
+      orientation: "portrait",
+      margins: { top: 8, right: 8, bottom: 8, left: 8 },
+      showLetterhead: true,
+      showLogo: true,
+      headerAlign: "center",
+      footerText: "Please arrive 10 minutes before your scheduled appointment.",
+      fontScale: "normal",
+      signatureSpaceMm: 8,
+      colorMode: "color",
       prePrintedLetterhead: false,
       prePrintedHeaderMm: 24,
       prePrintedFooterMm: 12,
@@ -264,6 +357,27 @@ export const PATIENT_LIST_DEFAULT_CONFIG: PrintTemplateConfig = {
   summarySections: { ...DEFAULT_SUMMARY_SECTIONS },
 };
 
+export const DAILY_REGISTER_DEFAULT_CONFIG: PrintTemplateConfig = {
+  docType: "daily-register",
+  paperSize: "A4",
+  orientation: "landscape",
+  margins: { top: 10, right: 10, bottom: 10, left: 10 },
+  showLetterhead: true,
+  showLogo: true,
+  headerAlign: "left",
+  footerText: "Aastha Clinic · Daily Appointment Register",
+  fontScale: "normal",
+  signatureSpaceMm: 12,
+  colorMode: "color",
+  prePrintedLetterhead: false,
+  prePrintedHeaderMm: 28,
+  prePrintedFooterMm: 15,
+  cardOrientation: "horizontal",
+  cardSide: "both",
+  blankForm: false,
+  summarySections: { ...DEFAULT_SUMMARY_SECTIONS },
+};
+
 /**
  * Generates an opaque, non-sensitive QR reference for a patient ID.
  * Never encodes phone numbers, diagnoses, or private health details.
@@ -289,6 +403,11 @@ export function getPaperDimensionsMm(
   if (paperSize === "THERMAL_80") {
     return { widthMm: 80, heightMm: 165, minHeightMm: 130 };
   }
+  if (paperSize === "A6") {
+    return orientation === "landscape"
+      ? { widthMm: 148, heightMm: 105, minHeightMm: 105 }
+      : { widthMm: 105, heightMm: 148, minHeightMm: 148 };
+  }
   if (paperSize === "A5") {
     return orientation === "landscape"
       ? { widthMm: 210, heightMm: 148, minHeightMm: 148 }
@@ -301,6 +420,7 @@ export function getPaperDimensionsMm(
 
 export function getDefaultConfigForType(docType: PrintDocType): PrintTemplateConfig {
   if (docType === "patient-list") return { ...PATIENT_LIST_DEFAULT_CONFIG };
+  if (docType === "daily-register") return { ...DAILY_REGISTER_DEFAULT_CONFIG };
   const base = DEFAULT_PRINT_PREFERENCES.templates[docType];
   return {
     ...base,
@@ -392,7 +512,7 @@ export function savePrintPreferences(next: PrintPreferencesState) {
 }
 
 export function updateTemplatePreference(
-  docType: Exclude<PrintDocType, "patient-list">,
+  docType: Exclude<PrintDocType, "patient-list" | "daily-register">,
   patch: Partial<PrintTemplateConfig>,
 ) {
   const current = loadPrintPreferences();
@@ -414,7 +534,7 @@ export function updateTemplatePreference(
 }
 
 export function setDefaultPrintTemplate(
-  docType: Exclude<PrintDocType, "patient-list">,
+  docType: Exclude<PrintDocType, "patient-list" | "daily-register">,
 ) {
   const current = loadPrintPreferences();
   savePrintPreferences({
@@ -424,7 +544,7 @@ export function setDefaultPrintTemplate(
 }
 
 export function resetTemplatePreference(
-  docType: Exclude<PrintDocType, "patient-list">,
+  docType: Exclude<PrintDocType, "patient-list" | "daily-register">,
 ) {
   const current = loadPrintPreferences();
   const fresh = getDefaultConfigForType(docType);

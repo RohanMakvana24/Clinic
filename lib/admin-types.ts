@@ -96,13 +96,40 @@ export type Patient = {
 };
 
 export type AppointmentStatus =
+  | "Requested"
   | "Scheduled"
   | "Confirmed"
   | "Checked In"
+  | "Waiting"
   | "In Consultation"
   | "Completed"
   | "Cancelled"
   | "No Show";
+
+export type BookingSource = "Online" | "Phone" | "Walk-in";
+
+export type CancellationReasonCategory =
+  | "Doctor unavailable"
+  | "Patient request"
+  | "Emergency"
+  | "Duplicate booking"
+  | "Invalid request"
+  | "Other";
+
+export type AppointmentStatusEvent = {
+  status: AppointmentStatus;
+  at: string; // ISO timestamp
+  action?: string; // e.g., "Appointment Confirmed", "Rescheduled", "Token Generated"
+  note?: string;
+  by?: string;
+  previousDate?: string;
+  previousTime?: string;
+  newDate?: string;
+  newTime?: string;
+  patientVisible?: boolean;
+  patientMessage?: string;
+  internalRemark?: string;
+};
 
 export type AppointmentType =
   | "New Consultation"
@@ -121,24 +148,92 @@ export type Appointment = {
   type: AppointmentType;
   status: AppointmentStatus;
   mode?: "Online" | "Walk-in";
+  source?: BookingSource;
   reason: string;
   notes?: string;
+  cancelReason?: string;
+  cancelCategory?: CancellationReasonCategory;
+  internalRemark?: string;
+  patientMessage?: string;
+  originalDate?: string; // Original requested/booked date preserved on reschedule
+  originalTime?: string; // Original requested/booked time preserved on reschedule
+  statusHistory?: AppointmentStatusEvent[];
   fee: number;
   createdAt: string;
+  // Phase 4C online request metadata (optional for existing records)
+  onlineRequest?: boolean;
+  submittedAt?: string; // ISO timestamp
+  patientPhoneRaw?: string;
+  patientAge?: number;
+  patientGender?: Gender;
+  patientArea?: string;
+  patientGroup?: string;
+  isExistingPatientClaim?: boolean;
+  patientLinked?: boolean;
+  hasReports?: boolean;
+  takesMedicines?: boolean;
+  rejectReason?: string;
+  suggestedDate?: string;
+  suggestedTime?: string;
+  clientRequestKey?: string;
 };
 
-export type QueueStatus = "Waiting" | "In Consultation" | "Completed" | "Skipped";
+export type QueueStatus =
+  | "Waiting"
+  | "Called"
+  | "In Consultation"
+  | "Completed"
+  | "Skipped"
+  | "Cancelled";
+
+export type QueuePriority = "Normal" | "Priority" | "Follow-up" | "Urgent";
+
+export type QueueTokenHistoryEvent = {
+  action: string;
+  status: QueueStatus;
+  at: string; // ISO timestamp
+  note?: string;
+  by?: string;
+};
 
 export type QueueToken = {
-  id: string; // Q-001
+  id: string; // Q-001 or Q-YYYYMMDD-001
   tokenNumber: number;
   patientId: string;
   patientName: string;
   appointmentId?: string;
   checkedInAt: string; // HH:mm
+  checkedInAtIso?: string; // Full ISO timestamp for live wait duration
+  dateISO?: string; // Asia/Kolkata clinic day YYYY-MM-DD (daily reset key)
   session: "Morning" | "Evening";
-  priority: "Normal" | "Follow-up" | "Urgent";
+  priority: QueuePriority;
   status: QueueStatus;
+  visitType?: AppointmentType;
+  doctorName?: string;
+  source?: "Appointment" | "Walk-in";
+  remarks?: string; // Internal remarks only — never printed on token slip
+  queueOrder?: number; // Custom ordering within priority group
+  positionAtIssue?: number;
+  estimatedWaitAtIssueMins?: number;
+  calledAt?: string; // ISO timestamp when patient was called
+  recallCount?: number;
+  lastRecalledAt?: string; // ISO timestamp
+  consultationStartedAt?: string; // ISO timestamp (persisted timer start)
+  completedAt?: string; // ISO timestamp
+  durationSeconds?: number; // Exact recorded consultation duration
+  consultationRemarks?: string;
+  followUpDate?: string; // ISO YYYY-MM-DD
+  cancelledAt?: string; // ISO timestamp
+  cancelReason?: string;
+  history?: QueueTokenHistoryEvent[];
+  caseId?: string;
+  visitId?: string;
+};
+
+export type DoctorBreakState = {
+  onBreak: boolean;
+  startedAt?: string; // ISO timestamp
+  reason?: string;
 };
 
 export type CasePaper = {
@@ -153,6 +248,8 @@ export type CasePaper = {
   diagnosis: string;
   remedyPlan: string;
   status: "Open" | "Under Treatment" | "Closed";
+  caseNumber?: string;
+  archived?: boolean;
 };
 
 export type PrescriptionItem = {
@@ -191,6 +288,21 @@ export type FollowUp = {
   purpose: string;
   status: FollowUpStatus;
   notes?: string;
+  visitId?: string;
+  // Phase 7C extensions (optional for backwards compatibility)
+  prescriptionId?: string;
+  appointmentId?: string;
+  assignedDoctor?: string;
+  preferredTime?: string; // HH:mm
+  priority?: "Normal" | "High" | "Urgent";
+  workflowStatus?: import("./admin-rx-types").FollowUpWorkflowStatus;
+  instructions?: string; // Patient-visible
+  internalRemarks?: string; // Private — strictly excluded from prints/CSV
+  completedAt?: string;
+  cancelReason?: string;
+  contactAttempts?: import("./admin-rx-types").FollowUpContactAttempt[];
+  activityHistory?: import("./admin-rx-types").FollowUpActivity[];
+  reminderState?: import("./admin-rx-types").FollowUpReminderState;
 };
 
 export type Supplier = {
@@ -323,6 +435,9 @@ export type VitalRecord = {
   bloodSugarType?: "Fasting" | "PP" | "Random";
   recordedBy: string;
   notes?: string;
+  respiratoryRate?: number;
+  visitId?: string;
+  caseId?: string;
 };
 
 export type PatientDocumentCategory =
@@ -418,6 +533,37 @@ export type ClinicStoreState = {
   vitals: VitalRecord[];
   documents: PatientDocument[];
   patientNotes: DoctorNote[];
+  doctorBreak?: DoctorBreakState;
+  // Phase 06 Digital Clinical Case Paper & Consultation records
+  clinicalCases?: import("./admin-case-types").ClinicalCase[];
+  consultationVisits?: import("./admin-case-types").ConsultationVisit[];
+  caseTemplates?: import("./admin-case-types").CaseTemplate[];
+  caseRevisions?: import("./admin-case-types").CaseRevision[];
+  caseActivityLogs?: import("./admin-case-types").CaseActivity[];
+  doctorSnippets?: import("./admin-case-types").DoctorTextSnippet[];
+  // Phase 07 Digital Prescriptions, Medicine Catalogue, Templates & Snippets
+  digitalPrescriptions?: import("./admin-rx-types").DigitalPrescription[];
+  prescriptionRevisions?: import("./admin-rx-types").PrescriptionRevision[];
+  medicineCatalog?: import("./admin-rx-types").MedicineCatalogEntry[];
+  savedMedicineEntries?: import("./admin-rx-types").SavedMedicineEntry[];
+  prescriptionTemplates?: import("./admin-rx-types").PrescriptionTemplate[];
+  instructionSnippets?: import("./admin-rx-types").InstructionSnippet[];
+  // Phase 08 Billing, Payments, Outstanding, Refunds & Daily Closing (integer paise internally)
+  billingMeta?: import("./admin-billing-types").BillingStoreMeta;
+  billingPreferences?: import("./admin-billing-types").BillingPreferences;
+  billingServices?: import("./admin-billing-types").BillingService[];
+  billingInvoices?: import("./admin-billing-types").BillingInvoice[];
+  billingPayments?: import("./admin-billing-types").BillingPayment[];
+  billingReceipts?: import("./admin-billing-types").PaymentReceipt[];
+  billingRefunds?: import("./admin-billing-types").BillingRefund[];
+  billingAdjustments?: import("./admin-billing-types").InvoiceAdjustment[];
+  cashMovements?: import("./admin-billing-types").CashMovement[];
+  dailyClosings?: import("./admin-billing-types").DailyClosing[];
+  // Phase 09 Medical Certificates, Clinical Documents, Letterhead & Print Center
+  generatedDocuments?: import("./admin-documents-types").GeneratedDocument[];
+  documentTemplates?: import("./admin-documents-types").DocumentTemplateDef[];
+  referralRecipients?: import("./admin-documents-types").ReferralRecipient[];
+  documentMeta?: import("./admin-documents-types").DocumentStoreMeta;
 };
 
 export type ClinicStats = {
@@ -439,4 +585,5 @@ export type ClinicStats = {
   totalExpenses: number;
   netCashFlow: number;
   unreadNotificationsCount: number;
+  pendingOnlineRequestsCount: number;
 };

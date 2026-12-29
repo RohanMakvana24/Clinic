@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarCheck, Clock, UserPlus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useClinicStore } from "@/components/admin/ClinicStoreProvider";
 import {
   Button,
@@ -14,11 +14,14 @@ import {
   Textarea,
 } from "@/components/admin/ui";
 import { toISODate } from "@/lib/admin-format";
+import { resolveBookingSource } from "@/lib/admin-appointments";
 import { getClinicHoursSummary, getSlotsForDate } from "@/lib/admin-slots";
-import type { Appointment, AppointmentType } from "@/lib/admin-types";
+import type { Appointment, AppointmentType, BookingSource } from "@/lib/admin-types";
 
 type QuickAppointmentDrawerProps = {
   initialPatientId?: string;
+  initialDate?: string;
+  initialTime?: string;
   rescheduleAppointmentId?: string;
   onClose: () => void;
   onSaved: (appointment: Appointment, isReschedule: boolean) => void;
@@ -28,6 +31,8 @@ type QuickAppointmentDrawerProps = {
 
 export function QuickAppointmentDrawer({
   initialPatientId = "",
+  initialDate,
+  initialTime,
   rescheduleAppointmentId,
   onClose,
   onSaved,
@@ -47,13 +52,15 @@ export function QuickAppointmentDrawer({
   const [patientId, setPatientId] = useState(
     existingAppt?.patientId ?? initialPatientId,
   );
-  const [date, setDate] = useState(existingAppt?.date ?? todayISO);
-  const [time, setTime] = useState(existingAppt?.time.slice(0, 5) ?? "");
+  const [date, setDate] = useState(existingAppt?.date ?? initialDate ?? todayISO);
+  const [time, setTime] = useState(
+    existingAppt?.time.slice(0, 5) ?? (initialTime ? initialTime.slice(0, 5) : ""),
+  );
   const [visitType, setVisitType] = useState<"New Consultation" | "Follow-up">(
     existingAppt?.type === "Follow-up" ? "Follow-up" : "New Consultation",
   );
-  const [mode, setMode] = useState<"Walk-in" | "Online">(
-    existingAppt?.mode ?? "Walk-in",
+  const [source, setSource] = useState<BookingSource>(
+    existingAppt ? resolveBookingSource(existingAppt) : "Walk-in",
   );
   const [reason, setReason] = useState(existingAppt?.reason ?? "");
   const [fee, setFee] = useState(
@@ -62,6 +69,7 @@ export function QuickAppointmentDrawer({
   const [notes, setNotes] = useState(existingAppt?.notes ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const submittingRef = useRef(false);
 
   const isDirty = isReschedule
     ? date !== existingAppt?.date ||
@@ -69,14 +77,22 @@ export function QuickAppointmentDrawer({
       notes !== (existingAppt?.notes ?? "")
     : Boolean(patientId !== initialPatientId || time || reason.trim() || notes.trim());
 
+  const selectedPatient = useMemo(
+    () => (state?.patients ?? []).find((p) => p.id === patientId) ?? null,
+    [state?.patients, patientId],
+  );
+  const isSelectedArchived = selectedPatient?.status === "Archived";
+
   const patientOptions = useMemo(
     () =>
-      (state?.patients ?? []).map((p) => ({
-        value: p.id,
-        label: p.name,
-        description: `${p.id} · ${p.phone} · ${p.area}`,
-      })),
-    [state?.patients],
+      (state?.patients ?? [])
+        .filter((p) => p.status !== "Archived" || p.id === patientId)
+        .map((p) => ({
+          value: p.id,
+          label: p.status === "Archived" ? `${p.name} (Archived)` : p.name,
+          subtitle: `${p.id} · ${p.phone} · ${p.area}`,
+        })),
+    [state?.patients, patientId],
   );
 
   const slots = useMemo(
@@ -106,15 +122,29 @@ export function QuickAppointmentDrawer({
   };
 
   const handleSubmit = () => {
+    if (submittingRef.current) return;
     const nextErrors: Record<string, string> = {};
-    if (!patientId) nextErrors.patientId = "Select a patient.";
-    if (!date) nextErrors.date = "Select an appointment date.";
+    if (!patientId) {
+      nextErrors.patientId = "Select a patient.";
+    } else if (isSelectedArchived) {
+      nextErrors.patientId =
+        "Cannot book an archived patient. Restore their profile first.";
+    }
+    if (!date) {
+      nextErrors.date = "Select an appointment date.";
+    } else if (date < todayISO) {
+      nextErrors.date = "Cannot schedule appointments in the past.";
+    }
     if (!time) {
       nextErrors.time = "Choose an available clinic time slot.";
     } else {
       const chosenSlot = slots.find((s) => s.time === time);
       if (chosenSlot?.booked) {
         nextErrors.time = `Slot already booked for ${chosenSlot.bookedBy}.`;
+      } else if (chosenSlot?.blocked) {
+        nextErrors.time = chosenSlot.blockedReason || "Selected slot is blocked.";
+      } else if (chosenSlot?.isPastToday) {
+        nextErrors.time = "Selected time slot has already passed today.";
       } else if (!chosenSlot) {
         nextErrors.time = "Selected time is outside clinic working hours.";
       }
@@ -131,51 +161,69 @@ export function QuickAppointmentDrawer({
       return;
     }
 
-    if (isReschedule && existingAppt) {
-      actions.updateAppointment(existingAppt.id, {
-        date,
-        time,
-        type: visitType as AppointmentType,
-        mode,
-        reason: reason.trim(),
-        fee: Math.round(parsedFee),
-        notes: notes.trim() || undefined,
-        status: existingAppt.status === "No Show" ? "Scheduled" : existingAppt.status,
-      });
-      onSaved(
-        {
-          ...existingAppt,
+    submittingRef.current = true;
+    const derivedMode: "Online" | "Walk-in" =
+      source === "Online" ? "Online" : "Walk-in";
+
+    try {
+      if (isReschedule && existingAppt) {
+        actions.updateAppointment(existingAppt.id, {
           date,
           time,
           type: visitType as AppointmentType,
-          mode,
+          mode: derivedMode,
+          source,
           reason: reason.trim(),
           fee: Math.round(parsedFee),
           notes: notes.trim() || undefined,
-        },
-        true,
-      );
-      return;
+          status:
+            existingAppt.status === "No Show" || existingAppt.status === "Requested"
+              ? "Confirmed"
+              : existingAppt.status,
+        });
+        onSaved(
+          {
+            ...existingAppt,
+            date,
+            time,
+            type: visitType as AppointmentType,
+            mode: derivedMode,
+            source,
+            reason: reason.trim(),
+            fee: Math.round(parsedFee),
+            notes: notes.trim() || undefined,
+          },
+          true,
+        );
+        return;
+      }
+
+      const patient = state?.patients.find((p) => p.id === patientId);
+      if (!patient || !state) {
+        submittingRef.current = false;
+        return;
+      }
+
+      const created = actions.createAppointment({
+        patientId: patient.id,
+        patientName: patient.name,
+        doctorName: state.doctor.name,
+        date,
+        time,
+        durationMins: 30,
+        type: visitType as AppointmentType,
+        mode: derivedMode,
+        source,
+        status: "Confirmed",
+        reason: reason.trim(),
+        notes: notes.trim() || undefined,
+        fee: Math.round(parsedFee),
+      });
+      onSaved(created, false);
+    } catch {
+      submittingRef.current = false;
+      onError?.("Could not save appointment. Please try again.");
     }
-
-    const patient = state?.patients.find((p) => p.id === patientId);
-    if (!patient || !state) return;
-
-    const created = actions.createAppointment({
-      patientId: patient.id,
-      patientName: patient.name,
-      doctorName: state.doctor.name,
-      date,
-      time,
-      durationMins: 30,
-      type: visitType as AppointmentType,
-      mode,
-      status: "Confirmed",
-      reason: reason.trim(),
-      notes: notes.trim() || undefined,
-      fee: Math.round(parsedFee),
-    });
-    onSaved(created, false);
   };
 
   return (
@@ -307,16 +355,16 @@ export function QuickAppointmentDrawer({
 
             <div>
               <span className="mb-1.5 block text-[13px] font-medium text-[#162123]">
-                Consultation Mode
+                Booking Source
               </span>
-              <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-[#dce3e1] bg-[#f6f8fa] p-1">
-                {(["Walk-in", "Online"] as const).map((opt) => (
+              <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#dce3e1] bg-[#f6f8fa] p-1">
+                {(["Online", "Phone", "Walk-in"] as const).map((opt) => (
                   <button
                     key={opt}
                     type="button"
-                    onClick={() => setMode(opt)}
+                    onClick={() => setSource(opt)}
                     className={`h-8 cursor-pointer rounded-md text-[12px] font-medium transition-colors ${
-                      mode === opt
+                      source === opt
                         ? "bg-white text-[#046c4b] shadow-xs"
                         : "text-[#5c696d] hover:text-[#162123]"
                     }`}
@@ -357,7 +405,7 @@ export function QuickAppointmentDrawer({
                       <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                         {group.list.map((slot) => {
                           const selected = time === slot.time;
-                          const disabled = slot.booked || slot.isPastToday;
+                          const disabled = slot.booked || slot.blocked || slot.isPastToday;
                           return (
                             <button
                               key={slot.time}
@@ -366,9 +414,11 @@ export function QuickAppointmentDrawer({
                               title={
                                 slot.booked
                                   ? `Booked: ${slot.bookedBy}`
-                                  : slot.isPastToday
-                                    ? "Past time slot"
-                                    : `Select ${slot.label}`
+                                  : slot.blocked
+                                    ? slot.blockedReason || "Blocked slot"
+                                    : slot.isPastToday
+                                      ? "Past time slot"
+                                      : `Select ${slot.label}`
                               }
                               onClick={() => {
                                 setTime(slot.time);
@@ -401,6 +451,25 @@ export function QuickAppointmentDrawer({
                 {errors.time}
               </p>
             )}
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#e9edeb] pt-2 text-[11px] text-[#647175]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-[3px] border border-[#dce3e1] bg-white" />
+                Available
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-[3px] bg-[#046c4b]" />
+                Selected
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-[3px] border border-[#f2dede] bg-[#fef7f6]" />
+                Booked
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-[3px] border border-[#e5e9ec] bg-[#f3f5f4]" />
+                Unavailable
+              </span>
+            </div>
           </div>
 
           <FormField

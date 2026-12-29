@@ -13,6 +13,8 @@ import {
 import { AdminToast, type ToastVariant } from "@/components/admin/AdminToast";
 import { useClinicStore } from "@/components/admin/ClinicStoreProvider";
 import { formatINR } from "@/lib/admin-format";
+import { subscribeOnlineRequestArrivals } from "@/lib/admin-store";
+import type { EnrichedAppointmentRow } from "@/lib/admin-appointments";
 import type { PrintDocType } from "@/lib/admin-print";
 import { PrintCenterModal } from "@/components/admin/print/PrintCenterModal";
 import { PatientDetailsDrawer } from "./PatientDetailsDrawer";
@@ -25,6 +27,8 @@ type ActiveDrawer =
   | {
       type: "book-appointment";
       initialPatientId?: string;
+      initialDate?: string;
+      initialTime?: string;
       rescheduleAppointmentId?: string;
     }
   | { type: "patient-details"; patientId: string }
@@ -39,12 +43,20 @@ type ActiveDrawer =
 type PrintCenterOptions = {
   docType?: PrintDocType;
   patientIds?: string[];
+  appointmentId?: string;
+  tokenId?: string;
+  registerAppointments?: EnrichedAppointmentRow[];
+  registerLabel?: string;
   blankForm?: boolean;
 };
 
 type AdminActionsContextValue = {
   openPatientRegister: () => void;
-  openBookAppointment: (opts?: { initialPatientId?: string }) => void;
+  openBookAppointment: (opts?: {
+    initialPatientId?: string;
+    initialDate?: string;
+    initialTime?: string;
+  }) => void;
   openRescheduleAppointment: (appointmentId: string) => void;
   openPatientDetails: (patientId: string) => void;
   openQuickBilling: (opts?: {
@@ -98,15 +110,31 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  // Instant toast when a patient submits an online request in another tab
+  useEffect(() => {
+    return subscribeOnlineRequestArrivals(({ appointmentId, patientName }) => {
+      notify(
+        `New online request ${appointmentId} from ${patientName}`,
+        "info",
+      );
+    });
+  }, [notify]);
+
   const openPatientRegister = useCallback(() => {
     setDrawer({ type: "patient-register" });
   }, []);
 
   const openBookAppointment = useCallback(
-    (opts?: { initialPatientId?: string }) => {
+    (opts?: {
+      initialPatientId?: string;
+      initialDate?: string;
+      initialTime?: string;
+    }) => {
       setDrawer({
         type: "book-appointment",
         initialPatientId: opts?.initialPatientId,
+        initialDate: opts?.initialDate,
+        initialTime: opts?.initialTime,
       });
     },
     [],
@@ -239,6 +267,8 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
       {drawer?.type === "book-appointment" && (
         <QuickAppointmentDrawer
           initialPatientId={drawer.initialPatientId}
+          initialDate={drawer.initialDate}
+          initialTime={drawer.initialTime}
           rescheduleAppointmentId={drawer.rescheduleAppointmentId}
           onClose={() => setDrawer(null)}
           onRequestNewPatient={() => setDrawer({ type: "patient-register" })}
@@ -292,6 +322,10 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
         <PrintCenterModal
           initialDocType={printModal.docType}
           initialPatientIds={printModal.patientIds}
+          initialAppointmentId={printModal.appointmentId}
+          initialTokenId={printModal.tokenId}
+          initialRegisterAppointments={printModal.registerAppointments}
+          initialRegisterLabel={printModal.registerLabel}
           initialBlankForm={printModal.blankForm}
           onClose={() => setPrintModal(null)}
         />

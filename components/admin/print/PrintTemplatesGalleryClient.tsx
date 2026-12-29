@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  CalendarCheck2,
   Check,
+  Clock,
   CreditCard,
   Eye,
   FileSpreadsheet,
@@ -12,7 +14,9 @@ import {
   Settings2,
   Star,
   Stethoscope,
+  Ticket,
 } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useAdminActions } from "@/components/admin/actions/AdminActionsProvider";
 import { useClinicStore } from "@/components/admin/ClinicStoreProvider";
@@ -41,11 +45,14 @@ import {
 } from "@/lib/admin-print";
 
 const TEMPLATE_ICONS: Record<
-  Exclude<PrintDocType, "patient-list">,
+  Exclude<PrintDocType, "patient-list" | "daily-register">,
   typeof CreditCard
 > = {
   "id-card": CreditCard,
   "registration-slip": ReceiptText,
+  "token-slip": Ticket,
+  "appointment-request-slip": Clock,
+  "appointment-slip": CalendarCheck2,
   "registration-form": FileSpreadsheet,
   "case-paper": Stethoscope,
   "patient-summary": FileText,
@@ -55,7 +62,7 @@ function TemplateMiniThumbnail({
   id,
   config,
 }: {
-  id: Exclude<PrintDocType, "patient-list">;
+  id: Exclude<PrintDocType, "patient-list" | "daily-register">;
   config: PrintTemplateConfig;
 }) {
   const mono = config.colorMode === "monochrome";
@@ -80,7 +87,12 @@ function TemplateMiniThumbnail({
     );
   }
 
-  if (id === "registration-slip") {
+  if (
+    id === "registration-slip" ||
+    id === "token-slip" ||
+    id === "appointment-request-slip" ||
+    id === "appointment-slip"
+  ) {
     return (
       <div className="flex h-full items-center justify-center p-3">
         <div className="flex h-[112px] w-[68px] flex-col justify-between rounded border border-dashed border-[#b9c5c1] bg-white p-2 shadow-xs">
@@ -146,7 +158,7 @@ export function PrintTemplatesGalleryClient() {
 
   const [selectedPatientId, setSelectedPatientId] = useState("");
   const [customizeId, setCustomizeId] = useState<
-    Exclude<PrintDocType, "patient-list"> | null
+    Exclude<PrintDocType, "patient-list" | "daily-register"> | null
   >(null);
 
   const effectivePatientId =
@@ -203,6 +215,27 @@ export function PrintTemplatesGalleryClient() {
               placeholder="Choose patient for preview..."
             />
           </div>
+          <Link
+            href="/admin/cases/templates"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d5dcdf] bg-white px-3 text-[13px] font-medium text-[#162123] hover:bg-[#f6f8fa]"
+          >
+            <FileText className="size-3.5 text-[#046c4b]" aria-hidden="true" />
+            <span>Case Templates</span>
+          </Link>
+          <Link
+            href="/admin/prescriptions/templates"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d5dcdf] bg-white px-3 text-[13px] font-medium text-[#162123] hover:bg-[#f6f8fa]"
+          >
+            <FileText className="size-3.5 text-[#046c4b]" aria-hidden="true" />
+            <span>Rx Templates</span>
+          </Link>
+          <Link
+            href="/admin/billing/settings"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#d5dcdf] bg-white px-3 text-[13px] font-medium text-[#162123] hover:bg-[#f6f8fa]"
+          >
+            <ReceiptText className="size-3.5 text-[#046c4b]" aria-hidden="true" />
+            <span>Billing Print</span>
+          </Link>
           <Button
             icon={Printer}
             onClick={() =>

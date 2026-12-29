@@ -1,8 +1,20 @@
-import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Case Papers — Aastha Clinic Admin" };
+export const instant = false;
 
-export default function CasePapersPage() {
-  return <ModulePlaceholder href="/admin/case-papers" />;
+export default async function LegacyCasePapersRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) {
+    if (typeof v === "string") qs.set(k, v);
+    else if (Array.isArray(v)) {
+      for (const item of v) qs.append(k, item);
+    }
+  }
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  redirect(`/admin/cases${suffix}`);
 }

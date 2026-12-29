@@ -1319,7 +1319,7 @@ export function PatientsDirectoryClient() {
                               <span>Start Consultation</span>
                             </button>
                             <Link
-                              href={`/admin/case-papers/new?patientId=${p.id}`}
+                              href={`/admin/cases/new?patientId=${p.id}`}
                               role="menuitem"
                               onClick={() => setOpenMenuId(null)}
                               className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[#2c383b] hover:bg-[#f3f6f5]"

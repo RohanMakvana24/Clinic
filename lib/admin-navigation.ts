@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
   Boxes,
+  Calculator,
   CalendarCheck,
   CalendarClock,
   CalendarDays,
@@ -9,6 +10,7 @@ import {
   ClipboardPenLine,
   CreditCard,
   FileBarChart,
+  FileCheck2,
   FileText,
   FolderOpen,
   Globe,
@@ -18,8 +20,10 @@ import {
   Pill,
   Printer,
   Receipt,
+  RotateCcw,
   Settings,
   ShoppingBag,
+  Stethoscope,
   Truck,
   UserCog,
   Users,
@@ -75,6 +79,15 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         description: "View consultation slots, clinic timings, and weekly availability.",
       },
       {
+        slug: "doctor-desk",
+        label: "Doctor Desk",
+        href: "/admin/doctor-desk",
+        icon: Stethoscope,
+        groupId: "overview",
+        groupLabel: "Overview",
+        description: "Consultation control panel with active patient, timer, and history.",
+      },
+      {
         slug: "queue",
         label: "Live Queue",
         href: "/admin/queue",
@@ -101,7 +114,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         slug: "case-papers",
         label: "Case Papers",
-        href: "/admin/case-papers",
+        href: "/admin/cases",
         icon: FileText,
         groupId: "clinical",
         groupLabel: "Clinical",
@@ -133,6 +146,15 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         groupId: "clinical",
         groupLabel: "Clinical",
         description: "Organize lab reports, diagnostic scans, certificates, and uploaded files.",
+      },
+      {
+        slug: "certificates",
+        label: "Certificates & Letters",
+        href: "/admin/certificates",
+        icon: FileCheck2,
+        groupId: "clinical",
+        groupLabel: "Clinical",
+        description: "Generate medical certificates, referral letters, lab requests, and clinical summaries.",
       },
     ],
   },
@@ -166,6 +188,24 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         groupId: "finance",
         groupLabel: "Finance",
         description: "Monitor pending patient balances and partially settled invoices.",
+      },
+      {
+        slug: "refunds",
+        label: "Refunds",
+        href: "/admin/refunds",
+        icon: RotateCcw,
+        groupId: "finance",
+        groupLabel: "Finance",
+        description: "Process and audit simulated full or partial payment refunds.",
+      },
+      {
+        slug: "daily-closing",
+        label: "Daily Closing",
+        href: "/admin/daily-closing",
+        icon: Calculator,
+        groupId: "finance",
+        groupLabel: "Finance",
+        description: "Daily collections, payment method split, cash count, and day closing.",
       },
       {
         slug: "expenses",
@@ -269,6 +309,15 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         groupLabel: "Management",
         description: "Configure clinic letterheads, prescription layouts, and invoice formats.",
       },
+      {
+        slug: "print-center",
+        label: "Print Center",
+        href: "/admin/print-center",
+        icon: Printer,
+        groupId: "management",
+        groupLabel: "Management",
+        description: "Centralized quick print, bulk ID card printing, alignment calibration, and print activity.",
+      },
     ],
   },
   {
@@ -292,6 +341,15 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         groupId: "system",
         groupLabel: "System",
         description: "Clinic profile, branding preferences, security rules, and portal options.",
+      },
+      {
+        slug: "availability",
+        label: "Availability",
+        href: "/admin/settings/availability",
+        icon: CalendarClock,
+        groupId: "system",
+        groupLabel: "System",
+        description: "Weekly clinic hours, slot durations, holidays, blocked times, and temporary status.",
       },
     ],
   },
@@ -321,6 +379,120 @@ export function getAdminBreadcrumbs(
     return [
       { label: "Account" },
       { label: "My Profile", href: "/admin/profile" },
+    ];
+  }
+  if (normalized === "/admin/cases/templates") {
+    return [
+      { label: "Clinical" },
+      { label: "Case Papers", href: "/admin/cases" },
+      { label: "Templates", href: normalized },
+    ];
+  }
+  const caseMatch = normalized.match(/^\/admin\/cases\/([^/]+)(?:\/(edit|follow-up|print))?$/);
+  if (caseMatch && caseMatch[1] !== "new" && caseMatch[1] !== "templates") {
+    const [, caseId, sub] = caseMatch;
+    const base = [
+      { label: "Clinical" },
+      { label: "Case Papers", href: "/admin/cases" },
+      { label: caseId, href: `/admin/cases/${caseId}` },
+    ];
+    if (sub === "edit") return [...base, { label: "Edit Case", href: normalized }];
+    if (sub === "follow-up") return [...base, { label: "Follow-up", href: normalized }];
+    if (sub === "print") return [...base, { label: "Print Preview", href: normalized }];
+    return base;
+  }
+  if (normalized === "/admin/prescriptions/templates") {
+    return [
+      { label: "Clinical" },
+      { label: "Prescriptions", href: "/admin/prescriptions" },
+      { label: "Templates", href: normalized },
+    ];
+  }
+  if (normalized === "/admin/prescriptions/favorites") {
+    return [
+      { label: "Clinical" },
+      { label: "Prescriptions", href: "/admin/prescriptions" },
+      { label: "Favourite Medicines", href: normalized },
+    ];
+  }
+  const rxMatch = normalized.match(/^\/admin\/prescriptions\/([^/]+)(?:\/(edit|print))?$/);
+  if (rxMatch && rxMatch[1] !== "new" && rxMatch[1] !== "templates" && rxMatch[1] !== "favorites") {
+    const [, rxId, sub] = rxMatch;
+    const base = [
+      { label: "Clinical" },
+      { label: "Prescriptions", href: "/admin/prescriptions" },
+      { label: rxId, href: `/admin/prescriptions/${rxId}` },
+    ];
+    if (sub === "edit") return [...base, { label: "Edit Draft", href: normalized }];
+    if (sub === "print") return [...base, { label: "Print Preview", href: normalized }];
+    return base;
+  }
+  const fuMatch = normalized.match(/^\/admin\/follow-ups\/([^/]+)$/);
+  if (fuMatch) {
+    return [
+      { label: "Clinical" },
+      { label: "Follow-ups", href: "/admin/follow-ups" },
+      { label: fuMatch[1], href: normalized },
+    ];
+  }
+  if (normalized === "/admin/billing/services") {
+    return [
+      { label: "Finance" },
+      { label: "Billing", href: "/admin/billing" },
+      { label: "Service Charges", href: normalized },
+    ];
+  }
+  if (normalized === "/admin/billing/settings") {
+    return [
+      { label: "Finance" },
+      { label: "Billing", href: "/admin/billing" },
+      { label: "Billing Settings", href: normalized },
+    ];
+  }
+  const billMatch = normalized.match(/^\/admin\/billing\/([^/]+)(?:\/(edit|print))?$/);
+  if (billMatch && !["new", "services", "settings"].includes(billMatch[1])) {
+    const [, invId, sub] = billMatch;
+    const base = [
+      { label: "Finance" },
+      { label: "Billing", href: "/admin/billing" },
+      { label: invId, href: `/admin/billing/${invId}` },
+    ];
+    if (sub === "edit") return [...base, { label: "Edit Draft", href: normalized }];
+    if (sub === "print") return [...base, { label: "Print Preview", href: normalized }];
+    return base;
+  }
+  const payMatch = normalized.match(/^\/admin\/payments\/([^/]+)$/);
+  if (payMatch) {
+    return [
+      { label: "Finance" },
+      { label: "Payments", href: "/admin/payments" },
+      { label: payMatch[1], href: normalized },
+    ];
+  }
+  if (normalized === "/admin/certificates/templates") {
+    return [
+      { label: "Clinical" },
+      { label: "Certificates & Letters", href: "/admin/certificates" },
+      { label: "Templates", href: normalized },
+    ];
+  }
+  const certMatch = normalized.match(/^\/admin\/certificates\/([^/]+)(?:\/(edit|print))?$/);
+  if (certMatch && certMatch[1] !== "new" && certMatch[1] !== "templates") {
+    const [, certId, sub] = certMatch;
+    const base = [
+      { label: "Clinical" },
+      { label: "Certificates & Letters", href: "/admin/certificates" },
+      { label: certId, href: `/admin/certificates/${certId}` },
+    ];
+    if (sub === "edit") return [...base, { label: "Edit Draft", href: normalized }];
+    if (sub === "print") return [...base, { label: "Print Preview", href: normalized }];
+    return base;
+  }
+  if (normalized === "/admin/print-settings") {
+    return [
+      { label: "Management" },
+      { label: "Print Center", href: "/admin/print-center" },
+      { label: "Print Settings", href: normalized },
     ];
   }
   const item = findAdminNavItem(normalized);

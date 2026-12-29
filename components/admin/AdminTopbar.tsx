@@ -27,9 +27,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import {
-  AVAILABILITY_STORAGE_KEY,
   DOCTOR_AVAILABILITY_OPTIONS,
-  readDoctorAvailability,
   QUICK_CREATE_ACTIONS,
   writeDoctorAvailability,
   type DoctorAvailabilityId,
@@ -40,6 +38,12 @@ import type { ClinicNotification } from "@/lib/admin-types";
 import { clinic } from "@/lib/clinic-data";
 import { useAdminActions } from "./actions/AdminActionsProvider";
 import { useClinicStore } from "./ClinicStoreProvider";
+import {
+  getAvailabilityConfigServerSnapshot,
+  readAvailabilityConfig,
+  subscribeAvailabilityConfig,
+  updateTemporaryAvailability,
+} from "@/lib/clinic-availability";
 
 type AdminTopbarProps = {
   collapsed: boolean;
@@ -53,23 +57,6 @@ type AdminTopbarProps = {
 type DropdownId = "create" | "status" | "notifications" | "profile" | null;
 
 const AVAILABILITY_EVENT = "aastha-admin-availability-change";
-
-function subscribeAvailability(callback: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === AVAILABILITY_STORAGE_KEY || event.key === null) callback();
-  };
-  window.addEventListener("storage", onStorage);
-  window.addEventListener(AVAILABILITY_EVENT, callback);
-  return () => {
-    window.removeEventListener("storage", onStorage);
-    window.removeEventListener(AVAILABILITY_EVENT, callback);
-  };
-}
-
-function getAvailabilityServerSnapshot(): DoctorAvailabilityId {
-  return "available";
-}
 
 export function AdminTopbar({
   collapsed,
@@ -90,11 +77,12 @@ export function AdminTopbar({
   const notifications = state?.notifications ?? [];
   const actionsRef = useRef<HTMLDivElement>(null);
 
-  const availabilityId = useSyncExternalStore(
-    subscribeAvailability,
-    readDoctorAvailability,
-    getAvailabilityServerSnapshot,
+  const availConfig = useSyncExternalStore(
+    subscribeAvailabilityConfig,
+    readAvailabilityConfig,
+    getAvailabilityConfigServerSnapshot,
   );
+  const availabilityId = availConfig.temporary.status;
   const currentAvailability =
     DOCTOR_AVAILABILITY_OPTIONS.find((opt) => opt.id === availabilityId) ??
     DOCTOR_AVAILABILITY_OPTIONS[0];
@@ -131,11 +119,23 @@ export function AdminTopbar({
       (opt) => opt.id === nextId,
     );
     writeDoctorAvailability(nextId);
+    updateTemporaryAvailability({ status: nextId });
     window.dispatchEvent(new Event(AVAILABILITY_EVENT));
     setOpenMenu(null);
     if (nextOption) {
       onNotify(`Availability updated to ${nextOption.label}`);
     }
+  };
+
+  const handleToggleOnlinePause = () => {
+    const nextPaused = !availConfig.temporary.onlineBookingPaused;
+    updateTemporaryAvailability({ onlineBookingPaused: nextPaused });
+    setOpenMenu(null);
+    onNotify(
+      nextPaused
+        ? "Online appointment requests paused"
+        : "Online appointment requests resumed",
+    );
   };
 
   const handleMarkAllRead = () => {
@@ -423,6 +423,34 @@ export function AdminTopbar({
                   </button>
                 );
               })}
+              <div className="mt-1 border-t border-[#eef1f3] pt-1">
+                <button
+                  type="button"
+                  onClick={handleToggleOnlinePause}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-[#2c383b] transition-colors hover:bg-[#f7f9f8]"
+                >
+                  <span>
+                    {availConfig.temporary.onlineBookingPaused
+                      ? "Resume Online Booking"
+                      : "Pause Online Booking"}
+                  </span>
+                  <span
+                    className={`size-2 rounded-full ${
+                      availConfig.temporary.onlineBookingPaused
+                        ? "bg-[#dc2626]"
+                        : "bg-[#16a34a]"
+                    }`}
+                  />
+                </button>
+                <Link
+                  href="/admin/settings/availability"
+                  onClick={() => setOpenMenu(null)}
+                  className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-[12px] font-semibold text-[#046c4b] transition-colors hover:bg-[#edf6f2]"
+                >
+                  <span>Manage Availability</span>
+                  <ChevronRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           )}
         </div>

@@ -3,8 +3,12 @@
 import {
   ArrowRight,
   CalendarCheck,
+  CalendarClock,
   Clock,
   CornerDownLeft,
+  FileCheck2,
+  FileText,
+  Pill,
   Search,
   Trash2,
   UserRound,
@@ -32,7 +36,12 @@ type PaletteSection =
   | "Recent Searches"
   | "Quick Actions"
   | "Patients"
+  | "Cases"
+  | "Prescriptions"
+  | "Follow-ups"
   | "Appointments"
+  | "Billing & Receipts"
+  | "Certificates & Letters"
   | "Navigation Pages";
 
 type PaletteEntry = {
@@ -113,6 +122,21 @@ export function GlobalSearchPalette({ onClose }: GlobalSearchPaletteProps) {
         });
       }
 
+      const clinicalCases = (state?.clinicalCases ?? []).filter(
+        (c) => !c.archivedAt,
+      );
+      for (const c of clinicalCases.slice(0, 3)) {
+        items.push({
+          id: `case-${c.id}`,
+          section: "Cases",
+          title: `${c.caseNumber} · ${c.patientName}`,
+          subtitle: `${c.defaultMode} · ${c.visitIds.length} visit${c.visitIds.length === 1 ? "" : "s"} · ${c.status}`,
+          badge: c.id,
+          href: `/admin/cases/${encodeURIComponent(c.id)}`,
+          icon: FileText,
+        });
+      }
+
       const appointments = state?.appointments ?? [];
       for (const appt of appointments.slice(0, 3)) {
         items.push({
@@ -178,6 +202,28 @@ export function GlobalSearchPalette({ onClose }: GlobalSearchPaletteProps) {
       }
     }
 
+    const clinicalCases = (state?.clinicalCases ?? []).filter(
+      (c) => !c.archivedAt,
+    );
+    for (const c of clinicalCases) {
+      if (
+        c.id.toLowerCase().includes(trimmed) ||
+        c.caseNumber.toLowerCase().includes(trimmed) ||
+        c.patientName.toLowerCase().includes(trimmed) ||
+        c.patientId.toLowerCase().includes(trimmed)
+      ) {
+        items.push({
+          id: `case-${c.id}`,
+          section: "Cases",
+          title: `${c.caseNumber} · ${c.patientName}`,
+          subtitle: `${c.patientId} · ${c.defaultMode} · ${c.visitIds.length} visit${c.visitIds.length === 1 ? "" : "s"} · ${c.status}`,
+          badge: c.id,
+          href: `/admin/cases/${encodeURIComponent(c.id)}`,
+          icon: FileText,
+        });
+      }
+    }
+
     const appointments = state?.appointments ?? [];
     for (const appt of appointments) {
       if (
@@ -195,6 +241,111 @@ export function GlobalSearchPalette({ onClose }: GlobalSearchPaletteProps) {
           badge: appt.id,
           href: `/admin/appointments?ref=${encodeURIComponent(appt.id)}`,
           icon: CalendarCheck,
+        });
+      }
+    }
+
+    // Privacy-safe search across Prescriptions (NO internalNotes)
+    const digitalRx = (state?.digitalPrescriptions ?? []).filter((r) => !r.archivedAt);
+    for (const rx of digitalRx) {
+      if (
+        rx.id.toLowerCase().includes(trimmed) ||
+        rx.prescriptionNumber.toLowerCase().includes(trimmed) ||
+        rx.patientName.toLowerCase().includes(trimmed) ||
+        rx.patientId.toLowerCase().includes(trimmed)
+      ) {
+        items.push({
+          id: `rx-${rx.id}`,
+          section: "Prescriptions",
+          title: `${rx.prescriptionNumber} · ${rx.patientName}`,
+          subtitle: `${rx.patientId} · ${rx.category} · ${rx.items.length} item${rx.items.length === 1 ? "" : "s"} · ${rx.status}`,
+          badge: rx.status,
+          href: `/admin/prescriptions/${encodeURIComponent(rx.id)}`,
+          icon: Pill,
+        });
+      }
+    }
+
+    // Privacy-safe search across Follow-ups (NO internalRemarks)
+    const followUps = state?.followUps ?? [];
+    for (const fu of followUps) {
+      if (
+        fu.id.toLowerCase().includes(trimmed) ||
+        fu.patientName.toLowerCase().includes(trimmed) ||
+        fu.patientId.toLowerCase().includes(trimmed) ||
+        fu.caseId.toLowerCase().includes(trimmed)
+      ) {
+        items.push({
+          id: `fu-${fu.id}`,
+          section: "Follow-ups",
+          title: `${fu.id} · ${fu.patientName}`,
+          subtitle: `${fu.patientId} · Due ${formatRelativeDate(fu.dueDate)} · ${fu.purpose}`,
+          badge: fu.workflowStatus ?? fu.status,
+          href: `/admin/follow-ups/${encodeURIComponent(fu.id)}`,
+          icon: CalendarClock,
+        });
+      }
+    }
+
+    // Privacy-safe search across Phase 08 Invoices & Payment Receipts (NO internalNotes)
+    const billingInvoices = state?.billingInvoices ?? [];
+    for (const inv of billingInvoices) {
+      if (
+        inv.invoiceNumber.toLowerCase().includes(trimmed) ||
+        inv.id.toLowerCase().includes(trimmed) ||
+        inv.patientName.toLowerCase().includes(trimmed) ||
+        inv.patientId.toLowerCase().includes(trimmed)
+      ) {
+        items.push({
+          id: `binv-${inv.id}`,
+          section: "Billing & Receipts",
+          title: `${inv.invoiceNumber} · ${inv.patientName}`,
+          subtitle: `${inv.category} · ${inv.date} · ${inv.paymentStatus}`,
+          badge: inv.paymentStatus,
+          href: `/admin/billing/${encodeURIComponent(inv.id)}`,
+          icon: FileText,
+        });
+      }
+    }
+    const billingPayments = state?.billingPayments ?? [];
+    for (const pay of billingPayments) {
+      if (
+        pay.id.toLowerCase().includes(trimmed) ||
+        (pay.receiptNumber && pay.receiptNumber.toLowerCase().includes(trimmed)) ||
+        pay.patientName.toLowerCase().includes(trimmed)
+      ) {
+        items.push({
+          id: `bpay-${pay.id}`,
+          section: "Billing & Receipts",
+          title: `${pay.receiptNumber || pay.id} · ${pay.patientName}`,
+          subtitle: `${pay.primaryMethod} · ${pay.date} · ${pay.status}`,
+          badge: pay.status,
+          href: `/admin/payments/${encodeURIComponent(pay.id)}`,
+          icon: FileText,
+        });
+      }
+    }
+
+    // Privacy-safe search across Phase 09 Certificates & Letters (NO body / clinicalStatement / internalNotes)
+    const generatedDocs = (state?.generatedDocuments ?? []).filter(
+      (d) => d.status !== "Archived",
+    );
+    for (const gdoc of generatedDocs) {
+      if (
+        gdoc.documentNumber.toLowerCase().includes(trimmed) ||
+        gdoc.id.toLowerCase().includes(trimmed) ||
+        gdoc.title.toLowerCase().includes(trimmed) ||
+        gdoc.patientName.toLowerCase().includes(trimmed) ||
+        gdoc.patientId.toLowerCase().includes(trimmed)
+      ) {
+        items.push({
+          id: `gdoc-${gdoc.id}`,
+          section: "Certificates & Letters",
+          title: `${gdoc.documentNumber} · ${gdoc.title}`,
+          subtitle: `${gdoc.patientName} (${gdoc.patientId}) · ${gdoc.issueDate} · ${gdoc.status}`,
+          badge: gdoc.status,
+          href: `/admin/certificates/${encodeURIComponent(gdoc.id)}`,
+          icon: FileCheck2,
         });
       }
     }
@@ -258,7 +409,12 @@ export function GlobalSearchPalette({ onClose }: GlobalSearchPaletteProps) {
       "Recent Searches",
       "Quick Actions",
       "Patients",
+      "Cases",
+      "Prescriptions",
+      "Follow-ups",
       "Appointments",
+      "Billing & Receipts",
+      "Certificates & Letters",
       "Navigation Pages",
     ];
     let runningIndex = 0;

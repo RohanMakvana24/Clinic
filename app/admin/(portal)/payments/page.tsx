@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { PaymentsDirectoryClient } from "@/components/admin/billing/PaymentsDirectoryClient";
 
-export const metadata: Metadata = { title: "Payments — Aastha Clinic Admin" };
+export const instant = false;
 
 export default function PaymentsPage() {
-  return <ModulePlaceholder href="/admin/payments" />;
+  return <PaymentsDirectoryClient />;
 }

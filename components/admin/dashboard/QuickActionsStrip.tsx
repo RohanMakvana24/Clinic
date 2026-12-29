@@ -38,7 +38,7 @@ const SHORTCUTS: Shortcut[] = [
     id: "case",
     label: "New Case",
     hint: "Open case paper",
-    href: "/admin/case-papers/new",
+    href: "/admin/cases/new",
     icon: Stethoscope,
   },
   {

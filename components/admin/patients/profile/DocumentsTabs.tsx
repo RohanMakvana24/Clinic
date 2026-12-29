@@ -3,6 +3,7 @@
 import {
   Download,
   Eye,
+  FileCheck2,
   FlaskConical,
   FolderOpen,
   LayoutGrid,
@@ -11,6 +12,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { DocumentThumbnail } from "@/components/admin/documents/DocumentThumbnail";
 import { DocumentUploadModal } from "@/components/admin/documents/DocumentUploadModal";
@@ -247,6 +249,13 @@ export function DocumentsTab({
             </button>
           </div>
 
+          {variant === "all" && (
+            <Link href={`/admin/certificates/new?patientId=${encodeURIComponent(patient.id)}`}>
+              <Button size="sm" variant="secondary" icon={FileCheck2} className="h-9">
+                Generate Certificate
+              </Button>
+            </Link>
+          )}
           <Button
             size="sm"
             icon={Upload}

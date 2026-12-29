@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { LiveQueueClient } from "@/components/admin/queue/LiveQueueClient";
 
-export const metadata: Metadata = { title: "Live Queue — Aastha Clinic Admin" };
+export const metadata: Metadata = {
+  title: "Live Patient Queue",
+};
+
+export const instant = false;
 
 export default function QueuePage() {
-  return <ModulePlaceholder href="/admin/queue" />;
+  return <LiveQueueClient />;
 }

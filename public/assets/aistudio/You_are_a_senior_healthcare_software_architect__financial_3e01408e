@@ -1,0 +1,4319 @@
+﻿You are a senior healthcare software architect, financial
+application engineer and professional SaaS product designer
+specializing in clinic management, medical billing, invoicing
+and payment management systems.
+
+
+Continue the EXISTING Aastha Clinic Management System.
+
+
+Previous development phases have targeted:
+
+
+Phase 1 — Admin Foundation and Authentication
+Phase 2 — Dashboard and Analytics
+Phase 3 — Patient Management
+Phase 4 — Appointment Management
+Phase 5 — Live Queue and Doctor Desk
+Phase 6 — Digital Clinical Case Papers
+Phase 7 — Digital Prescriptions and Follow-ups
+
+
+Inspect the actual implementation of these modules before
+making any changes.
+
+
+Your responsibility is to implement COMPLETE PHASE 08:
+
+
+Billing, Invoice Generation, Payment Management, Outstanding
+Balances, Refunds, Daily Collection and Cash Closing.
+
+
+This document contains three connected development stages:
+
+
+PHASE 8A — Billing and Invoice Management
+PHASE 8B — Payments, Outstanding Balances and Refunds
+PHASE 8C — Daily Closing, Financial Summary and Printing
+
+
+Implement all three stages sequentially in the existing project.
+
+
+Do not stop after implementing only Phase 8A.
+
+
+============================================================
+01. PROJECT INFORMATION
+============================================================
+
+
+Clinic Name:
+Aastha Clinic
+
+
+Doctor:
+Dr. Vijay J. Sagar
+
+
+Qualification:
+BHMS
+
+
+Location:
+Rajkot, Gujarat, India
+
+
+Application:
+Clinic Management System
+
+
+Interface Language:
+English
+
+
+Currency:
+Indian Rupees (₹)
+
+
+Currency formatting:
+Indian number system using en-IN
+
+
+Timezone:
+Asia/Kolkata
+
+
+Date format:
+DD MMM YYYY
+
+
+Time format:
+12-hour AM/PM
+
+
+Application type:
+Interactive frontend-only demonstration.
+
+
+============================================================
+02. CRITICAL DEVELOPMENT INSTRUCTIONS
+============================================================
+
+
+Before writing code:
+
+
+- Inspect the existing project architecture.
+- Inspect existing billing-related components.
+- Inspect the dashboard quick billing drawer.
+- Inspect existing patient payment records.
+- Inspect existing invoice and payment data models.
+- Inspect the Phase 6 consultation workflow.
+- Inspect Phase 7 prescription functionality.
+- Inspect existing print templates.
+- Inspect centralized demo storage.
+- Follow applicable project instructions and framework guides.
+
+
+Preserve all previously implemented functionality.
+
+
+Do not rebuild the application.
+Do not redesign the public website.
+Do not replace the admin navigation.
+Do not reset existing demo data.
+Do not duplicate patient records.
+Do not create competing invoice datasets.
+Do not create a second payment management system.
+Do not introduce unnecessary dependencies.
+Do not change the existing technology stack.
+
+
+This is an interactive frontend-only demonstration.
+
+
+DO NOT implement:
+
+
+- Backend services
+- Real databases
+- Firebase
+- Supabase
+- Real payment gateways
+- Real UPI payment requests
+- Real bank integrations
+- External financial APIs
+- WhatsApp integration
+- SMS delivery
+- Email delivery
+- Automatic tax filing
+- Real accounting integrations
+
+
+All payments are simulated transactions.
+
+
+Never request or store actual card numbers, CVV codes,
+UPI PINs, banking passwords or payment credentials.
+
+
+Use fictional patients and financial records exclusively.
+
+
+============================================================
+03. PRODUCT DESIGN VISION
+============================================================
+
+
+Create a professional healthcare billing workspace suitable
+for a busy outpatient clinic.
+
+
+The receptionist should be able to:
+
+
+- Search or select a patient.
+- Review their consultation.
+- View previous outstanding balances.
+- Create an invoice.
+- Add consultation charges.
+- Add medicine charges.
+- Add additional service charges.
+- Apply discounts.
+- Receive full or partial payment.
+- Record cash, UPI, card and other simulated payments.
+- Print a receipt.
+- Review previous transactions.
+- Collect pending payments.
+- Generate daily closing reports.
+
+
+The doctor should be able to:
+
+
+- Review total clinic collection.
+- Review outstanding balances.
+- Monitor revenue trends.
+- Review payment methods.
+- Review discounts and refunds.
+- Review individual patient financial history.
+- Access daily closing summaries.
+
+
+Preserve the existing visual identity.
+
+
+Use:
+
+
+- Emerald green primary actions
+- White surfaces
+- Soft off-white application background
+- Refined typography
+- Lucide icons
+- Compact financial tables
+- Indian currency formatting
+- Tabular number alignment
+- Subtle borders
+- Professional status badges
+- Responsive layouts
+- Clear financial summaries
+
+
+Avoid:
+
+
+- Excessive gradients
+- Oversized decorative cards
+- Unnecessary charts
+- Generic accounting templates
+- Cluttered forms
+- Confusing financial terminology
+- Excessive animations
+
+
+Prioritize speed, clarity and accurate financial calculations.
+
+
+============================================================
+04. FINANCIAL DATA AND CALCULATION RULES
+============================================================
+
+
+These rules apply to every billing-related screen.
+
+
+Use integer paise internally for monetary amounts.
+
+
+Example:
+
+
+₹500.00 = 50000 paise
+₹125.50 = 12550 paise
+
+
+Avoid floating-point rounding errors in financial calculations.
+
+
+Use centralized utilities for:
+
+
+- Currency formatting
+- Tax calculation
+- Discount calculation
+- Invoice totals
+- Payment totals
+- Outstanding balances
+- Refund calculations
+- Daily collection
+- Closing reports
+
+
+Use consistent financial definitions across the application.
+
+
+Subtotal:
+Sum of all invoice item amounts.
+
+
+Item amount:
+Quantity multiplied by unit price.
+
+
+Discount:
+Approved item-level and invoice-level discounts.
+
+
+Tax:
+Only explicitly configured tax amounts when applicable.
+
+
+Invoice total:
+Subtotal minus discounts plus applicable taxes and
+explicit rounding adjustments.
+
+
+Net invoice value:
+Invoice total minus approved credit adjustments.
+
+
+Net payments:
+Successful simulated payments minus completed refunds.
+
+
+Outstanding balance:
+The positive difference between net invoice value and
+net payments, accounting for correctly allocated credits.
+
+
+Credit balance:
+Any valid excess payment remaining after adjustments.
+
+
+Do not confuse:
+
+
+- Invoice amount
+- Amount collected
+- Outstanding amount
+- Refunded amount
+- Revenue after adjustments
+
+
+A generated invoice is not automatically a received payment.
+
+
+A pending payment is not collected revenue.
+
+
+A refund must not silently modify the original payment.
+
+
+Keep invoice corrections and money refunds as separate,
+linked financial events.
+
+
+Use Indian currency formatting everywhere.
+
+
+Examples:
+
+
+₹500
+₹1,250
+₹12,500
+₹1,25,000
+₹12,50,000
+
+
+Support two decimal places where necessary.
+
+
+============================================================
+PHASE 8A — BILLING AND INVOICE MANAGEMENT
+============================================================
+
+
+05. ROUTING STRUCTURE
+============================================================
+
+
+Implement or complete the following routes:
+
+
+/admin/billing
+Billing and invoice directory
+
+
+/admin/billing/new
+New invoice creation
+
+
+/admin/billing/[id]
+Invoice details
+
+
+/admin/billing/[id]/edit
+Eligible draft invoice editing
+
+
+/admin/billing/[id]/print
+Invoice print preview
+
+
+/admin/billing/services
+Service charge management
+
+
+/admin/payments
+Payment transactions
+
+
+/admin/payments/[id]
+Payment details
+
+
+/admin/outstanding
+Outstanding payments
+
+
+/admin/refunds
+Refund management
+
+
+/admin/daily-closing
+Daily collection and cash closing
+
+
+/admin/billing/settings
+Billing preferences
+
+
+Use existing routing conventions.
+
+
+Update existing Finance sidebar navigation intelligently.
+
+
+Suggested Finance navigation:
+
+
+- Billing
+- Payments
+- Outstanding
+- Refunds
+- Daily Closing
+- Expenses
+
+
+Make service charges and billing preferences accessible from
+the billing module without overcrowding the sidebar.
+
+
+============================================================
+06. BILLING OVERVIEW PAGE
+============================================================
+
+
+Route:
+/admin/billing
+
+
+Create a complete, interactive billing management directory.
+
+
+PAGE HEADER
+
+
+Title:
+Billing & Invoices
+
+
+Subtitle:
+Manage patient invoices, consultation charges and collections.
+
+
+Header actions:
+
+
+- New Invoice
+- Quick Payment
+- Service Charges
+- Export
+- Billing Settings
+
+
+Create compact financial summary cards:
+
+
+- Today's Invoiced Amount
+- Today's Collection
+- Total Outstanding
+- Partially Paid Invoices
+- Today's Discounts
+- Today's Refunds
+
+
+Calculate all values from shared records.
+
+
+Each card should be clickable and apply the relevant filter.
+
+
+Provide date filters:
+
+
+- Today
+- Yesterday
+- Last 7 Days
+- This Month
+- Last Month
+- Custom Date Range
+
+
+Clearly distinguish invoice-date metrics from payment-date
+metrics.
+
+
+Do not display fabricated growth percentages.
+
+
+============================================================
+07. INVOICE DIRECTORY
+============================================================
+
+
+Create a premium invoice listing table.
+
+
+Columns:
+
+
+- Invoice Number
+- Patient Name and Avatar
+- Patient ID
+- Invoice Date
+- Service Summary
+- Total Amount
+- Paid Amount
+- Balance
+- Payment Status
+- Actions
+
+
+Use right-aligned currency values.
+
+
+Provide clear invoice and payment status indicators.
+
+
+Invoice states:
+
+
+- Draft
+- Issued
+- Cancelled
+- Adjusted
+
+
+Payment states:
+
+
+- Unpaid
+- Partially Paid
+- Paid
+- Partially Refunded
+- Refunded
+
+
+Display overdue as an additional derived indicator when
+a due date has passed.
+
+
+Keep invoice lifecycle and payment status separate.
+
+
+Provide row actions:
+
+
+- View Invoice
+- Edit Draft
+- Record Payment
+- View Payment History
+- Print Invoice
+- Print Receipt
+- Save as PDF
+- Duplicate as New Draft
+- Issue Adjustment
+- Process Refund
+- View Patient Profile
+- View Related Case
+- Cancel Eligible Invoice
+
+
+Display only financially valid actions.
+
+
+============================================================
+08. INVOICE SEARCH AND ADVANCED FILTERS
+============================================================
+
+
+Search by:
+
+
+- Invoice number
+- Patient name
+- Patient ID
+- Mobile number
+- Receipt number
+- Case number
+- Payment reference
+
+
+Quick filter tabs:
+
+
+- All Invoices
+- Today
+- Drafts
+- Paid
+- Partially Paid
+- Unpaid
+- Overdue
+- Refunded
+- Cancelled
+
+
+Advanced filters:
+
+
+- Date range
+- Patient
+- Assigned doctor
+- Payment method
+- Invoice amount range
+- Service category
+- Payment status
+- Invoice status
+- Created by
+
+
+Include:
+
+
+- Active filter chips
+- Clear All
+- Sorting
+- Pagination
+- Configurable records per page
+- Responsive mobile cards
+- CSV export
+- Print filtered invoice register
+
+
+Ensure exported totals match the filtered dataset.
+
+
+============================================================
+09. NEW INVOICE CREATION
+============================================================
+
+
+Route:
+/admin/billing/new
+
+
+Create a professional point-of-sale style billing workspace.
+
+
+DESKTOP LAYOUT
+
+
+Main left section approximately 65%:
+Patient selection, service items and invoice details.
+
+
+Right section approximately 35%:
+Sticky financial summary and payment controls.
+
+
+TABLET
+
+
+Use responsive panels with collapsible payment summary.
+
+
+MOBILE
+
+
+Use stacked service cards and a sticky payment action bar.
+
+
+PAGE HEADER
+
+
+Create New Invoice
+
+
+Actions:
+
+
+- Back to Billing
+- Save Draft
+- Preview Invoice
+- Clear Draft with confirmation
+
+
+Support creating invoices from:
+
+
+- Dashboard quick billing
+- Patient directory
+- Patient profile
+- Appointment details
+- Doctor Desk
+- Completed consultation
+- Clinical case paper
+- Finalized prescription
+- Billing directory
+- Global Quick Create
+
+
+Preserve the selected patient and related visit context.
+
+
+============================================================
+10. PATIENT SELECTION AND FINANCIAL SUMMARY
+============================================================
+
+
+Create a searchable patient selector.
+
+
+Search by:
+
+
+- Name
+- Mobile number
+- Patient ID
+
+
+Allow selecting from:
+
+
+- Today's appointments
+- Completed consultations
+- Patients awaiting billing
+- Existing patients
+- Newly registered patients
+
+
+When selected, display:
+
+
+- Patient name
+- Patient ID
+- Age and gender
+- Mobile number
+- Assigned doctor
+- Current consultation reference
+- Related prescription reference
+- Last invoice date
+- Previous outstanding balance
+- Available credit balance when supported
+
+
+Provide quick actions:
+
+
+- View Patient Profile
+- View Previous Invoices
+- View Outstanding Details
+- Change Patient
+
+
+Changing patient with an existing draft must require confirmation.
+
+
+Never carry one patient's charges into another patient's invoice.
+
+
+============================================================
+11. INVOICE BASIC INFORMATION
+============================================================
+
+
+Include:
+
+
+- Invoice number
+- Invoice date
+- Billing time
+- Patient
+- Assigned doctor
+- Appointment reference
+- Case reference
+- Consultation reference
+- Prescription reference
+- Due date
+- Invoice category
+- Created by
+
+
+Invoice categories:
+
+
+- Consultation
+- Follow-up
+- Medicines
+- Procedure
+- Investigation
+- Combined Bill
+- Other
+
+
+Generate unique invoice numbers.
+
+
+Examples:
+
+
+INV-2026-00001
+INV-2026-00002
+
+
+Reuse the existing numbering system if already established.
+
+
+Support configurable prefixes in billing settings.
+
+
+Never reuse finalized invoice numbers.
+
+
+Keep draft identifiers separate from finalized invoice numbering
+where appropriate.
+
+
+============================================================
+12. SERVICE CHARGE MANAGEMENT
+============================================================
+
+
+Route:
+/admin/billing/services
+
+
+Create a reusable service master.
+
+
+Service categories:
+
+
+- New Consultation
+- Follow-up Consultation
+- General Consultation
+- Homeopathy Case Taking
+- Registration Charges
+- Medicine Charges
+- Dressing
+- Procedure Charges
+- Investigation Charges
+- Medical Certificate
+- Other Services
+
+
+Each service should contain:
+
+
+- Service ID
+- Service name
+- Category
+- Short code
+- Description
+- Default charge
+- Applicable tax configuration when explicitly enabled
+- Active or Archived status
+- Created date
+- Last updated date
+
+
+Provide:
+
+
+- Add Service
+- Edit Service
+- Search
+- Filter
+- Archive
+- Restore
+- Set Default Consultation Fee
+- Set Default Follow-up Fee
+
+
+Use fictional demonstration prices.
+
+
+Do not represent demo values as the clinic's confirmed rates.
+
+
+Example configurable demo prices:
+
+
+New Consultation:
+₹500
+
+
+Follow-up Consultation:
+₹300
+
+
+Detailed Case Taking:
+₹800
+
+
+Registration:
+₹100
+
+
+These are editable demonstration examples only.
+
+
+Changing a service price must not change existing finalized
+invoices.
+
+
+Store a snapshot of service descriptions and prices when
+an invoice is issued.
+
+
+============================================================
+13. SMART SERVICE SELECTION
+============================================================
+
+
+Create a fast searchable service selector.
+
+
+Show:
+
+
+- Frequently used services
+- Recently added services
+- Consultation services
+- Follow-up services
+- Medicine items
+- Other charges
+
+
+Allow quick selection using cards or compact buttons.
+
+
+Support keyboard navigation.
+
+
+When creating a bill from a consultation:
+
+
+- Identify the linked visit.
+- Display the appropriate configured fee for review.
+- Allow the receptionist to accept or edit the charge.
+- Check whether the visit was already billed.
+
+
+Do not automatically create duplicate charges.
+
+
+Display a visible warning if a related invoice already exists.
+
+
+Provide a direct link to the existing invoice.
+
+
+============================================================
+14. INVOICE ITEM TABLE
+============================================================
+
+
+Create a professional editable billing table.
+
+
+Columns:
+
+
+- Serial number
+- Service or Item Name
+- Description
+- Quantity
+- Unit Price
+- Discount
+- Tax when enabled
+- Amount
+- Remove action
+
+
+Each row supports:
+
+
+- Add item
+- Search service
+- Add custom service
+- Change quantity
+- Edit unit price
+- Apply discount
+- Add remarks
+- Remove item
+- Reorder item
+
+
+Display updated totals immediately.
+
+
+Validate:
+
+
+- Required item name
+- Positive quantity
+- Valid unit price
+- Valid monetary precision
+- Discount limits
+- Valid invoice amount
+
+
+Prevent:
+
+
+- Negative quantities
+- Invalid numbers
+- Accidental empty service lines
+- Discounts exceeding applicable item amounts
+- Duplicate submission
+
+
+Allow zero-charge services only through an explicit
+complimentary-service workflow.
+
+
+============================================================
+15. CONSULTATION CHARGES
+============================================================
+
+
+Integrate with existing clinical case management.
+
+
+Automatically retrieve the relevant consultation information.
+
+
+Display:
+
+
+- Consultation date
+- Visit type
+- Assigned doctor
+- Case number
+- Consultation category
+- Configured service charge
+
+
+Offer selectable service charges for:
+
+
+- First consultation
+- Follow-up consultation
+- Detailed case review
+- Other configured visit types
+
+
+Allow manual fee overrides in the demo.
+
+
+When overriding a configured price, optionally capture
+a reason and record it in the activity history.
+
+
+Charging a consultation must not modify clinical documentation.
+
+
+============================================================
+16. MEDICINE CHARGES INTEGRATION
+============================================================
+
+
+Integrate with the Phase 7 prescription system.
+
+
+When a finalized prescription exists, provide:
+
+
+"Add Medicine Charges"
+
+
+Display linked prescribed medicine entries.
+
+
+Allow the receptionist to select only items being supplied
+by the clinic.
+
+
+For selected items, display:
+
+
+- Medicine name
+- Formulation
+- Potency or strength
+- Quantity supplied
+- Unit price
+- Total price
+
+
+Use existing medicine catalogue information when available.
+
+
+If pricing is unavailable, require an explicit price entry.
+
+
+Do not assume every prescribed medicine is dispensed by
+the clinic.
+
+
+Do not infer supplied quantities from treatment instructions.
+
+
+Do not automatically deduct inventory.
+
+
+Full dispensing and inventory synchronization belongs to
+Phase 10.
+
+
+Preserve prescription item references for future integration.
+
+
+Prevent charging the same supplied item twice.
+
+
+============================================================
+17. ADDITIONAL CHARGES
+============================================================
+
+
+Allow adding custom invoice items for services that do not
+exist in the service master.
+
+
+Fields:
+
+
+- Charge name
+- Description
+- Quantity
+- Unit amount
+- Total
+- Optional internal note
+
+
+Allow saving the custom service to the service master
+through an explicit action.
+
+
+Do not automatically add every one-time charge to the
+permanent catalogue.
+
+
+============================================================
+18. DISCOUNT MANAGEMENT
+============================================================
+
+
+Support two discount levels:
+
+
+1. Individual item discount
+2. Overall invoice discount
+
+
+Discount formats:
+
+
+- Fixed amount
+- Percentage
+
+
+Example:
+
+
+₹100 discount
+
+
+or
+
+
+10% discount
+
+
+Show a live calculation preview.
+
+
+Discount reasons:
+
+
+- Doctor approved
+- Family concession
+- Promotional discount
+- Financial assistance
+- Staff concession
+- Other
+
+
+Require a custom reason for Other.
+
+
+Support optional simulated manager approval for large discounts.
+
+
+Display:
+
+
+- Original amount
+- Item discount
+- Invoice discount
+- Total discount
+- Final charge
+
+
+Calculate invoice-level percentage discounts after eligible
+item-level discounts.
+
+
+Prevent accidental duplicate discounts.
+
+
+Never allow total discounts to exceed the eligible subtotal.
+
+
+Maintain discount records for financial reporting.
+
+
+============================================================
+19. TAX AND ROUNDING CONFIGURATION
+============================================================
+
+
+Create optional configurable tax support for demonstration.
+
+
+Keep taxes disabled by default unless already configured.
+
+
+Do not assume a particular GST rate or tax applicability.
+
+
+Allow authorized demo settings to define:
+
+
+- Tax label
+- Tax percentage
+- Applicable service categories
+- Inclusive or exclusive pricing
+- Display preference
+
+
+Use only configured values.
+
+
+Do not invent GST registration numbers or statutory information.
+
+
+When tax is disabled, hide unnecessary tax fields.
+
+
+Support optional explicit round-off adjustments.
+
+
+Example:
+
+
+Calculated Total:
+₹1,249.75
+
+
+Round-off:
+₹0.25
+
+
+Payable:
+₹1,250.00
+
+
+Store rounding adjustments separately.
+
+
+Do not silently modify invoice amounts.
+
+
+Do not represent the demo as tax-compliant accounting software.
+
+
+============================================================
+20. STICKY BILL SUMMARY PANEL
+============================================================
+
+
+Create a professional financial summary panel.
+
+
+Display:
+
+
+- Subtotal
+- Item discounts
+- Invoice discount
+- Additional charges included in subtotal
+- Tax when enabled
+- Round-off adjustment
+- Invoice total
+- Amount allocated from existing credit when applicable
+- Previous amount paid
+- Current outstanding
+- New payment amount
+- Remaining balance
+
+
+Show previous outstanding balances separately.
+
+
+Do not automatically include previous dues as new service
+charges.
+
+
+Provide:
+
+
+"Collect Previous Outstanding"
+
+
+When selected, display eligible older invoices and allow
+explicit payment allocation.
+
+
+Use large, readable typography for the final payable amount.
+
+
+Use clear visual separation between:
+
+
+- Current invoice
+- Previous outstanding
+- Current payment
+- Remaining balance
+
+
+============================================================
+21. INVOICE ACTIONS
+============================================================
+
+
+Provide prominent actions:
+
+
+- Save Draft
+- Preview Invoice
+- Issue Invoice
+- Save as Unpaid
+- Receive Payment
+- Save and Print Invoice
+- Receive and Print Receipt
+- Cancel Draft
+
+
+When saving a draft:
+
+
+- Persist entered values.
+- Do not count it as billed revenue.
+- Do not include it in outstanding totals.
+- Allow resuming later.
+
+
+When issuing an invoice:
+
+
+- Validate required information.
+- Freeze the original financial item snapshot.
+- Assign the final invoice number.
+- Update the billing directory.
+- Update patient billing history.
+- Create one activity event.
+
+
+When receiving payment:
+
+
+- Create a separate linked payment transaction.
+- Update invoice balance.
+- Update financial reports.
+- Generate a separate receipt reference.
+
+
+Prevent duplicate records on repeated button clicks.
+
+
+============================================================
+22. LIVE INVOICE PREVIEW
+============================================================
+
+
+Provide a professional invoice preview drawer or modal.
+
+
+Display:
+
+
+- Clinic letterhead
+- Invoice number
+- Invoice date
+- Patient information
+- Assigned doctor
+- Service items
+- Quantity
+- Unit price
+- Discounts
+- Applicable taxes
+- Total
+- Amount paid
+- Balance
+- Payment status
+- Footer
+
+
+Use the existing shared print engine.
+
+
+Provide:
+
+
+- Zoom in
+- Zoom out
+- Fit to screen
+- A4
+- A5
+- Thermal preview where appropriate
+- Print
+- Save as PDF
+
+
+Clearly mark draft invoices.
+
+
+Clearly mark fictional demo documents.
+
+
+============================================================
+23. INVOICE DETAILS PAGE
+============================================================
+
+
+Route:
+/admin/billing/[id]
+
+
+Create a premium read-only invoice details page.
+
+
+Header:
+
+
+- Invoice number
+- Invoice status
+- Payment status
+- Patient name
+- Total amount
+- Outstanding amount
+
+
+Sections:
+
+
+- Patient information
+- Related consultation
+- Service item breakdown
+- Financial summary
+- Payment history
+- Adjustments
+- Refund history
+- Related receipts
+- Activity history
+
+
+Provide actions:
+
+
+- Record Payment
+- Print Invoice
+- Print Receipt
+- Save as PDF
+- View Patient Profile
+- View Related Case
+- View Prescription
+- Create Adjustment
+- Process Eligible Refund
+- Duplicate as Draft
+
+
+Ensure invoice details reflect actual linked payment records.
+
+
+============================================================
+24. DRAFT RECOVERY AND EDIT HISTORY
+============================================================
+
+
+Implement reliable invoice draft persistence.
+
+
+Auto-save incomplete billing forms after a short debounce.
+
+
+Display:
+
+
+- Saving
+- Saved
+- Unsaved changes
+- Storage unavailable
+
+
+Support:
+
+
+- Resume Draft
+- Discard Draft
+- Recover after refresh
+- Unsaved changes warning
+
+
+Draft invoices may be edited directly.
+
+
+Issued invoices should use a controlled correction workflow.
+
+
+Require an explicit reason for financial corrections.
+
+
+Preserve:
+
+
+- Original invoice
+- Previous values
+- Updated values
+- Responsible simulated user
+- Timestamp
+- Correction reason
+
+
+Do not silently overwrite completed financial transactions.
+
+
+============================================================
+PHASE 8B — PAYMENTS, OUTSTANDING AND REFUNDS
+============================================================
+
+
+25. PAYMENT COLLECTION WORKSPACE
+============================================================
+
+
+Create a professional payment collection modal or drawer.
+
+
+Display:
+
+
+- Patient name
+- Patient ID
+- Invoice number
+- Invoice total
+- Previous payments
+- Outstanding balance
+- Amount being collected
+- Remaining balance
+
+
+Payment options:
+
+
+- Full Payment
+- Partial Payment
+- Split Payment
+- Pay Later
+
+
+Support simulated payment methods:
+
+
+- Cash
+- UPI
+- Debit Card
+- Credit Card
+- Bank Transfer
+- Other
+
+
+Use meaningful Lucide icons.
+
+
+Allow manual transaction reference entry when relevant.
+
+
+Never collect actual banking credentials.
+
+
+============================================================
+26. CASH PAYMENT
+============================================================
+
+
+Create a dedicated cash collection interface.
+
+
+Fields:
+
+
+- Amount payable
+- Amount received
+- Amount applied
+- Change to return
+- Optional notes
+
+
+Include quick cash amount buttons:
+
+
+- Exact Amount
+- ₹100
+- ₹200
+- ₹500
+- ₹1,000
+- ₹2,000
+
+
+Calculate change immediately.
+
+
+Example:
+
+
+Invoice balance:
+₹750
+
+
+Cash received:
+₹1,000
+
+
+Change returned:
+₹250
+
+
+Recorded payment:
+₹750
+
+
+Do not record the full tendered amount as collection when
+change is returned.
+
+
+For partial cash payment, display the remaining due amount.
+
+
+============================================================
+27. UPI PAYMENT DEMONSTRATION
+============================================================
+
+
+Create a polished simulated UPI payment interface.
+
+
+Display:
+
+
+- Amount
+- Patient reference
+- Invoice number
+- Demo payment reference
+- Pending status
+- Confirm Demo Payment button
+- Cancel Payment button
+
+
+If a QR demonstration is included, ensure it is clearly marked
+DEMO and contains no real payment destination or payable URI.
+
+
+Allow manual entry of a fictional transaction reference.
+
+
+Do not generate an actual payment request.
+
+
+Do not mark payment successful until the simulated confirmation
+action is selected.
+
+
+Support:
+
+
+- Pending
+- Successful
+- Failed
+- Cancelled
+
+
+Only successful transactions contribute to collection totals.
+
+
+============================================================
+28. CARD AND BANK TRANSFER PAYMENTS
+============================================================
+
+
+Create simulated card and bank payment forms.
+
+
+Allow:
+
+
+- Payment amount
+- Payment method
+- Optional fictional transaction reference
+- Payment date and time
+- Notes
+- Confirm Demo Payment
+
+
+Do not request:
+
+
+- Full card number
+- Card expiry
+- CVV
+- PIN
+- Banking credentials
+- OTP codes
+
+
+Keep the payment interface simple and clearly simulated.
+
+
+============================================================
+29. PARTIAL PAYMENT MANAGEMENT
+============================================================
+
+
+Allow recording multiple payments against one invoice.
+
+
+Example:
+
+
+Invoice:
+₹1,500
+
+
+First payment:
+₹500
+
+
+Second payment:
+₹600
+
+
+Remaining balance:
+₹400
+
+
+Each payment must have:
+
+
+- Unique payment ID
+- Receipt number
+- Payment date and time
+- Payment method
+- Amount
+- Invoice reference
+- Patient reference
+- Responsible simulated user
+- Notes
+
+
+Automatically calculate payment status.
+
+
+No payment:
+Unpaid
+
+
+Positive payment below total:
+Partially Paid
+
+
+Payment equal to payable balance:
+Paid
+
+
+Prevent accidental overpayment.
+
+
+Do not mark an invoice paid simply because a receipt exists.
+
+
+============================================================
+30. SPLIT PAYMENT MANAGEMENT
+============================================================
+
+
+Allow receiving one collection using multiple payment methods.
+
+
+Example:
+
+
+Invoice amount:
+₹1,200
+
+
+Cash:
+₹500
+
+
+UPI:
+₹700
+
+
+Total received:
+₹1,200
+
+
+Remaining balance:
+₹0
+
+
+Provide:
+
+
+- Add payment method
+- Remove payment method
+- Amount per method
+- Remaining unallocated amount
+- Payment summary
+
+
+Validate the combined amount before submission.
+
+
+Record individual payment components with a shared
+collection reference.
+
+
+When split payment is combined with partial payment, calculate
+the remaining outstanding amount accurately.
+
+
+Prevent duplicate payment records after repeated confirmation.
+
+
+============================================================
+31. PREVIOUS OUTSTANDING COLLECTION
+============================================================
+
+
+Allow collecting older dues when a patient visits again.
+
+
+Display:
+
+
+- Previous unpaid invoices
+- Invoice dates
+- Original amounts
+- Previously paid amounts
+- Remaining balances
+- Total outstanding
+
+
+Allow:
+
+
+- Select an individual invoice
+- Select multiple invoices
+- Allocate payment manually
+- Allocate to oldest dues first after explicit selection
+
+
+Example:
+
+
+Previous invoice balance:
+₹500
+
+
+Current invoice:
+₹800
+
+
+Patient pays:
+₹1,000
+
+
+Allocation:
+
+
+Previous invoice:
+₹500
+
+
+Current invoice:
+₹500
+
+
+Remaining current balance:
+₹300
+
+
+Store explicit payment allocations.
+
+
+Do not add previous invoice balances as new billable services.
+
+
+Do not double-count a payment allocated across multiple invoices.
+
+
+============================================================
+32. PAYMENT TRANSACTION DIRECTORY
+============================================================
+
+
+Route:
+/admin/payments
+
+
+Create a complete payment transaction directory.
+
+
+Summary cards:
+
+
+- Today's Collection
+- Cash Collection
+- UPI Collection
+- Card Collection
+- Other Collection
+- Refunded Amount
+
+
+Table columns:
+
+
+- Receipt Number
+- Payment ID
+- Patient
+- Invoice Number or allocation count
+- Payment Date
+- Payment Method
+- Transaction Reference
+- Amount
+- Status
+- Collected By
+- Actions
+
+
+Filters:
+
+
+- Date range
+- Patient
+- Payment method
+- Payment status
+- Amount range
+- Collected by
+- Invoice reference
+
+
+Actions:
+
+
+- View Payment
+- Print Receipt
+- Save as PDF
+- View Invoice
+- View Patient
+- View Allocation
+- Process Eligible Refund
+
+
+Include:
+
+
+- Search
+- Sorting
+- Pagination
+- CSV export
+- Printable register
+
+
+============================================================
+33. PAYMENT DETAILS
+============================================================
+
+
+Route:
+/admin/payments/[id]
+
+
+Display:
+
+
+- Payment ID
+- Receipt reference
+- Patient details
+- Payment date
+- Collected amount
+- Payment method
+- Transaction reference
+- Payment status
+- Associated invoice allocations
+- Previous and current balances
+- Refund history
+- Activity history
+
+
+Include actions:
+
+
+- Print Receipt
+- Download through Save as PDF
+- View Patient
+- View Invoice
+- View Related Refunds
+
+
+Original successful payment records should remain preserved.
+
+
+Corrections must be represented through controlled financial
+events.
+
+
+============================================================
+34. OUTSTANDING PAYMENT MANAGEMENT
+============================================================
+
+
+Route:
+/admin/outstanding
+
+
+Create a premium outstanding balance management dashboard.
+
+
+Summary cards:
+
+
+- Total Outstanding
+- Patients with Outstanding Balances
+- Due Today
+- Overdue Amount
+- Partially Paid Amount
+- Outstanding Collected Today
+
+
+Provide patient-wise and invoice-wise views.
+
+
+PATIENT-WISE TABLE
+
+
+Columns:
+
+
+- Patient name
+- Patient ID
+- Mobile number
+- Last visit
+- Outstanding invoice count
+- Total billed
+- Total paid
+- Remaining balance
+- Oldest due date
+- Actions
+
+
+INVOICE-WISE TABLE
+
+
+Columns:
+
+
+- Invoice number
+- Patient
+- Invoice date
+- Due date
+- Invoice amount
+- Amount paid
+- Outstanding
+- Days overdue
+- Status
+- Actions
+
+
+Actions:
+
+
+- Collect Payment
+- View Invoices
+- View Patient
+- Print Statement
+- Add Internal Note
+- Record Contact Attempt
+- Update Due Date with reason
+
+
+Do not implement automatic external payment reminders.
+
+
+============================================================
+35. OUTSTANDING AGEING ANALYSIS
+============================================================
+
+
+Provide an ageing breakdown:
+
+
+- Not Yet Due
+- Due Today
+- 1–7 Days Overdue
+- 8–15 Days Overdue
+- 16–30 Days Overdue
+- 31–60 Days Overdue
+- More Than 60 Days Overdue
+- No Due Date
+
+
+Calculate ageing using invoice due dates and clinic-local dates.
+
+
+Display:
+
+
+- Invoice count
+- Patient count
+- Outstanding amount
+
+
+Allow selecting a category to filter the directory.
+
+
+Do not classify an invoice as overdue without an applicable
+due date.
+
+
+Keep financial figures synchronized with payments and
+approved adjustments.
+
+
+============================================================
+36. PATIENT FINANCIAL STATEMENT
+============================================================
+
+
+Create a dedicated patient ledger view.
+
+
+Display chronological entries for:
+
+
+- Opening balance
+- Issued invoices
+- Payments
+- Discounts shown as part of invoice details
+- Credit adjustments
+- Refunds
+- Outstanding balance
+
+
+Columns:
+
+
+- Date
+- Reference
+- Description
+- Debit
+- Credit
+- Running Balance
+
+
+Provide:
+
+
+- Custom date range
+- Opening balance for selected period
+- Closing balance
+- Total invoices
+- Total payments
+- Outstanding amount
+- Print statement
+- Export CSV
+
+
+Integrate the ledger inside the existing patient Billing tab.
+
+
+Prevent one patient's financial information from appearing
+in another patient's ledger.
+
+
+============================================================
+37. REFUND MANAGEMENT
+============================================================
+
+
+Route:
+/admin/refunds
+
+
+Create a complete simulated refund management page.
+
+
+Summary cards:
+
+
+- Total Refunds
+- Today's Refunds
+- Pending Refunds
+- Completed Refunds
+- Cancelled Refund Requests
+
+
+Refund directory columns:
+
+
+- Refund ID
+- Original payment reference
+- Invoice number
+- Patient
+- Original payment amount
+- Refund amount
+- Refund method
+- Refund reason
+- Refund date
+- Status
+- Actions
+
+
+Provide a New Refund action.
+
+
+A refund must reference an existing successful payment.
+
+
+============================================================
+38. REFUND CREATION WORKFLOW
+============================================================
+
+
+When processing a refund, display:
+
+
+- Patient details
+- Invoice information
+- Original successful payment
+- Previous refunds
+- Remaining refundable amount
+
+
+Fields:
+
+
+- Full or Partial Refund
+- Refund amount
+- Refund method
+- Refund reason
+- Internal notes
+- Simulated approval
+
+
+Refund reasons:
+
+
+- Duplicate payment
+- Incorrect collection
+- Service cancelled
+- Billing correction
+- Medicine return
+- Other
+
+
+Prevent:
+
+
+- Refund greater than remaining refundable amount
+- Duplicate refund submission
+- Negative refund values
+- Refund against failed payment
+- Refund against cancelled payment
+- Refund without a valid payment reference
+
+
+Before confirming, show the financial impact.
+
+
+Distinguish:
+
+
+- Returning an accidental excess payment
+- Reversing an incorrect collection
+- Refunding a cancelled or reduced service
+
+
+If the underlying service charge is reduced, record an
+appropriate credit adjustment separately.
+
+
+Do not erase the original payment.
+
+
+Do not silently cancel the entire invoice.
+
+
+============================================================
+39. CREDIT ADJUSTMENTS AND INVOICE CORRECTIONS
+============================================================
+
+
+Create a controlled invoice adjustment workflow.
+
+
+Allow:
+
+
+- Correcting an issued invoice
+- Reducing a service charge
+- Removing an incorrectly charged service
+- Recording an approved concession after issue
+- Recording a returned service or medicine adjustment
+
+
+Each adjustment contains:
+
+
+- Adjustment ID
+- Original invoice reference
+- Original amount
+- Adjustment amount
+- Reason
+- Timestamp
+- Responsible simulated user
+- Related refund when applicable
+
+
+Show the updated invoice balance before confirmation.
+
+
+Prevent an adjustment exceeding the eligible invoice value.
+
+
+Keep original invoice items available for history.
+
+
+If a correction creates a refundable credit, display it clearly.
+
+
+Do not automatically simulate a refund without confirmation.
+
+
+============================================================
+40. INVOICE CANCELLATION
+============================================================
+
+
+Allow cancellation of eligible invoices.
+
+
+For unpaid invoices:
+
+
+- Request confirmation.
+- Record cancellation reason.
+- Exclude cancelled charges from current financial totals.
+- Preserve the original record.
+
+
+For partially or fully paid invoices:
+
+
+- Display payment allocations.
+- Require appropriate reversal, refund or credit resolution.
+- Prevent cancellation that would hide received money.
+
+
+For draft invoices:
+
+
+- Allow discard with confirmation.
+
+
+Maintain activity history for cancelled financial records.
+
+
+============================================================
+41. PAYMENT AND FINANCIAL NOTIFICATIONS
+============================================================
+
+
+Create internal application notifications for:
+
+
+- Payment received
+- Invoice issued
+- Outstanding balance created
+- Payment due today
+- Invoice overdue
+- Refund processed
+- Daily closing pending
+
+
+Integrate with:
+
+
+- Dashboard
+- Notification bell
+- Outstanding sidebar badge
+- Patient financial profile
+
+
+Support:
+
+
+- Mark as read
+- Dismiss
+- View related invoice
+- View patient statement
+- Collect pending payment
+
+
+Avoid duplicate notifications after refresh.
+
+
+No external communication or actual patient contact.
+
+
+============================================================
+PHASE 8C — DAILY CLOSING, REPORTS AND PRINTING
+============================================================
+
+
+42. DAILY COLLECTION DASHBOARD
+============================================================
+
+
+Route:
+/admin/daily-closing
+
+
+Create a professional daily financial summary workspace.
+
+
+Page header:
+
+
+Daily Collection & Cash Closing
+
+
+Display:
+
+
+- Selected clinic date
+- Current simulated staff member
+- Closing status
+- Date navigation
+- Print Summary
+- Export CSV
+
+
+Summary cards:
+
+
+- Opening Outstanding
+- Today's Billed Amount
+- Today's Gross Collection
+- Today's Refunds
+- Net Collection
+- Today's Discounts
+- New Outstanding
+- Closing Outstanding
+
+
+All amounts must be calculated using actual shared
+financial transactions.
+
+
+Clearly separate:
+
+
+- Today's invoice activity
+- Collections from today's invoices
+- Collections from older outstanding invoices
+- Refunds issued today
+- Previous outstanding balance
+
+
+Do not count previously issued invoices as new invoices when
+their payments are received today.
+
+
+============================================================
+43. PAYMENT METHOD BREAKDOWN
+============================================================
+
+
+Create a payment method summary table.
+
+
+Columns:
+
+
+- Payment Method
+- Successful Transactions
+- Gross Collection
+- Refunds
+- Net Collection
+- Percentage of Collection
+
+
+Payment methods:
+
+
+- Cash
+- UPI
+- Debit Card
+- Credit Card
+- Bank Transfer
+- Other
+
+
+Show an interactive donut chart using the existing
+charting library.
+
+
+Include accurate tooltips.
+
+
+Allow selecting a payment method to view underlying records.
+
+
+Handle days with zero collection gracefully.
+
+
+For refunds, use the actual simulated refund method when
+calculating cash movement by method.
+
+
+============================================================
+44. CASH REGISTER MANAGEMENT
+============================================================
+
+
+Create a practical cash drawer reconciliation section.
+
+
+Fields:
+
+
+- Opening Cash Balance
+- Cash Payments Received
+- Cash Refunds
+- Other Cash In
+- Cash Expenses
+- Cash Deposited or Withdrawn
+- Expected Cash Balance
+- Actual Cash Count
+- Difference
+
+
+Calculation:
+
+
+Expected Cash =
+Opening Cash
++ Cash Receipts
++ Other Cash In
+- Cash Refunds
+- Cash Expenses
+- Cash Withdrawals or Deposits Out
+
+
+Difference =
+Actual Cash Count - Expected Cash
+
+
+Do not include UPI or card payments in physical cash totals.
+
+
+Require a reason for cash adjustments.
+
+
+If expense management is not yet implemented, support explicit
+demo cash movements and prepare integration with Phase 11.
+
+
+Ensure expenses are not counted twice when later integrated.
+
+
+============================================================
+45. CASH DENOMINATION COUNTER
+============================================================
+
+
+Create a professional Indian cash denomination calculator.
+
+
+Provide editable quantity inputs for:
+
+
+₹500
+₹200
+₹100
+₹50
+₹20
+₹10
+₹5
+₹2
+₹1
+
+
+Allow custom denominations where needed.
+
+
+Display:
+
+
+- Denomination
+- Quantity
+- Calculated amount
+
+
+Automatically calculate:
+
+
+- Total notes and coins
+- Total cash counted
+- Expected cash
+- Difference
+
+
+Provide:
+
+
+- Clear Count with confirmation
+- Save Count
+- Use Counted Amount
+- Print Cash Count
+
+
+Display clear statuses:
+
+
+- Balanced
+- Cash Short
+- Cash Excess
+
+
+Allow entering a discrepancy explanation.
+
+
+============================================================
+46. DAY CLOSING WORKFLOW
+============================================================
+
+
+Create a structured daily closing workflow.
+
+
+Step 1:
+Review issued invoices.
+
+
+Step 2:
+Review successful payments and refunds.
+
+
+Step 3:
+Review outstanding balances.
+
+
+Step 4:
+Verify cash register.
+
+
+Step 5:
+Record physical cash count.
+
+
+Step 6:
+Review discrepancies.
+
+
+Step 7:
+Confirm Day Closing.
+
+
+Before closing, display a summary modal containing:
+
+
+- Date
+- Total invoices
+- Total payments
+- Cash received
+- Non-cash received
+- Total refunds
+- Net collection
+- Expected cash
+- Actual cash
+- Difference
+- Outstanding amount
+- Closing remarks
+
+
+Require explicit confirmation.
+
+
+Once closed:
+
+
+- Store a closing snapshot.
+- Record closing timestamp.
+- Record simulated user.
+- Preserve selected financial totals.
+- Create activity history.
+- Allow printing the closing report.
+
+
+Prevent duplicate closing for the same clinic day.
+
+
+Do not silently alter an already closed day's report.
+
+
+If later corrections are made, provide a controlled reopen
+or amendment workflow with a reason and revision history.
+
+
+============================================================
+47. DAILY CLOSING HISTORY
+============================================================
+
+
+Provide historical closing records.
+
+
+Columns:
+
+
+- Closing Date
+- Opening Cash
+- Gross Collection
+- Refunds
+- Net Collection
+- Closing Cash
+- Difference
+- Closed By
+- Closed At
+- Status
+- Actions
+
+
+Actions:
+
+
+- View Closing Details
+- Print Closing Report
+- Export CSV
+- Review Discrepancy
+- Reopen with Reason where supported
+
+
+Provide month and date filters.
+
+
+Allow comparing recorded closing snapshots with subsequently
+amended financial transactions.
+
+
+============================================================
+48. FINANCIAL SUMMARY AND BILLING ANALYTICS
+============================================================
+
+
+Create a compact analytical section inside billing.
+
+
+Include:
+
+
+- Daily collection trend
+- Weekly collection comparison
+- Payment method breakdown
+- Consultation charges
+- Medicine charges
+- Other service charges
+- Discount summary
+- Refund summary
+- Outstanding balance trend
+
+
+Use existing chart components.
+
+
+Filters:
+
+
+- Today
+- Last 7 Days
+- Last 30 Days
+- This Month
+- Custom Date Range
+
+
+Use meaningful tooltips and Indian currency formatting.
+
+
+Clearly distinguish invoiced amounts from collected amounts.
+
+
+Do not duplicate the comprehensive business analytics module
+planned for Phase 11.
+
+
+============================================================
+49. PROFESSIONAL INVOICE PRINTING
+============================================================
+
+
+Extend the existing centralized print engine.
+
+
+Create professional invoice templates:
+
+
+1. A4 Detailed Invoice
+2. A5 Compact Invoice
+3. 80mm Thermal Invoice
+4. Combined Consultation and Medicine Bill
+5. Consultation-only Invoice
+6. Pre-printed Letterhead Invoice
+
+
+Each template supports:
+
+
+- Live print preview
+- Browser Print
+- Browser Save as PDF
+- Letterhead toggle
+- Custom margins
+- Monochrome printing
+- Header and footer configuration
+- Gujarati and English text
+- Multi-page content where necessary
+
+
+Use existing clinic branding.
+
+
+Clearly identify demonstration output.
+
+
+============================================================
+50. INVOICE PRINT LAYOUT
+============================================================
+
+
+HEADER
+
+
+- Existing clinic logo
+- Aastha Clinic
+- Dr. Vijay J. Sagar
+- BHMS
+- Verified clinic address
+- Verified contact details
+- Configured registration information where applicable
+
+
+INVOICE INFORMATION
+
+
+- Invoice number
+- Date and time
+- Due date when applicable
+- Invoice status
+- Patient name
+- Patient ID
+- Consultation reference
+
+
+ITEM TABLE
+
+
+- Serial Number
+- Service Description
+- Quantity
+- Rate
+- Discount
+- Applicable Tax
+- Amount
+
+
+FINANCIAL SUMMARY
+
+
+- Subtotal
+- Discount
+- Applicable Tax
+- Round-off
+- Total
+- Paid Amount
+- Outstanding Balance
+
+
+FOOTER
+
+
+- Amount in words where supported
+- Payment status
+- Configured clinic footer
+- Blank authorized signature area
+- Invoice reference
+
+
+Do not include unnecessary clinical information.
+
+
+Never print clinical diagnosis, medical history, private doctor
+notes or sensitive examination details on ordinary invoices.
+
+
+Do not invent tax registration details.
+
+
+============================================================
+51. PROFESSIONAL PAYMENT RECEIPT
+============================================================
+
+
+Create a separate payment receipt document.
+
+
+Supported sizes:
+
+
+- A4
+- A5
+- 80mm thermal
+
+
+Receipt information:
+
+
+- Clinic logo
+- Clinic name
+- Receipt number
+- Payment date and time
+- Patient name
+- Patient ID
+- Invoice reference
+- Amount received
+- Amount in words where supported
+- Payment method
+- Masked transaction reference
+- Previous outstanding
+- Remaining balance
+- Collected by
+- Authorized signature space
+
+
+For split payments, show each payment method and amount.
+
+
+For multi-invoice payments, show the allocation breakdown.
+
+
+Receipts should correspond only to successful simulated payments.
+
+
+Do not generate a paid receipt for an unpaid invoice.
+
+
+============================================================
+52. THERMAL RECEIPT DESIGN
+============================================================
+
+
+Create a clean 80mm thermal printer layout.
+
+
+Example structure:
+
+
+--------------------------------
+         AASTHA CLINIC
+      Dr. Vijay J. Sagar
+             BHMS
+--------------------------------
+
+
+Receipt: RCP-2026-00001
+Date: 29 Dec 2026
+Time: 10:45 AM
+
+
+Patient: Demo Patient
+Patient ID: AC-00001
+
+
+--------------------------------
+Consultation             500.00
+Medicine Charges         300.00
+--------------------------------
+Subtotal                 800.00
+Discount                  50.00
+--------------------------------
+TOTAL                    750.00
+PAID                     750.00
+BALANCE                    0.00
+--------------------------------
+
+
+Payment Mode: Cash
+
+
+        DEMO RECEIPT
+--------------------------------
+
+
+Requirements:
+
+
+- Compact readable typography
+- No excessive whitespace
+- Monochrome optimized
+- Clear separators
+- Accurate amount alignment
+- Correct line wrapping
+- No application controls
+- Print only relevant content
+
+
+============================================================
+53. REFUND AND OUTSTANDING PRINTING
+============================================================
+
+
+Create printable templates for:
+
+
+- Refund Receipt
+- Invoice Adjustment Note
+- Patient Outstanding Statement
+- Individual Patient Ledger
+- Daily Outstanding Register
+- Payment History Statement
+
+
+Each financial document should include:
+
+
+- Unique reference
+- Appropriate date
+- Relevant patient information
+- Original invoice or payment references
+- Applicable amounts
+- Financial impact
+- Remaining balance
+- Authorized signature space where relevant
+
+
+Refund receipts must display the original payment reference.
+
+
+Outstanding statements must show unpaid balances accurately.
+
+
+Exclude unnecessary medical information.
+
+
+============================================================
+54. DAILY CLOSING REPORT PRINT
+============================================================
+
+
+Create a professional A4 daily closing report.
+
+
+Include:
+
+
+- Clinic header
+- Closing date
+- Opening cash
+- Total invoices
+- Total billed
+- Discounts
+- Successful payments
+- Cash collection
+- UPI collection
+- Card collection
+- Other collection
+- Refunds
+- Net collection
+- Cash expenses
+- Expected cash
+- Actual cash
+- Cash difference
+- Outstanding collection
+- Closing outstanding
+- Closing remarks
+- Prepared by
+- Verified by signature space
+
+
+Provide optional detailed transaction breakdown.
+
+
+Allow summary-only and detailed print modes.
+
+
+============================================================
+55. BILLING SETTINGS
+============================================================
+
+
+Route:
+/admin/billing/settings
+
+
+Create a professional billing preferences page.
+
+
+Sections:
+
+
+INVOICE SETTINGS
+
+
+- Invoice prefix
+- Receipt prefix
+- Refund prefix
+- Number formatting
+- Default due period
+- Default invoice category
+- Default payment method
+- Optional round-off
+- Default paper size
+
+
+SERVICE SETTINGS
+
+
+- Default first consultation fee
+- Default follow-up fee
+- Registration fee
+- Default case-taking fee
+- Service charge manager
+
+
+PAYMENT SETTINGS
+
+
+- Enabled demonstration payment methods
+- Partial payment support
+- Split payment support
+- Allow payment later
+- Optional discount approval threshold
+
+
+PRINT SETTINGS
+
+
+- Default invoice template
+- Default receipt template
+- Logo visibility
+- Letterhead visibility
+- Header spacing
+- Footer text
+- Signature space
+- Amount in words
+- Thermal receipt preference
+
+
+TAX SETTINGS
+
+
+- Disabled by default
+- Configurable labels and rates
+- Applicable categories
+- Optional verified registration details
+
+
+Require confirmation before resetting billing preferences.
+
+
+Changes must not retroactively alter finalized invoices,
+payments or closing records.
+
+
+============================================================
+56. SHARED FINANCIAL DATA ARCHITECTURE
+============================================================
+
+
+Extend existing centralized TypeScript models.
+
+
+Reuse compatible existing data structures.
+
+
+Prepare or extend:
+
+
+- Invoice
+- InvoiceItem
+- BillingService
+- InvoiceDiscount
+- InvoiceAdjustment
+- InvoiceRevision
+- Payment
+- PaymentComponent
+- PaymentAllocation
+- PaymentReceipt
+- Refund
+- FinancialActivity
+- CashMovement
+- CashDenominationCount
+- DailyClosing
+- DailyClosingRevision
+- BillingPreferences
+- PatientLedgerEntry
+
+
+Maintain relationships:
+
+
+Patient
+  → Clinical Case
+      → Consultation Visit
+          → Prescription
+          → Invoice
+              → Invoice Items
+              → Discounts
+              → Adjustments
+              → Payment Allocations
+                  → Payments
+                      → Receipts
+                      → Refunds
+
+
+Daily Closing
+  → Successful Payments
+  → Refunds
+  → Cash Movements
+  → Cash Count
+  → Closing Snapshot
+
+
+Maintain stable identifiers.
+
+
+Preserve:
+
+
+- Created timestamp
+- Updated timestamp
+- Issued timestamp
+- Payment timestamp
+- Cancellation timestamp
+- Refund timestamp
+- Responsible simulated user
+
+
+Generate unique identifiers.
+
+
+Prevent orphaned records.
+
+
+Prevent duplicate payment allocations.
+
+
+Use a single consistent financial calculation service.
+
+
+Avoid independently maintained totals that can become
+inconsistent with underlying financial events.
+
+
+============================================================
+57. DATA PERSISTENCE AND FINANCIAL INTEGRITY
+============================================================
+
+
+Use existing centralized browser storage.
+
+
+Preserve all existing patient, appointment, prescription
+and invoice data.
+
+
+Provide safe migration of older demo billing records when
+new fields are introduced.
+
+
+Before migration:
+
+
+- Inspect existing data structures.
+- Determine current currency units.
+- Avoid accidentally converting monetary values twice.
+- Preserve existing record references.
+- Keep migration versioned and repeatable.
+
+
+Support:
+
+
+- Browser refresh persistence
+- Same-origin tab updates
+- Safe draft recovery
+- Duplicate submission prevention
+- Conflict detection where practical
+- Transaction rollback on failed local saves
+- Graceful handling of unavailable storage
+- Clear financial error messages
+
+
+Never use localStorage.clear().
+
+
+Never silently reset existing demo records.
+
+
+Where reliable concurrent transaction guarantees are not
+available in browser storage, clearly report that limitation.
+
+
+Do not claim production financial integrity from this
+frontend-only demonstration.
+
+
+============================================================
+58. REALISTIC FICTIONAL DEMONSTRATION DATA
+============================================================
+
+
+Inspect existing fictional financial records first.
+
+
+Extend only missing data required for demonstration.
+
+
+Create sufficient sample records for:
+
+
+- Paid consultation invoice
+- Unpaid invoice
+- Partially paid invoice
+- Combined medicine and consultation invoice
+- Discounted invoice
+- Multiple payments against one invoice
+- Cash payment
+- UPI payment
+- Split payment
+- Failed payment
+- Cancelled payment
+- Full refund
+- Partial refund
+- Credit adjustment
+- Outstanding balance
+- Overdue invoice
+- Previous outstanding collection
+- Daily cash closing
+- Cash difference
+- Reopened closing example
+
+
+Use existing fictional patient IDs.
+
+
+Use Indian currency and clinic-local dates.
+
+
+Maintain consistent financial relationships.
+
+
+Ensure invoice totals, payment allocations, outstanding balances
+and refunds reconcile mathematically.
+
+
+Avoid duplicate seeding after browser refresh.
+
+
+Avoid entering real bank details or real payment information.
+
+
+============================================================
+59. EXISTING MODULE INTEGRATION
+============================================================
+
+
+DASHBOARD
+
+
+Connect today's collection, outstanding balance, refunds,
+revenue charts and payment breakdown to the same financial
+calculation services.
+
+
+Replace or upgrade existing quick billing logic without
+creating duplicate records.
+
+
+PATIENT DIRECTORY
+
+
+Generate Bill opens billing with selected patient context.
+
+
+PATIENT PROFILE
+
+
+Billing tab displays:
+
+
+- Total billed
+- Total paid
+- Total adjustments
+- Total refunds
+- Current outstanding
+- Invoice history
+- Payment receipts
+- Patient ledger
+
+
+PATIENT MEDICAL TIMELINE
+
+
+Display appropriate financial activity entries with minimal
+financial information.
+
+
+CLINICAL CASE PAPER
+
+
+Generate Bill passes the current case and consultation IDs.
+
+
+DOCTOR DESK
+
+
+Complete and Generate Bill opens the correct visit-specific
+billing workflow.
+
+
+PRESCRIPTIONS
+
+
+Allow selecting explicitly supplied medicine items for billing.
+
+
+Do not assume prescribed medicines are automatically sold.
+
+
+APPOINTMENT MANAGEMENT
+
+
+Display linked billing information where appropriate.
+
+
+QUEUE MANAGEMENT
+
+
+Completed consultations may display an Awaiting Billing
+indicator.
+
+
+Do not prevent legitimate clinical completion because a
+payment remains pending.
+
+
+PHARMACY
+
+
+Prepare future links to medicine dispensing and stock
+transactions.
+
+
+Do not deduct inventory during Phase 8.
+
+
+GLOBAL SEARCH
+
+
+Support invoice number, receipt reference and payment ID search.
+
+
+NOTIFICATIONS
+
+
+Update outstanding badges and internal financial reminders.
+
+
+PRINT CENTER
+
+
+Register all new billing, receipt, refund and daily closing
+templates.
+
+
+REPORTS
+
+
+Prepare shared calculations for the future Phase 11
+financial analytics module.
+
+
+============================================================
+60. RESPONSIVE DESIGN AND ACCESSIBILITY
+============================================================
+
+
+DESKTOP
+
+
+- Professional split billing workspace
+- Sticky financial summary
+- Editable service table
+- Accessible payment drawer
+- Comfortable financial typography
+
+
+LAPTOP
+
+
+- Adjustable columns
+- Compact service descriptions
+- Responsive payment summary
+- No overlapping controls
+
+
+TABLET
+
+
+- Touch-friendly payment buttons
+- Stacked service rows where appropriate
+- Accessible split payment editor
+- Collapsible invoice preview
+
+
+MOBILE
+
+
+- Single-column billing workflow
+- Large readable totals
+- Compact service cards
+- Numeric input keyboards
+- Sticky payment actions
+- Fullscreen receipt preview
+- Responsive payment history
+
+
+Avoid page-level horizontal scrolling.
+
+
+Provide:
+
+
+- Accessible labels
+- Keyboard navigation
+- Visible focus indicators
+- Error messages
+- Confirmation dialogs
+- Toast feedback
+- Empty states
+- Loading states
+- Reduced motion support
+
+
+Do not rely on color alone to indicate paid, pending or
+refunded status.
+
+
+============================================================
+61. KEYBOARD PRODUCTIVITY
+============================================================
+
+
+Provide appropriate keyboard-friendly workflows.
+
+
+Ctrl/Cmd + S:
+Save invoice draft
+
+
+Ctrl/Cmd + P:
+Open invoice print preview
+
+
+Escape:
+Close active drawer or dialog
+
+
+Arrow keys:
+Navigate service search suggestions
+
+
+Enter:
+Select highlighted search result
+
+
+Provide fast keyboard access for:
+
+
+- Patient search
+- Service selection
+- Quantity entry
+- Amount received
+- Payment method selection
+
+
+Never trigger a financial transaction accidentally when
+pressing Enter inside an unrelated input.
+
+
+Require explicit confirmation before completing payments,
+refunds, cancellations and daily closing.
+
+
+============================================================
+62. ENGINEERING QUALITY AND PERFORMANCE
+============================================================
+
+
+Maintain clean, scalable and reusable code.
+
+
+- Reuse existing TypeScript models where appropriate.
+- Separate financial calculations from UI rendering.
+- Centralize currency formatting.
+- Centralize invoice status calculation.
+- Centralize payment allocation logic.
+- Centralize financial date handling.
+- Keep transaction validation reusable.
+- Avoid large monolithic page components.
+- Use reusable payment and invoice components.
+- Avoid unnecessary global re-renders.
+- Debounce draft persistence.
+- Avoid duplicate data sources.
+- Avoid unnecessary dependencies.
+- Preserve existing storage conventions.
+- Handle invalid inputs safely.
+- Avoid hydration mismatches.
+- Follow existing framework conventions.
+- Maintain clean imports.
+- Avoid unnecessary any types.
+
+
+Create modular components suitable for future backend
+integration.
+
+
+============================================================
+63. REQUIRED FINANCIAL TEST SCENARIOS
+============================================================
+
+
+Create and run focused tests for the financial calculation
+utilities and relevant application workflows.
+
+
+TEST 1 — FULL PAYMENT
+
+
+Invoice:
+₹500
+
+
+Payment:
+₹500
+
+
+Expected:
+Balance ₹0
+Status Paid
+Collection ₹500
+
+
+TEST 2 — PARTIAL PAYMENT
+
+
+Invoice:
+₹1,000
+
+
+Payment:
+₹400
+
+
+Expected:
+Balance ₹600
+Status Partially Paid
+Collection ₹400
+
+
+TEST 3 — MULTIPLE PAYMENTS
+
+
+Invoice:
+₹1,500
+
+
+Payments:
+₹500 + ₹600 + ₹400
+
+
+Expected:
+Balance ₹0
+Collection ₹1,500
+Three payment records
+
+
+TEST 4 — SPLIT PAYMENT
+
+
+Invoice:
+₹800
+
+
+Cash:
+₹300
+
+
+UPI:
+₹500
+
+
+Expected:
+Balance ₹0
+Cash collection ₹300
+UPI collection ₹500
+Total collection ₹800
+
+
+TEST 5 — DISCOUNT
+
+
+Subtotal:
+₹1,000
+
+
+Discount:
+10%
+
+
+Expected:
+Discount ₹100
+Final total ₹900
+
+
+TEST 6 — CASH CHANGE
+
+
+Invoice:
+₹750
+
+
+Cash tendered:
+₹1,000
+
+
+Expected:
+Change ₹250
+Recorded payment ₹750
+
+
+TEST 7 — PREVIOUS OUTSTANDING
+
+
+Previous unpaid invoice:
+₹500
+
+
+New invoice:
+₹800
+
+
+Payment:
+₹1,000
+
+
+Expected:
+Previous invoice balance ₹0
+New invoice balance ₹300
+Total collected ₹1,000
+
+
+TEST 8 — REFUND WITH CREDIT ADJUSTMENT
+
+
+Original invoice:
+₹1,000
+
+
+Original payment:
+₹1,000
+
+
+Approved service reduction:
+₹200
+
+
+Completed refund:
+₹200
+
+
+Expected:
+Net invoice value ₹800
+Net collection ₹800
+Outstanding ₹0
+
+
+TEST 9 — PAYMENT REVERSAL
+
+
+Invoice:
+₹1,000
+
+
+Successful payment:
+₹1,000
+
+
+Payment reversed without changing the charge:
+₹200
+
+
+Expected:
+Net payment ₹800
+Remaining invoice balance ₹200
+
+
+TEST 10 — FAILED PAYMENT
+
+
+Invoice:
+₹500
+
+
+Failed simulated UPI payment:
+₹500
+
+
+Expected:
+Collection ₹0
+Outstanding ₹500
+
+
+TEST 11 — DAILY CASH CLOSING
+
+
+Opening cash:
+₹1,000
+
+
+Cash payments:
+₹5,000
+
+
+Cash refunds:
+₹500
+
+
+Cash expenses:
+₹300
+
+
+Expected closing cash:
+₹5,200
+
+
+Actual cash:
+₹5,150
+
+
+Expected difference:
+₹50 short
+
+
+TEST 12 — HISTORICAL INVOICE PAYMENT
+
+
+Invoice issued yesterday:
+₹700
+
+
+Payment received today:
+₹700
+
+
+Expected:
+Today's collection includes ₹700.
+Today's newly invoiced amount excludes this ₹700 invoice.
+
+
+TEST 13 — DUPLICATE SUBMISSION
+
+
+Submit the same payment action repeatedly.
+
+
+Expected:
+One successful payment.
+One financial allocation.
+One receipt.
+No duplicate collection.
+
+
+TEST 14 — EXCESS REFUND
+
+
+Original payment:
+₹500
+
+
+Requested refund:
+₹700
+
+
+Expected:
+Reject the invalid refund.
+Preserve the original payment.
+
+
+TEST 15 — PRICE CHANGE
+
+
+Issue an invoice using a ₹500 service.
+
+
+Change the service master price to ₹700.
+
+
+Expected:
+Original invoice remains ₹500.
+Future invoices can use ₹700.
+
+
+TEST 16 — ROUNDING
+
+
+Subtotal:
+₹1,249.75
+
+
+Explicit rounding adjustment:
+₹0.25
+
+
+Expected:
+Final payable ₹1,250.00
+
+
+Verify calculations using integer paise.
+
+
+============================================================
+64. STRICT SCOPE BOUNDARIES
+============================================================
+
+
+Phase 8 includes:
+
+
+- Service charge management
+- Invoice creation
+- Invoice management
+- Invoice corrections
+- Payment recording
+- Partial payments
+- Split payments
+- Outstanding balances
+- Patient ledgers
+- Refunds
+- Credit adjustments
+- Daily closing
+- Cash counting
+- Financial summaries
+- Professional invoices
+- Thermal receipts
+- Billing settings
+
+
+Do not implement:
+
+
+- Real payment gateway integrations
+- Real UPI QR codes
+- Automated bank reconciliation
+- Real accounting software integration
+- Full supplier management
+- Full inventory management
+- Complete expense management
+- Tax filing
+- WhatsApp integration
+- Production authentication
+- Backend services
+
+
+Full medical certificate management belongs to Phase 9.
+
+
+Full pharmacy management belongs to Phase 10.
+
+
+Comprehensive expense and business analytics belong to Phase 11.
+
+
+============================================================
+65. COMPLETE ACCEPTANCE CHECKLIST
+============================================================
+
+
+BILLING
+
+
+[ ] Billing directory opens successfully.
+[ ] Patient selection works.
+[ ] Existing patient context is preserved.
+[ ] Consultation charges are available.
+[ ] Medicine charges can be selected explicitly.
+[ ] Custom charges work.
+[ ] Quantity calculations work.
+[ ] Fixed discounts work.
+[ ] Percentage discounts work.
+[ ] Invoice totals are accurate.
+[ ] Draft auto-save works.
+[ ] Issued invoice numbers remain unique.
+[ ] Duplicate billing warnings work.
+[ ] Existing invoices retain historical prices.
+
+
+PAYMENTS
+
+
+[ ] Cash payments work.
+[ ] Cash change is calculated correctly.
+[ ] Simulated UPI payments work.
+[ ] Simulated card payments work.
+[ ] Partial payments work.
+[ ] Split payments work.
+[ ] Multiple payment allocations work.
+[ ] Failed payments are excluded from collections.
+[ ] Duplicate submissions are prevented.
+[ ] Receipts are generated correctly.
+
+
+OUTSTANDING
+
+
+[ ] Patient outstanding balances are accurate.
+[ ] Invoice balances are accurate.
+[ ] Older dues can be collected.
+[ ] Ageing calculation is accurate.
+[ ] Previous dues are not counted twice.
+[ ] Patient ledger remains consistent.
+[ ] Outstanding sidebar counts update.
+
+
+REFUNDS
+
+
+[ ] Full refunds work.
+[ ] Partial refunds work.
+[ ] Excess refunds are blocked.
+[ ] Credit adjustments work.
+[ ] Original payments remain preserved.
+[ ] Refund and invoice correction history is visible.
+[ ] Cancellation rules work.
+
+
+DAILY CLOSING
+
+
+[ ] Daily collection calculations are accurate.
+[ ] Previous invoice payments are included correctly.
+[ ] Cash and non-cash collections are separated.
+[ ] Refunds are deducted correctly.
+[ ] Cash denomination calculator works.
+[ ] Cash discrepancy calculations work.
+[ ] Closing snapshots persist.
+[ ] Duplicate closing is prevented.
+[ ] Reopening records appropriate history.
+
+
+PRINTING
+
+
+[ ] A4 invoice preview works.
+[ ] A5 invoice preview works.
+[ ] Thermal invoice layout works.
+[ ] Thermal receipt layout works.
+[ ] Payment receipts show accurate amounts.
+[ ] Refund receipts show accurate references.
+[ ] Patient ledgers print correctly.
+[ ] Daily closing reports print correctly.
+[ ] Gujarati and English text render properly.
+[ ] Internal clinical notes are excluded.
+[ ] Browser Save as PDF is available.
+
+
+INTEGRATION
+
+
+[ ] Dashboard statistics update.
+[ ] Patient billing history updates.
+[ ] Case paper integration works.
+[ ] Prescription references are preserved.
+[ ] Doctor Desk billing actions work.
+[ ] Existing appointment and queue workflows remain functional.
+[ ] Global search works.
+[ ] Notifications update correctly.
+[ ] Data persists after refresh.
+
+
+TECHNICAL QUALITY
+
+
+[ ] Financial calculation tests pass.
+[ ] Responsive layouts work.
+[ ] No unrelated functionality is broken.
+[ ] No introduced browser console errors.
+[ ] No introduced hydration errors.
+[ ] Type checking passes.
+[ ] Lint checks pass.
+[ ] Production build succeeds.
+
+
+Fix problems introduced during implementation.
+
+
+Do not mark untested features as verified.
+
+
+============================================================
+66. REQUIRED IMPLEMENTATION SEQUENCE
+============================================================
+
+
+Implement the work sequentially.
+
+
+STEP 1
+
+
+Inspect current billing functionality, existing payment records,
+financial utilities, consultation data and printing system.
+
+
+STEP 2
+
+
+Extend the shared financial models.
+
+
+Implement central monetary calculations, payment allocation,
+invoice status and refund calculation utilities.
+
+
+Prepare safe migration for existing demo data.
+
+
+STEP 3
+
+
+Implement Phase 8A:
+
+
+- Billing directory
+- Service master
+- Invoice creation
+- Consultation charges
+- Medicine charges
+- Discounts
+- Invoice preview
+- Draft management
+- Invoice details
+
+
+STEP 4
+
+
+Implement Phase 8B:
+
+
+- Payment collection
+- Cash change
+- Simulated UPI payments
+- Partial payments
+- Split payments
+- Payment history
+- Outstanding balances
+- Patient ledger
+- Refunds
+- Credit adjustments
+
+
+STEP 5
+
+
+Implement Phase 8C:
+
+
+- Daily collection
+- Payment method breakdown
+- Cash register
+- Cash denomination counter
+- Financial closing
+- Closing history
+- Professional invoices
+- Payment receipts
+- Thermal printing
+- Billing settings
+
+
+STEP 6
+
+
+Integrate all financial functionality with existing modules.
+
+
+STEP 7
+
+
+Run the financial calculation test scenarios in Section 63.
+
+
+STEP 8
+
+
+Verify complete application workflows.
+
+
+Run available tests, lint, type checking and production build.
+
+
+Fix introduced errors.
+
+
+If execution limits interrupt implementation, preserve all
+completed work and report the exact remaining steps.
+
+
+Do not restart or recreate the project.
+
+
+============================================================
+67. REQUIRED FINAL OUTPUT
+============================================================
+
+
+Implement all requested functionality directly inside the
+existing project.
+
+
+Do not provide only a development plan.
+
+
+After implementation, provide a concise completion report:
+
+
+1. Phase 8A completion status.
+2. Phase 8B completion status.
+3. Phase 8C completion status.
+4. Routes created.
+5. Components created or reused.
+6. Shared financial model changes.
+7. Invoice functionality.
+8. Payment functionality.
+9. Outstanding management.
+10. Refund and adjustment functionality.
+11. Daily cash closing functionality.
+12. Printing functionality.
+13. Previous module integrations.
+14. Financial test scenario results.
+15. Type checking, lint and build results.
+16. Remaining limitations.
+17. Any unfinished work.
+
+
+Do not proceed to Phase 9.
+
+
+FINAL PRODUCT EXPECTATION:
+
+
+The billing system should feel like a professional commercial
+clinic billing application.
+
+
+A receptionist should be able to select a patient, retrieve a
+completed consultation, add charges, apply a discount, collect
+partial or split payments, print a receipt and review outstanding
+balances with minimal effort.
+
+
+The doctor should be able to review accurate clinic collections,
+financial history and daily cash closing information from the
+same connected demonstration.
+
+
+Prioritize financial accuracy, transparent calculations, historical
+record preservation and professional printing.
+
+
+Begin implementing COMPLETE PHASE 08 now.

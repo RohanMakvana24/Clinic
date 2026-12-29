@@ -32,16 +32,25 @@ import {
   type PrintTemplateConfig,
   type SummarySections,
 } from "@/lib/admin-print";
+import type { EnrichedAppointmentRow } from "@/lib/admin-appointments";
+import { AppointmentSlipTemplate } from "./templates/AppointmentSlipTemplate";
 import { CasePaperTemplate } from "./templates/CasePaperTemplate";
+import { DailyRegisterPrintTemplate } from "./templates/DailyRegisterPrintTemplate";
 import { PatientIdCardTemplate } from "./templates/PatientIdCardTemplate";
 import { PatientListPrintTemplate } from "./templates/PatientListPrintTemplate";
 import { PatientSummaryTemplate } from "./templates/PatientSummaryTemplate";
 import { RegistrationFormTemplate } from "./templates/RegistrationFormTemplate";
 import { RegistrationSlipTemplate } from "./templates/RegistrationSlipTemplate";
+import { TokenSlipTemplate } from "./templates/TokenSlipTemplate";
+import { formatTokenNumber } from "@/lib/admin-queue";
 
 export type PrintCenterModalProps = {
   initialDocType?: PrintDocType;
   initialPatientIds?: string[];
+  initialAppointmentId?: string;
+  initialTokenId?: string;
+  initialRegisterAppointments?: EnrichedAppointmentRow[];
+  initialRegisterLabel?: string;
   initialBlankForm?: boolean;
   onClose: () => void;
 };
@@ -65,6 +74,10 @@ const SUMMARY_SECTION_LABELS: ReadonlyArray<{
 export function PrintCenterModal({
   initialDocType,
   initialPatientIds,
+  initialAppointmentId,
+  initialTokenId,
+  initialRegisterAppointments,
+  initialRegisterLabel,
   initialBlankForm = false,
   onClose,
 }: PrintCenterModalProps) {
@@ -75,8 +88,8 @@ export function PrintCenterModal({
   const [docType, setDocType] = useState<PrintDocType>(startingType);
   const [config, setConfig] = useState<PrintTemplateConfig>(() => {
     const base =
-      startingType === "patient-list"
-        ? getDefaultConfigForType("patient-list")
+      startingType === "patient-list" || startingType === "daily-register"
+        ? getDefaultConfigForType(startingType)
         : {
             ...prefs.templates[startingType],
             margins: { ...prefs.templates[startingType].margins },
@@ -97,6 +110,12 @@ export function PrintCenterModal({
 
   const [selectedPatientId, setSelectedPatientId] = useState<string>(
     initialPatientIds?.[0] ?? state?.patients[0]?.id ?? "",
+  );
+  const [selectedAppointmentId, setSelectedAppointmentId] = useState<string>(
+    initialAppointmentId ?? state?.appointments[0]?.id ?? "",
+  );
+  const [selectedTokenId, setSelectedTokenId] = useState<string>(
+    initialTokenId ?? state?.queueTokens[0]?.id ?? "",
   );
   const [zoom, setZoom] = useState(0.95);
   const [controlsOpen, setControlsOpen] = useState(true);
@@ -200,7 +219,9 @@ export function PrintCenterModal({
         ? `${dims.widthMm}mm ${dims.heightMm}mm`
         : config.paperSize === "THERMAL_80"
           ? `80mm auto`
-          : `${config.paperSize} ${config.orientation}`;
+          : config.paperSize === "A6"
+            ? `${dims.widthMm}mm ${dims.heightMm}mm`
+            : `${config.paperSize} ${config.orientation}`;
     styleEl.textContent = `
       @media print {
         @page {
@@ -241,8 +262,8 @@ export function PrintCenterModal({
   const handleChangeDocType = (nextType: PrintDocType) => {
     setDocType(nextType);
     const freshPrefs = loadPrintPreferences();
-    if (nextType === "patient-list") {
-      setConfig(getDefaultConfigForType("patient-list"));
+    if (nextType === "patient-list" || nextType === "daily-register") {
+      setConfig(getDefaultConfigForType(nextType));
     } else {
       const saved = freshPrefs.templates[nextType];
       setConfig({
@@ -282,12 +303,113 @@ export function PrintCenterModal({
         m.margins.left === config.margins.left,
     )?.id ?? "custom";
 
+  const selectedAppointment = useMemo(() => {
+    if (!state) return null;
+    return (
+      state.appointments.find((a) => a.id === selectedAppointmentId) ??
+      patientRecords.latestAppointment ??
+      state.appointments[0] ??
+      null
+    );
+  }, [state, selectedAppointmentId, patientRecords.latestAppointment]);
+
+  const selectedAppointmentToken = useMemo(() => {
+    if (!state || !selectedAppointment) return null;
+    const token = state.queueTokens.find(
+      (q) => q.appointmentId === selectedAppointment.id && q.status !== "Skipped",
+    );
+    return token ? token.tokenNumber : null;
+  }, [state, selectedAppointment]);
+
+  const fallbackRegisterRows = useMemo<EnrichedAppointmentRow[]>(() => {
+    if (initialRegisterAppointments) return initialRegisterAppointments;
+    if (!state) return [];
+    const pMap = new Map(state.patients.map((p) => [p.id, p]));
+    const tMap = new Map(
+      state.queueTokens
+        .filter((t) => t.appointmentId && t.status !== "Skipped")
+        .map((t) => [t.appointmentId as string, t]),
+    );
+    return [...state.appointments]
+      .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
+      .map((a) => {
+        const patient = pMap.get(a.patientId) ?? null;
+        const token = tMap.get(a.id) ?? null;
+        return {
+          ...a,
+          patient,
+          patientPhone: patient?.phone ?? a.patientPhoneRaw ?? "—",
+          sourceResolved: a.source ?? (a.mode === "Online" ? "Online" : "Walk-in"),
+          sessionResolved: Number(a.time.slice(0, 2)) < 15 ? "Morning" : "Evening",
+          token,
+          tokenNumber: token ? token.tokenNumber : null,
+        };
+      });
+  }, [initialRegisterAppointments, state]);
+
+  const appointmentOptions = useMemo(
+    () =>
+      (state?.appointments ?? []).map((a) => ({
+        value: a.id,
+        label: `${a.id} — ${a.patientName}`,
+        sublabel: `${a.date} ${a.time} · ${a.status}`,
+      })),
+    [state],
+  );
+
+  const selectedToken = useMemo(() => {
+    if (!state) return null;
+    return (
+      state.queueTokens.find((t) => t.id === selectedTokenId) ??
+      patientRecords.queueToken ??
+      state.queueTokens[state.queueTokens.length - 1] ??
+      null
+    );
+  }, [state, selectedTokenId, patientRecords.queueToken]);
+
+  const tokenOptions = useMemo(
+    () =>
+      [...(state?.queueTokens ?? [])]
+        .sort((a, b) => b.tokenNumber - a.tokenNumber)
+        .map((t) => ({
+          value: t.id,
+          label: `Token ${formatTokenNumber(t.tokenNumber)} — ${t.patientName}`,
+          sublabel: `${t.session} · ${t.status} · ${t.patientId}`,
+        })),
+    [state],
+  );
+
   const renderPaperContent = () => {
+    if (docType === "token-slip" && selectedToken) {
+      return <TokenSlipTemplate token={selectedToken} config={config} />;
+    }
     if (docType === "id-card") {
       return <PatientIdCardTemplate patients={activePatients} config={config} />;
     }
     if (docType === "patient-list") {
       return <PatientListPrintTemplate patients={activePatients} config={config} />;
+    }
+    if (docType === "daily-register") {
+      return (
+        <DailyRegisterPrintTemplate
+          rows={fallbackRegisterRows}
+          filterLabel={initialRegisterLabel}
+          config={config}
+        />
+      );
+    }
+    if (
+      (docType === "appointment-slip" || docType === "appointment-request-slip") &&
+      selectedAppointment
+    ) {
+      return (
+        <AppointmentSlipTemplate
+          appointment={selectedAppointment}
+          tokenNumber={selectedAppointmentToken}
+          variant={docType === "appointment-request-slip" ? "request" : "confirmed"}
+          config={config}
+        />
+      );
     }
     if (docType === "registration-slip" && primaryPatient) {
       return (
@@ -459,24 +581,59 @@ export function PrintCenterModal({
                 />
               </div>
 
-              {/* Patient Selector (hidden only for multi-patient list) */}
-              {!(
-                initialPatientIds &&
-                initialPatientIds.length > 1 &&
-                (docType === "id-card" || docType === "patient-list")
-              ) && (
+              {/* Appointment Selector for Appointment Slips */}
+              {(docType === "appointment-slip" ||
+                docType === "appointment-request-slip") && (
                 <div>
                   <label className="mb-1 block text-[11.5px] font-semibold text-[#475458]">
-                    Patient Record
+                    Appointment Record
                   </label>
                   <SearchableSelect
-                    value={selectedPatientId}
-                    onChange={setSelectedPatientId}
-                    options={patientOptions}
-                    placeholder="Select patient..."
+                    value={selectedAppointmentId}
+                    onChange={setSelectedAppointmentId}
+                    options={appointmentOptions}
+                    placeholder="Select appointment..."
                   />
                 </div>
               )}
+
+              {/* Token Selector for Token Slips */}
+              {docType === "token-slip" && (
+                <div>
+                  <label className="mb-1 block text-[11.5px] font-semibold text-[#475458]">
+                    Queue Token
+                  </label>
+                  <SearchableSelect
+                    value={selectedTokenId}
+                    onChange={setSelectedTokenId}
+                    options={tokenOptions}
+                    placeholder="Select queue token..."
+                  />
+                </div>
+              )}
+
+              {/* Patient Selector (hidden only for multi-patient list, appointment slip, token slip, or register) */}
+              {docType !== "daily-register" &&
+                docType !== "token-slip" &&
+                docType !== "appointment-slip" &&
+                docType !== "appointment-request-slip" &&
+                !(
+                  initialPatientIds &&
+                  initialPatientIds.length > 1 &&
+                  (docType === "id-card" || docType === "patient-list")
+                ) && (
+                  <div>
+                    <label className="mb-1 block text-[11.5px] font-semibold text-[#475458]">
+                      Patient Record
+                    </label>
+                    <SearchableSelect
+                      value={selectedPatientId}
+                      onChange={setSelectedPatientId}
+                      options={patientOptions}
+                      placeholder="Select patient..."
+                    />
+                  </div>
+                )}
 
               {/* Blank / Prefilled toggle for Forms & Case Papers */}
               {(docType === "registration-form" || docType === "case-paper") && (

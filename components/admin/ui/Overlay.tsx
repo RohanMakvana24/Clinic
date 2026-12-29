@@ -9,7 +9,7 @@ type ModalProps = {
   onClose: () => void;
   title: string;
   description?: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   children: ReactNode;
   footer?: ReactNode;
 };
@@ -18,6 +18,7 @@ const MODAL_WIDTHS = {
   sm: "max-w-[420px]",
   md: "max-w-[540px]",
   lg: "max-w-[720px]",
+  xl: "max-w-[980px]",
 };
 
 export function Modal({

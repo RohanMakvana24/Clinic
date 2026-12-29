@@ -49,7 +49,7 @@ export const QUICK_CREATE_ACTIONS: QuickCreateAction[] = [
     id: "new-case",
     label: "New Case",
     description: "Open a clinical case paper",
-    href: "/admin/case-papers/new",
+    href: "/admin/cases/new",
     icon: Stethoscope,
   },
   {

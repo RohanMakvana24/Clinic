@@ -1,0 +1,3393 @@
+﻿You are a senior healthcare software architect, expert frontend
+engineer and professional SaaS product designer specializing in
+Electronic Medical Records (EMR), digital prescriptions and clinic
+management systems.
+
+
+Continue the EXISTING Aastha Clinic Management System.
+
+
+The previous development phases have targeted:
+
+
+Phase 1 — Admin Foundation and Authentication
+Phase 2 — Dashboard and Analytics
+Phase 3 — Patient Management
+Phase 4 — Appointment Management
+Phase 5 — Live Queue and Doctor Desk
+Phase 6 — Digital Case Paper Management
+
+
+Inspect their actual implementation before making changes.
+
+
+Your responsibility is to implement COMPLETE PHASE 07:
+
+
+Digital Prescription (Rx) and Follow-up Management System.
+
+
+This document contains three connected development stages:
+
+
+PHASE 7A — Digital Prescription Builder
+PHASE 7B — Medicine Library, Templates, History and Printing
+PHASE 7C — Complete Follow-up Management
+
+
+Implement all three stages sequentially in the existing project.
+
+
+Do not stop after implementing only Phase 7A.
+
+
+============================================================
+01. PROJECT INFORMATION
+============================================================
+
+
+Clinic Name:
+Aastha Clinic
+
+
+Doctor:
+Dr. Vijay J. Sagar
+
+
+Qualification:
+BHMS
+
+
+Location:
+Rajkot, Gujarat, India
+
+
+Application:
+Clinic Management System
+
+
+Interface Language:
+English
+
+
+Prescription Instruction Languages:
+English, Gujarati and Hindi
+
+
+Currency:
+INR (₹)
+
+
+Timezone:
+Asia/Kolkata
+
+
+Date Format:
+DD MMM YYYY
+
+
+Time Format:
+12-hour AM/PM
+
+
+Application Type:
+Interactive frontend-only clinic management demonstration.
+
+
+============================================================
+02. CRITICAL DEVELOPMENT INSTRUCTIONS
+============================================================
+
+
+Before writing any code:
+
+
+- Inspect the existing project architecture.
+- Inspect existing prescription-related routes and components.
+- Inspect Phase 6 digital case paper implementation.
+- Inspect existing patient, appointment and consultation models.
+- Inspect current medication-related data structures.
+- Inspect the existing print preview system.
+- Inspect existing follow-up records.
+- Inspect existing shared storage and data utilities.
+- Follow applicable project instructions and framework conventions.
+
+
+Preserve all previous functionality.
+
+
+Do not rebuild the application.
+Do not redesign the public website.
+Do not replace existing admin navigation.
+Do not reset existing fictional demo records.
+Do not duplicate existing data stores.
+Do not recreate components that already exist.
+Do not introduce unnecessary dependencies.
+Do not change the existing technology stack.
+
+
+This is a frontend-only interactive demonstration.
+
+
+DO NOT implement:
+
+
+- Backend services
+- Real databases
+- Firebase
+- Supabase
+- External medical APIs
+- WhatsApp integration
+- SMS integration
+- Email delivery
+- Automated prescription generation
+- AI medicine recommendations
+- Automated diagnosis
+- Automated dosage calculations
+- Automatic remedy selection
+- Automatic potency recommendations
+
+
+All medication selections, instructions, dosages, clinical
+decisions and follow-up advice must be manually entered or
+explicitly reviewed by the doctor.
+
+
+Use fictional demonstration information exclusively.
+
+
+============================================================
+03. PRODUCT DESIGN VISION
+============================================================
+
+
+Create a professional digital prescription workspace suitable
+for a busy outpatient clinic.
+
+
+The doctor should be able to:
+
+
+- Open prescription directly from a case paper.
+- Review essential patient information.
+- Search and select medicines.
+- Enter dosage instructions quickly.
+- Choose medicine potency and formulation.
+- Add multiple medicines.
+- Add patient advice.
+- Write instructions in Gujarati, Hindi or English.
+- Review a live prescription preview.
+- Save frequently used medicine entries.
+- Reuse doctor-created prescription templates.
+- Review previous prescriptions.
+- Create a new prescription from an earlier visit.
+- Schedule follow-up visits.
+- Print professional prescriptions.
+- Continue to billing.
+
+
+The interface must prioritize:
+
+
+- Fast data entry
+- Minimal repetitive typing
+- Clear information hierarchy
+- Keyboard-friendly workflows
+- Accurate medication documentation
+- Comfortable daily use
+- Professional print quality
+
+
+Preserve the existing design system.
+
+
+Use:
+
+
+- Emerald green primary actions
+- White surfaces
+- Soft off-white background
+- Refined typography
+- Lucide icons
+- Subtle borders
+- Compact medication tables
+- Professional form controls
+- Responsive layouts
+- Accessible dropdowns
+- Restrained animations
+
+
+Avoid oversized cards, decorative graphics, excessive gradients
+and unnecessary visual complexity.
+
+
+============================================================
+PHASE 7A — DIGITAL PRESCRIPTION BUILDER
+============================================================
+
+
+04. ROUTING STRUCTURE
+============================================================
+
+
+Implement or complete these routes:
+
+
+/admin/prescriptions
+Prescription directory
+
+
+/admin/prescriptions/new
+New prescription builder
+
+
+/admin/prescriptions/[id]
+Prescription details
+
+
+/admin/prescriptions/[id]/edit
+Edit eligible prescription draft
+
+
+/admin/prescriptions/[id]/print
+Prescription print preview
+
+
+/admin/prescriptions/templates
+Prescription template management
+
+
+/admin/prescriptions/favorites
+Favourite medicines and saved entries
+
+
+/admin/follow-ups
+Follow-up management
+
+
+/admin/follow-ups/[id]
+Follow-up details
+
+
+Support opening the prescription builder with existing patient,
+case and consultation context.
+
+
+Example:
+
+
+/admin/prescriptions/new?patientId=AC-00001&caseId=CASE-00001
+
+
+Preserve existing internal patient, case, appointment, token
+and visit identifiers.
+
+
+Adapt routes to current project conventions.
+
+
+============================================================
+05. PRESCRIPTION DIRECTORY
+============================================================
+
+
+Route:
+/admin/prescriptions
+
+
+Create a complete, interactive prescription management page.
+
+
+PAGE HEADER
+
+
+Title:
+Prescriptions
+
+
+Subtitle:
+Create, manage and review patient prescriptions.
+
+
+Header actions:
+
+
+- New Prescription
+- Prescription Templates
+- Favourite Medicines
+- Export
+
+
+SUMMARY CARDS
+
+
+Create compact data-driven summary cards:
+
+
+- Total Prescriptions
+- Today's Prescriptions
+- Draft Prescriptions
+- Finalized Prescriptions
+- Follow-ups Due
+
+
+Clicking summary cards should apply corresponding filters.
+
+
+Do not hardcode statistics.
+
+
+============================================================
+06. PRESCRIPTION SEARCH AND FILTERS
+============================================================
+
+
+Create an advanced search toolbar.
+
+
+Search by:
+
+
+- Prescription number
+- Patient name
+- Patient ID
+- Mobile number
+- Case number
+- Visit number
+- Medicine name
+
+
+Quick filter tabs:
+
+
+- All Prescriptions
+- Today
+- Drafts
+- Finalized
+- Revised
+- Cancelled
+- Archived
+
+
+Advanced filters:
+
+
+- Date range
+- Patient
+- Assigned doctor
+- Medicine category
+- Medicine name
+- Prescription status
+- Instruction language
+- First visit or follow-up
+
+
+Include:
+
+
+- Active filter chips
+- Clear All
+- Sorting
+- Pagination
+- Records per page
+- Empty states
+- Loading skeletons
+- CSV export for appropriate summary information
+
+
+Do not include private doctor notes in general exports.
+
+
+============================================================
+07. PRESCRIPTION DIRECTORY TABLE
+============================================================
+
+
+Create a clean medical records table.
+
+
+Columns:
+
+
+- Prescription ID
+- Patient name and avatar
+- Patient ID
+- Case number
+- Prescription date
+- Doctor
+- Medicine count
+- Next follow-up date
+- Status
+- Actions
+
+
+Use consistent status badges.
+
+
+Prescription states:
+
+
+- Draft
+- Finalized
+- Revised
+- Cancelled
+- Archived
+
+
+Provide a row action dropdown:
+
+
+- View Prescription
+- Resume Draft
+- Edit Draft
+- Create New from Previous
+- View Patient Profile
+- View Related Case
+- Print Prescription
+- Save as PDF
+- Create Follow-up
+- Generate Bill
+- View Revision History
+- Archive
+
+
+Only show actions appropriate to the current state.
+
+
+Clicking a prescription number should open its detail page.
+
+
+============================================================
+08. NEW PRESCRIPTION WORKFLOW
+============================================================
+
+
+Allow prescription creation from:
+
+
+- Prescription directory
+- Patient profile
+- Case paper
+- Doctor Desk
+- Current consultation
+- Appointment details
+- Patient directory
+- Global Quick Create menu
+
+
+When opened from an existing clinical record:
+
+
+Automatically load:
+
+
+- Patient information
+- Case reference
+- Consultation reference
+- Appointment reference
+- Assigned doctor
+- Previously recorded allergies
+- Current medications
+- Relevant clinical assessment
+- Existing follow-up information
+
+
+Do not require the doctor to re-enter existing information.
+
+
+If no patient is selected, display a patient search and
+selection drawer.
+
+
+Allow:
+
+
+- Search existing patient
+- Select patient from today's consultations
+- Select patient from waiting queue
+- Register new patient through existing functionality
+
+
+Prevent prescription creation for archived patients until
+they are restored.
+
+
+============================================================
+09. PRESCRIPTION BUILDER WORKSPACE
+============================================================
+
+
+Create a professional digital prescription editor with a
+responsive split-screen layout.
+
+
+DESKTOP
+
+
+Left section approximately 60%:
+Prescription editor.
+
+
+Right section approximately 40%:
+Live prescription preview.
+
+
+Allow preview panel collapse and expansion.
+
+
+Provide an option to maximize the editor.
+
+
+LAPTOP
+
+
+Use adjustable editor and preview panels.
+
+
+TABLET
+
+
+Allow switching between:
+
+
+- Prescription Editor
+- Live Preview
+
+
+MOBILE
+
+
+Use stacked medication cards, accessible form inputs and
+a dedicated preview drawer.
+
+
+Keep important actions accessible without covering inputs.
+
+
+============================================================
+10. STICKY PRESCRIPTION HEADER
+============================================================
+
+
+Display:
+
+
+- New Prescription or prescription number
+- Patient name
+- Patient ID
+- Age and gender
+- Assigned doctor
+- Consultation date
+- Case number
+- Prescription status
+- Auto-save status
+
+
+Header actions:
+
+
+- Previous Prescription
+- Save Draft
+- Preview
+- Print
+- Finalize Prescription
+
+
+Include a Back to Consultation action when opened from
+Doctor Desk or Case Paper.
+
+
+Preserve unsaved information when switching views.
+
+
+============================================================
+11. PATIENT CLINICAL SUMMARY
+============================================================
+
+
+Create a collapsible patient summary section above the
+medicine editor.
+
+
+Display:
+
+
+- Patient name
+- Age and gender
+- Blood group when recorded
+- Weight and height when available
+- Known allergies
+- Current medications
+- Existing medical conditions
+- Latest recorded vitals
+- Relevant diagnosis entered by the doctor
+- Last prescription date
+- Last consultation date
+
+
+Provide quick access to:
+
+
+- Patient profile
+- Clinical case paper
+- Previous prescriptions
+- Medical timeline
+- Investigation reports
+
+
+Display recorded allergies prominently.
+
+
+When allergy information is missing, show:
+
+
+"Allergy information not recorded."
+
+
+Do not interpret missing information as absence of allergies.
+
+
+Do not present the application as an automated interaction
+checking system.
+
+
+============================================================
+12. PRESCRIPTION BASIC INFORMATION
+============================================================
+
+
+Include:
+
+
+- Prescription number
+- Prescription date
+- Prescription time
+- Patient
+- Assigned doctor
+- Case number
+- Visit reference
+- Prescription category
+- Instruction language
+
+
+Prescription categories:
+
+
+- General OPD
+- Homeopathy
+- Follow-up
+- Custom
+
+
+Generate unique prescription references automatically.
+
+
+Examples:
+
+
+RX-2026-00001
+RX-2026-00002
+
+
+Reuse existing numbering conventions when available.
+
+
+============================================================
+13. DIGITAL MEDICINE ENTRY SYSTEM
+============================================================
+
+
+Create a professional medication entry table similar to
+modern clinical prescription software.
+
+
+Support adding multiple medicines.
+
+
+Each medicine entry should include:
+
+
+- Medicine name
+- Medicine category
+- Formulation
+- Strength or potency
+- Dosage amount
+- Dosage unit
+- Frequency
+- Timing
+- Duration
+- Duration unit
+- Quantity
+- Route of administration
+- Patient instructions
+- Additional remarks
+
+
+Allow optional fields according to medicine category.
+
+
+Do not force unnecessary fields for every medicine.
+
+
+Each row should support:
+
+
+- Search and select medicine
+- Edit
+- Expand advanced fields
+- Duplicate as editable entry
+- Remove
+- Reorder
+- Mark as favourite
+- Save as reusable medicine entry
+
+
+Provide a visible:
+
+
+"+ Add Medicine"
+
+
+button after the current list.
+
+
+Allow adding a blank medicine row using keyboard navigation.
+
+
+Use responsive medication cards on smaller screens.
+
+
+============================================================
+14. MEDICINE SEARCH AND AUTOCOMPLETE
+============================================================
+
+
+Create a fast searchable medicine selector.
+
+
+Search across:
+
+
+- Medicine name
+- Doctor-defined short name
+- Alternative name
+- Formulation
+- Category
+- Available potency
+- Existing medicine code
+
+
+Organize results into:
+
+
+- Favourite medicines
+- Recently used medicines
+- Existing medicine library
+- Custom medicines
+
+
+Support keyboard navigation:
+
+
+- Arrow Up
+- Arrow Down
+- Enter
+- Escape
+
+
+Display medicine names clearly.
+
+
+When selecting a medicine, populate only verified or previously
+saved descriptive medicine information.
+
+
+Do not automatically determine dosage, frequency, duration
+or treatment suitability.
+
+
+Allow manual medicine entry when a medicine does not exist
+in the library.
+
+
+Include:
+
+
+"+ Add New Medicine"
+
+
+Open a compact medicine creation drawer.
+
+
+The medicine library must be reusable by the future
+Pharmacy and Inventory module in Phase 10.
+
+
+Do not create competing medicine datasets.
+
+
+============================================================
+15. HOMEOPATHY PRESCRIPTION SUPPORT
+============================================================
+
+
+Provide an optional Homeopathy medicine entry mode appropriate
+to the clinic's existing documentation requirements.
+
+
+Support doctor-entered fields:
+
+
+- Remedy name
+- Potency
+- Potency scale
+- Preparation type
+- Dosage
+- Dosage unit
+- Frequency
+- Duration
+- Quantity
+- Repetition instructions
+- Administration instructions
+- Additional remarks
+
+
+Allow customizable potency and preparation labels.
+
+
+Support common documentation formats such as:
+
+
+- X
+- C
+- CH
+- M
+- LM
+- Q
+- Mother tincture
+- Custom
+
+
+These are selectable documentation values only.
+
+
+Do not automatically select or recommend any value.
+
+
+Support custom text when the doctor uses a different notation.
+
+
+Keep dosage and repetition fields blank until manually entered
+or explicitly copied from a doctor-created entry.
+
+
+Never implement automatic remedy selection based on symptoms.
+
+
+============================================================
+16. MEDICINE FORMULATION OPTIONS
+============================================================
+
+
+Provide configurable formulation options:
+
+
+- Tablet
+- Capsule
+- Syrup
+- Drops
+- Liquid
+- Globules
+- Powder
+- Ointment
+- Cream
+- Gel
+- Spray
+- Other
+
+
+Allow adding custom formulation labels.
+
+
+Provide dosage unit options appropriate for documentation:
+
+
+- Tablet
+- Capsule
+- Drop
+- mL
+- mg
+- g
+- Globule
+- Sachet
+- Application
+- Custom
+
+
+Allow doctors to enter exact instructions manually.
+
+
+Do not perform automatic conversion between dosage units.
+
+
+Do not infer quantities from patient age or weight.
+
+
+============================================================
+17. DOSAGE AND FREQUENCY INTERFACE
+============================================================
+
+
+Create an intuitive dosage entry interface.
+
+
+Provide two input modes:
+
+
+1. Structured timing
+2. Custom written instructions
+
+
+STRUCTURED TIMING
+
+
+Optional columns:
+
+
+- Morning
+- Afternoon
+- Evening
+- Night
+
+
+Allow doctor-entered amounts for each selected period.
+
+
+Display the resulting schedule clearly.
+
+
+Do not assume unfilled fields represent a prescribed dose.
+
+
+CUSTOM INSTRUCTIONS
+
+
+Provide a multiline field for detailed directions.
+
+
+Support doctor-selected timing labels such as:
+
+
+- Before food
+- After food
+- With food
+- Empty stomach
+- Bedtime
+- As directed
+- Custom instructions
+
+
+No timing option should be automatically selected.
+
+
+Allow manually entering frequency in plain language.
+
+
+Ensure structured values and custom instructions do not
+silently contradict each other.
+
+
+If the doctor edits both, request review before finalization.
+
+
+============================================================
+18. DURATION AND QUANTITY
+============================================================
+
+
+Provide structured fields:
+
+
+- Duration value
+- Duration unit
+- Start date when applicable
+- End date when applicable
+- Quantity prescribed
+- Quantity unit
+- Additional duration instructions
+
+
+Duration units:
+
+
+- Days
+- Weeks
+- Months
+- Custom
+
+
+Allow doctor-entered free-text duration.
+
+
+Do not calculate the required medicine quantity from dosage
+unless a later approved workflow explicitly supports it.
+
+
+Do not automatically suggest treatment duration.
+
+
+============================================================
+19. MULTILINGUAL PATIENT INSTRUCTIONS
+============================================================
+
+
+This is an important feature for the clinic in Gujarat.
+
+
+Support prescription instructions in:
+
+
+- English
+- Gujarati
+- Hindi
+
+
+Provide a language selector in the prescription header.
+
+
+Allow separate instruction language per medicine when needed.
+
+
+Use appropriate Unicode fonts and preserve text during printing.
+
+
+Support doctor-maintained multilingual instruction snippets.
+
+
+Examples of equivalent interface labels:
+
+
+Morning:
+સવારે
+सुबह
+
+
+Afternoon:
+બપોરે
+दोपहर
+
+
+Evening:
+સાંજે
+शाम
+
+
+Night:
+રાત્રે
+रात
+
+
+Before food:
+જમતા પહેલાં
+खाने से पहले
+
+
+After food:
+જમ્યા પછી
+खाने के बाद
+
+
+These examples are interface labels only.
+
+
+Do not automatically generate or translate complete medical
+directions using external services.
+
+
+Allow the doctor to review and edit all patient-facing text.
+
+
+When a translated instruction is unavailable, retain the
+existing text and clearly indicate its language.
+
+
+Never silently change medication quantities, timing or meaning.
+
+
+============================================================
+20. PATIENT ADVICE AND INSTRUCTIONS
+============================================================
+
+
+Create a separate advice section after the medicine list.
+
+
+Include editable fields:
+
+
+- General advice
+- Dietary advice
+- Lifestyle instructions
+- Doctor-entered precautions
+- Activity instructions
+- Additional patient instructions
+- Follow-up advice
+
+
+Allow the doctor to reuse existing advice from the linked
+clinical case after reviewing it.
+
+
+Provide:
+
+
+- Saved advice snippets
+- Custom instructions
+- Favourite advice
+- English, Gujarati and Hindi text
+
+
+Support selecting which advice appears on the printed
+prescription.
+
+
+Do not automatically generate medical recommendations.
+
+
+============================================================
+21. INVESTIGATION AND REFERRAL SECTION
+============================================================
+
+
+Provide an optional section for:
+
+
+- Doctor-requested investigations
+- Existing investigation references
+- Investigation instructions
+- Referral doctor
+- Referral facility
+- Referral notes
+- Additional remarks
+
+
+Allow linking existing investigations from the clinical case.
+
+
+Avoid creating duplicate investigation requests.
+
+
+Allow the doctor to include selected investigations in
+the prescription printout.
+
+
+The complete standalone referral letter and certificate
+builder belongs to Phase 9.
+
+
+============================================================
+22. FOLLOW-UP SECTION IN PRESCRIPTION
+============================================================
+
+
+Allow the doctor to schedule a follow-up directly from the
+prescription builder.
+
+
+Include:
+
+
+- No follow-up scheduled
+- Specific date
+- After selected number of days
+- After selected number of weeks
+- After selected number of months
+- Preferred time
+- Follow-up reason
+- Additional instructions
+- Book appointment immediately
+
+
+Display any follow-up already created through Phase 6.
+
+
+Allow linking or updating an existing follow-up rather than
+creating duplicate records.
+
+
+Respect clinic availability when booking an appointment.
+
+
+A follow-up reminder may exist without a confirmed appointment.
+
+
+============================================================
+23. LIVE PRESCRIPTION PREVIEW
+============================================================
+
+
+Create an accurate professional live preview.
+
+
+Update the preview whenever the doctor edits relevant fields.
+
+
+The preview should display:
+
+
+- Clinic letterhead
+- Doctor name and qualification
+- Verified clinic details
+- Prescription number
+- Date
+- Patient name
+- Patient ID
+- Age and gender
+- Rx symbol
+- Medicine list
+- Strength or potency
+- Dosage
+- Timing
+- Duration
+- Patient instructions
+- Selected advice
+- Selected investigations
+- Follow-up date
+- Blank doctor signature area
+
+
+Provide preview controls:
+
+
+- Zoom in
+- Zoom out
+- Fit to screen
+- A4
+- A5
+- Letterhead toggle
+- Monochrome preview
+- Fullscreen preview
+
+
+Use the existing shared print engine.
+
+
+Keep the layout readable with both short and lengthy
+prescriptions.
+
+
+Exclude internal doctor notes from the preview.
+
+
+Draft previews should be clearly marked as Draft.
+
+
+Mark fictional demonstration output appropriately.
+
+
+============================================================
+24. AUTO-SAVE AND DRAFT RECOVERY
+============================================================
+
+
+Implement reliable prescription draft persistence.
+
+
+Auto-save after a short debounce.
+
+
+Display status:
+
+
+- Saving
+- All changes saved
+- Saved at specific time
+- Unsaved changes
+- Storage unavailable
+
+
+Provide:
+
+
+- Save Draft
+- Resume Draft
+- Discard Draft
+- Recover Draft
+- Unsaved changes warning
+
+
+Associate drafts with:
+
+
+- Prescription ID
+- Patient ID
+- Case ID
+- Visit ID
+- Assigned doctor
+
+
+On browser refresh, restore the correct draft.
+
+
+Do not mix prescription data between patients.
+
+
+Avoid duplicate prescriptions during repeated saves.
+
+
+Do not show successful save messages when storage fails.
+
+
+Detect conflicting edits from multiple tabs where practical.
+
+
+============================================================
+25. PRESCRIPTION REVIEW AND FINALIZATION
+============================================================
+
+
+When the doctor selects Finalize Prescription, display a
+professional review modal.
+
+
+Show:
+
+
+- Patient identity
+- Recorded allergies
+- Prescription date
+- Medicine entries
+- Potency or strength
+- Dosage instructions
+- Duration
+- Advice
+- Follow-up date
+- Selected print language
+
+
+Highlight incomplete or ambiguous medication entries that
+require the doctor's attention.
+
+
+Detect empty medicine names and invalid numeric entries.
+
+
+Flag duplicate medicine entries for manual review without
+automatically deleting them.
+
+
+Require explicit doctor confirmation before finalization.
+
+
+Do not claim to validate medical suitability, drug interactions
+or prescribing safety.
+
+
+Provide actions:
+
+
+- Return to Editing
+- Save Draft
+- Finalize Prescription
+- Finalize and Print
+- Finalize and Generate Bill
+- Finalize and Return to Consultation
+
+
+On successful finalization:
+
+
+- Save the finalized prescription.
+- Connect it to the correct patient.
+- Connect it to the correct case and visit.
+- Update the prescription directory.
+- Update the patient timeline.
+- Update the dashboard statistics.
+- Record a single activity log.
+- Save approved follow-up information.
+
+
+Do not automatically mark the consultation completed unless
+explicitly requested through an existing completion workflow.
+
+
+Do not automatically deduct pharmacy stock.
+
+
+Do not create duplicate invoices.
+
+
+============================================================
+PHASE 7B — MEDICINE LIBRARY, TEMPLATES AND PRINTING
+============================================================
+
+
+26. MEDICINE LIBRARY FOUNDATION
+============================================================
+
+
+Create or extend the shared medicine catalogue.
+
+
+This catalogue will be used by both prescriptions and the
+future pharmacy inventory module.
+
+
+Medicine fields:
+
+
+- Medicine ID
+- Medicine name
+- Generic or alternative name
+- Doctor-defined abbreviation
+- Medicine category
+- Formulation
+- Available strength or potency labels
+- Manufacturer when available
+- Description
+- Favourite status
+- Active or Archived status
+- Created timestamp
+- Updated timestamp
+
+
+Provide:
+
+
+- Add medicine
+- Edit medicine
+- Search
+- Filter
+- Archive
+- Restore
+- Mark as favourite
+
+
+Do not implement complete inventory, purchases or supplier
+management during Phase 7.
+
+
+Those features belong to Phase 10.
+
+
+Never change historical finalized prescriptions when a medicine
+catalogue entry is edited.
+
+
+Store a snapshot of finalized prescription item descriptions.
+
+
+============================================================
+27. FAVOURITE MEDICINES
+============================================================
+
+
+Route:
+/admin/prescriptions/favorites
+
+
+Create an organized favourite medicine management page.
+
+
+Support:
+
+
+- Favourite medicines
+- Recently used medicines
+- Saved medicine entries
+- Custom categories
+- Search and filtering
+- Reordering frequently used items
+- Remove from favourites
+
+
+Provide quick actions:
+
+
+- Insert into current prescription
+- Edit saved entry
+- Duplicate saved entry
+- Remove saved entry
+
+
+Allow the doctor to save a reusable entry with their own
+documented instructions.
+
+
+Do not automatically apply saved clinical instructions to
+a new patient.
+
+
+Require explicit selection and review.
+
+
+Do not include patient names, patient IDs or medical history
+inside saved favourite entries.
+
+
+============================================================
+28. PRESCRIPTION TEMPLATE MANAGEMENT
+============================================================
+
+
+Route:
+/admin/prescriptions/templates
+
+
+Create a professional prescription template library.
+
+
+Template categories:
+
+
+- Blank General Prescription
+- Blank Homeopathy Prescription
+- Blank Follow-up Prescription
+- Blank Advice Template
+- Custom Doctor Template
+
+
+Provide a clean card and list view.
+
+
+Each template supports:
+
+
+- Create Template
+- Preview
+- Edit
+- Duplicate
+- Rename
+- Archive
+- Restore
+- Set as Default
+- Use Template
+
+
+Template configuration should allow:
+
+
+- Template name
+- Category
+- Visible medicine fields
+- Formulation fields
+- Preferred instruction language
+- Doctor-created medicine entries
+- Saved advice snippets
+- Selected print sections
+- Preferred paper size
+
+
+No preset treatment recommendations.
+
+
+No automatically generated condition-specific prescriptions.
+
+
+Allow the doctor to create and maintain their own templates.
+
+
+When applying a template:
+
+
+- Preserve selected patient information.
+- Preserve linked clinical records.
+- Only insert explicitly selected content.
+- Require confirmation before replacing existing entries.
+- Keep inserted entries editable.
+- Require review before finalization.
+
+
+============================================================
+29. REUSABLE ADVICE AND INSTRUCTION LIBRARY
+============================================================
+
+
+Create a reusable text snippet library.
+
+
+Categories:
+
+
+- General advice
+- Dietary advice
+- Follow-up instructions
+- Administration instructions
+- Custom notes
+
+
+Support:
+
+
+- English text
+- Gujarati text
+- Hindi text
+- Search
+- Favourite
+- Create
+- Edit
+- Duplicate
+- Archive
+
+
+Allow the doctor to insert a saved snippet into the active
+prescription and edit it.
+
+
+Keep generic snippets separate from patient-specific details.
+
+
+============================================================
+30. PREVIOUS PRESCRIPTION HISTORY
+============================================================
+
+
+Integrate prescription history throughout the application.
+
+
+Display previous prescriptions inside:
+
+
+- Patient profile
+- Case details
+- Doctor Desk
+- Prescription builder
+- Follow-up consultation
+- Patient medical timeline
+
+
+Each previous prescription entry should show:
+
+
+- Prescription number
+- Prescription date
+- Doctor name
+- Related case
+- Medicine count
+- Prescription status
+- Follow-up date
+
+
+Provide:
+
+
+- View Full Prescription
+- Preview
+- Print
+- Compare
+- Create New from Previous
+
+
+Open historical prescriptions in a read-only drawer when
+the current prescription is being edited.
+
+
+Do not discard the current draft.
+
+
+============================================================
+31. CREATE NEW FROM PREVIOUS PRESCRIPTION
+============================================================
+
+
+Implement a controlled repeat prescription workflow.
+
+
+The doctor can select an earlier prescription and click:
+
+
+"Create New from Previous"
+
+
+Display a review screen containing:
+
+
+- Original prescription date
+- Original medicine entries
+- Previous instructions
+- Previous advice
+- Original case reference
+- Current patient information
+- Current recorded allergies
+
+
+Allow the doctor to individually select which entries should
+be copied.
+
+
+Options:
+
+
+- Copy medicine names only
+- Copy selected medicine details
+- Copy selected instructions
+- Copy selected advice
+- Copy selected investigations
+
+
+Create a NEW prescription draft with a new identifier.
+
+
+Retain a reference to the source prescription.
+
+
+Do not overwrite earlier prescriptions.
+
+
+Do not automatically reuse the previous follow-up date.
+
+
+Do not automatically finalize the new prescription.
+
+
+Require review of all copied medication instructions.
+
+
+============================================================
+32. PRESCRIPTION COMPARISON
+============================================================
+
+
+Create a side-by-side comparison view.
+
+
+LEFT:
+Previous prescription
+
+
+RIGHT:
+Current prescription
+
+
+Compare:
+
+
+- Medicine names
+- Formulations
+- Strength or potency
+- Dosage
+- Frequency
+- Duration
+- Instructions
+- Advice
+
+
+Use readable indicators:
+
+
+- Added
+- Removed
+- Changed
+- Unchanged
+
+
+This is a documentation comparison only.
+
+
+Do not automatically recommend medication changes.
+
+
+Allow comparison between any two prescriptions belonging
+to the selected patient.
+
+
+============================================================
+33. PRESCRIPTION DETAILS PAGE
+============================================================
+
+
+Route:
+/admin/prescriptions/[id]
+
+
+Create a premium read-only prescription detail page.
+
+
+Header:
+
+
+- Prescription number
+- Patient identity
+- Prescription status
+- Created date
+- Finalized date
+- Assigned doctor
+
+
+Sections:
+
+
+- Prescription summary
+- Linked case information
+- Medicine details
+- Patient advice
+- Investigations
+- Follow-up information
+- Related billing records
+- Revision history
+
+
+Actions:
+
+
+- Print
+- Save as PDF
+- Create New from Previous
+- View Patient Profile
+- View Clinical Case
+- Schedule Follow-up
+- Generate Bill
+- Create Revision
+- Archive
+
+
+Preserve finalized prescription information.
+
+
+============================================================
+34. PRESCRIPTION REVISION HISTORY
+============================================================
+
+
+Finalized prescriptions must preserve their original records.
+
+
+For Draft prescriptions:
+Allow direct editing.
+
+
+For Finalized prescriptions:
+Use an explicit revision workflow.
+
+
+Require:
+
+
+- Revision reason
+- Original prescription reference
+- Updated medicine entries
+- Updated instructions
+- Timestamp
+- Responsible simulated doctor
+
+
+Preserve:
+
+
+- Previous version
+- Updated version
+- Revision history
+- Original finalization date
+
+
+Show a clear Revised indicator.
+
+
+Allow viewing previous versions read-only.
+
+
+Cancelled prescriptions should have a clear cancellation
+status and recorded reason.
+
+
+Do not silently delete historical prescription information.
+
+
+Do not claim this browser-based history is a production
+medical audit system.
+
+
+============================================================
+35. PROFESSIONAL PRESCRIPTION PRINTING
+============================================================
+
+
+Extend the existing Phase 3E print engine.
+
+
+Create professional prescription output templates.
+
+
+Supported templates:
+
+
+1. Standard A4 Prescription
+2. Compact A5 Prescription
+3. Homeopathy Prescription
+4. Pre-printed Letterhead Prescription
+5. Multilingual Prescription
+6. Patient Medicine Instruction Sheet
+7. Blank Prescription Form
+
+
+All templates must support:
+
+
+- Print preview
+- Browser print
+- Browser Save as PDF
+- Custom margins
+- Letterhead toggle
+- Monochrome mode
+- Header and footer configuration
+- Multi-page content
+- Gujarati, Hindi and English text
+
+
+Use actual clinic branding already available in the project.
+
+
+============================================================
+36. PRESCRIPTION PRINT LAYOUT
+============================================================
+
+
+Design an elegant professional medical prescription.
+
+
+HEADER
+
+
+- Existing clinic logo
+- Aastha Clinic
+- Dr. Vijay J. Sagar
+- BHMS
+- Verified qualification
+- Verified clinic address
+- Verified clinic contact number
+- Registration number only when configured
+
+
+PATIENT INFORMATION
+
+
+- Patient name
+- Patient ID
+- Age
+- Gender
+- Date
+- Prescription ID
+- Case number
+
+
+BODY
+
+
+Display an elegant Rx symbol.
+
+
+Medication table columns:
+
+
+- Serial number
+- Medicine name
+- Strength or potency
+- Dosage
+- Timing
+- Duration
+- Instructions
+
+
+Allow adapting visible columns to prescription type.
+
+
+For homeopathy prescriptions, prioritize doctor-entered remedy
+information and clear written instructions.
+
+
+Below medicine table:
+
+
+- Selected patient advice
+- Selected investigations
+- Additional instructions
+- Follow-up date
+
+
+FOOTER
+
+
+- Blank doctor signature area
+- Clinic footer
+- Prescription reference
+- Page number where supported
+
+
+Do not fabricate signatures, registration numbers or medical
+credentials.
+
+
+Use a clear demo watermark for fictional medical documents.
+
+
+============================================================
+37. MEDICINE INSTRUCTION SHEET
+============================================================
+
+
+Create an optional patient-friendly instruction sheet.
+
+
+Use clear typography with a structured schedule.
+
+
+Columns:
+
+
+- Medicine
+- Morning
+- Afternoon
+- Evening
+- Night
+- Duration
+- Instructions
+
+
+Only display timing information explicitly recorded by the doctor.
+
+
+Use meaningful Sun, Afternoon and Moon icons where suitable.
+
+
+Provide Gujarati, Hindi and English display options.
+
+
+Do not infer a schedule from ambiguous free text.
+
+
+Provide large-text mode for easier reading.
+
+
+Allow printing this instruction sheet independently or together
+with the prescription.
+
+
+============================================================
+38. PRINT TEMPLATE CUSTOMIZATION
+============================================================
+
+
+Integrate with:
+
+
+/admin/print-templates
+
+
+Add prescription-specific settings:
+
+
+- Prescription template
+- Paper size
+- Header height
+- Footer height
+- Logo visibility
+- Doctor information visibility
+- Clinic name alignment
+- Patient information layout
+- Medicine table columns
+- Font size
+- Row spacing
+- Language
+- Signature space
+- Follow-up visibility
+- Advice visibility
+- Investigation visibility
+- Prescription reference visibility
+
+
+Support pre-printed letterhead spacing.
+
+
+Persist print preferences using the existing settings architecture.
+
+
+Do not overwrite configuration for case papers and other documents.
+
+
+============================================================
+39. PRINT QUALITY REQUIREMENTS
+============================================================
+
+
+Use dedicated print CSS.
+
+
+Requirements:
+
+
+- Hide sidebar, navigation and application controls.
+- Preserve readable medication information.
+- Avoid splitting individual medication instructions when possible.
+- Repeat table headers on subsequent pages where supported.
+- Avoid clipping long medicine names.
+- Wrap long Gujarati and Hindi instructions correctly.
+- Preserve multiline text.
+- Support A4 and A5 page sizes.
+- Avoid unexpected blank pages.
+- Print accurate selected patient information.
+- Prevent internal notes from appearing.
+- Keep cancelled prescriptions visibly marked.
+- Clearly mark drafts.
+
+
+Test short and lengthy prescriptions.
+
+
+Report physical printer alignment separately if untested.
+
+
+============================================================
+PHASE 7C — COMPLETE FOLLOW-UP MANAGEMENT
+============================================================
+
+
+40. FOLLOW-UP MANAGEMENT DIRECTORY
+============================================================
+
+
+Route:
+/admin/follow-ups
+
+
+Create a complete follow-up management workspace.
+
+
+PAGE HEADER
+
+
+Title:
+Follow-ups
+
+
+Subtitle:
+Manage scheduled patient reviews and upcoming consultations.
+
+
+Header actions:
+
+
+- Schedule Follow-up
+- Calendar View
+- Export
+- Print Daily List
+
+
+SUMMARY CARDS
+
+
+- Due Today
+- Upcoming
+- Overdue
+- Completed
+- Missed
+- Cancelled
+
+
+Calculate every value from linked follow-up records.
+
+
+Allow clicking cards to apply filters.
+
+
+============================================================
+41. FOLLOW-UP DIRECTORY TABLE
+============================================================
+
+
+Create a professional table containing:
+
+
+- Follow-up ID
+- Patient name and avatar
+- Patient ID
+- Original consultation date
+- Last visit date
+- Scheduled follow-up date
+- Preferred time
+- Follow-up reason
+- Assigned doctor
+- Appointment booking status
+- Follow-up status
+- Actions
+
+
+Include tabs:
+
+
+- All
+- Today
+- Tomorrow
+- Upcoming
+- Overdue
+- Completed
+- Missed
+- Cancelled
+
+
+Search by:
+
+
+- Patient name
+- Patient ID
+- Mobile number
+- Case number
+- Follow-up reference
+
+
+Filters:
+
+
+- Date range
+- Assigned doctor
+- Status
+- Appointment booked
+- Appointment not booked
+- Visit category
+
+
+Include sorting, pagination and mobile-friendly cards.
+
+
+============================================================
+42. SCHEDULE FOLLOW-UP
+============================================================
+
+
+Create a professional follow-up scheduling drawer.
+
+
+Fields:
+
+
+- Select patient
+- Related clinical case
+- Related consultation
+- Related prescription
+- Follow-up reason
+- Follow-up date
+- Preferred time
+- Assigned doctor
+- Priority
+- Doctor instructions
+- Internal remarks
+- Create appointment toggle
+
+
+Provide flexible scheduling:
+
+
+- Select calendar date
+- After specific days
+- After specific weeks
+- After specific months
+
+
+Display calculated follow-up date before saving.
+
+
+When creating an appointment:
+
+
+- Check clinic working hours.
+- Check blocked slots.
+- Check holidays.
+- Check appointment availability.
+- Prevent conflicting bookings.
+- Link the appointment to the follow-up record.
+
+
+If no valid slot is selected, allow saving the follow-up
+as a reminder without a confirmed booking.
+
+
+============================================================
+43. FOLLOW-UP STATUS MANAGEMENT
+============================================================
+
+
+Support the following workflow:
+
+
+- Scheduled
+- Due Today
+- Appointment Booked
+- In Consultation
+- Completed
+- Rescheduled
+- Missed
+- Cancelled
+
+
+Separate the underlying follow-up status from time-based
+labels such as Due Today and Overdue.
+
+
+Do not permanently duplicate records when changing dates.
+
+
+Available actions:
+
+
+- View Details
+- View Patient Profile
+- View Previous Case
+- View Previous Prescription
+- Book Appointment
+- Reschedule
+- Start Follow-up Consultation
+- Mark Completed
+- Mark Missed
+- Cancel Follow-up
+- Add Note
+- Print Follow-up Slip
+
+
+Show actions appropriate to the current state.
+
+
+============================================================
+44. FOLLOW-UP DETAILS
+============================================================
+
+
+Route:
+/admin/follow-ups/[id]
+
+
+Display:
+
+
+- Patient information
+- Follow-up reference
+- Original case
+- Previous consultation
+- Previous prescription
+- Scheduled follow-up date
+- Appointment reference
+- Doctor-entered reason
+- Relevant previous observations
+- Associated documents
+- Additional notes
+- Follow-up activity history
+
+
+Provide quick actions:
+
+
+- Book Appointment
+- Start Consultation
+- Open Previous Case
+- View Prescription
+- Reschedule
+- Complete Follow-up
+
+
+============================================================
+45. FOLLOW-UP CONSULTATION INTEGRATION
+============================================================
+
+
+When the doctor clicks Start Follow-up Consultation:
+
+
+Open the existing Phase 6 follow-up consultation workspace.
+
+
+Pass the correct:
+
+
+- Patient ID
+- Original case ID
+- Previous visit ID
+- Follow-up ID
+- Appointment ID when available
+- Queue token ID when available
+
+
+Display previous clinical records read-only.
+
+
+Create a new consultation visit.
+
+
+Do not overwrite the original clinical case visit.
+
+
+Reuse existing Phase 6 functionality for:
+
+
+- Previous complaints
+- Symptom progress
+- Previous assessment
+- Previous investigation results
+- Previous treatment documentation
+- Updated observations
+- Current vitals
+- Follow-up comparison
+
+
+When consultation is completed:
+
+
+- Mark the linked follow-up completed.
+- Record the completion date.
+- Update the patient timeline.
+- Update dashboard statistics.
+- Update related appointment and queue status.
+- Allow scheduling the next follow-up.
+
+
+Do not automatically create another follow-up unless requested.
+
+
+============================================================
+46. IN-APP FOLLOW-UP REMINDERS
+============================================================
+
+
+Create internal reminder functionality exclusively inside
+the clinic management application.
+
+
+Display reminders for:
+
+
+- Follow-ups due today
+- Follow-ups due tomorrow
+- Overdue follow-ups
+- Missed follow-ups
+- Follow-ups without booked appointments
+
+
+Integrate reminders into:
+
+
+- Dashboard
+- Notification bell
+- Follow-up sidebar badge
+- Patient profile
+- Doctor Desk
+
+
+Allow:
+
+
+- Mark as read
+- Dismiss reminder
+- Snooze until another date
+- Open follow-up details
+- Book appointment
+
+
+Avoid generating duplicate reminders on every refresh.
+
+
+Calculate reminder states using Asia/Kolkata dates.
+
+
+Do not implement WhatsApp, SMS or email notifications.
+
+
+Do not claim that reminders have been delivered to patients.
+
+
+============================================================
+47. FOLLOW-UP CALENDAR
+============================================================
+
+
+Provide calendar and list view switching.
+
+
+Reuse existing appointment calendar components where practical.
+
+
+Show follow-up dates with distinct visual indicators.
+
+
+Provide:
+
+
+- Day view
+- Week view
+- Month view
+- Today navigation
+- Previous and Next navigation
+- Date selection
+- Status filters
+- Follow-up details drawer
+
+
+Distinguish between:
+
+
+- Follow-up reminder only
+- Confirmed appointment
+- Completed follow-up
+- Missed follow-up
+
+
+Do not display a reminder-only follow-up as a confirmed
+appointment.
+
+
+============================================================
+48. MISSED AND OVERDUE FOLLOW-UPS
+============================================================
+
+
+Create a dedicated view for overdue and missed follow-ups.
+
+
+Columns:
+
+
+- Patient name
+- Patient ID
+- Last appointment date
+- Expected follow-up date
+- Days overdue
+- Previous follow-up reason
+- Current status
+- Actions
+
+
+Allow receptionist or doctor to:
+
+
+- Record contact attempt manually
+- Add internal notes
+- Reschedule follow-up
+- Book appointment
+- Mark missed
+- Cancel reminder
+- View patient history
+
+
+Contact attempts are manually recorded demo information only.
+
+
+Do not automatically contact patients.
+
+
+Do not automatically classify every overdue follow-up as missed.
+
+
+============================================================
+49. FOLLOW-UP PRINTING
+============================================================
+
+
+Extend existing print preview functionality.
+
+
+Create:
+
+
+1. Individual Follow-up Slip
+2. Daily Follow-up Register
+3. Upcoming Follow-up List
+4. Missed Follow-up Report
+
+
+Individual slip includes:
+
+
+- Clinic logo
+- Clinic name
+- Patient name
+- Patient ID
+- Follow-up reference
+- Doctor name
+- Follow-up date
+- Confirmed appointment time when booked
+- Doctor-entered patient instructions
+- Verified clinic contact details
+
+
+Support:
+
+
+- A5 paper
+- 80mm thermal paper where appropriate
+- A4 daily register
+- Print preview
+- Browser Save as PDF
+
+
+Clearly distinguish a reminder date from a confirmed appointment.
+
+
+Exclude private doctor notes.
+
+
+============================================================
+50. FOLLOW-UP ANALYTICS
+============================================================
+
+
+Add a compact analytics section to the follow-up page.
+
+
+Display data-driven metrics:
+
+
+- Scheduled follow-ups
+- Completed follow-ups
+- Missed follow-ups
+- Overdue follow-ups
+- Patients returning for review
+- Follow-up completion rate
+
+
+Support:
+
+
+- Today
+- Last 7 days
+- This month
+- Last month
+- Custom date range
+
+
+Use existing chart components.
+
+
+Show trends only when sufficient historical data exists.
+
+
+Clearly define how completion rates are calculated.
+
+
+Avoid fabricated performance percentages.
+
+
+Do not duplicate the full financial analytics section
+planned for Phase 11.
+
+
+============================================================
+51. SHARED DATA ARCHITECTURE
+============================================================
+
+
+Extend existing centralized TypeScript data models.
+
+
+Reuse compatible existing structures.
+
+
+Prepare or extend:
+
+
+- Prescription
+- PrescriptionItem
+- Medicine
+- MedicineCategory
+- MedicineFormulation
+- MedicationInstruction
+- PrescriptionAdvice
+- PrescriptionTemplate
+- FavouriteMedicine
+- SavedMedicineEntry
+- InstructionSnippet
+- PrescriptionDraft
+- PrescriptionRevision
+- FollowUp
+- FollowUpReminder
+- FollowUpActivity
+
+
+Maintain relationships:
+
+
+Patient
+  → Clinical Case
+      → Consultation Visit
+          → Prescription
+              → Prescription Items
+              → Advice
+              → Investigation References
+              → Follow-up
+              → Invoice Reference
+
+
+Follow-up
+  → Patient
+  → Original Case
+  → Previous Consultation
+  → Prescription
+  → Upcoming Appointment
+  → New Consultation Visit
+
+
+Use stable identifiers.
+
+
+Maintain created and updated timestamps.
+
+
+Store finalized prescription item snapshots.
+
+
+Preserve historical information when catalogue records change.
+
+
+Avoid orphaned records.
+
+
+============================================================
+52. DEMONSTRATION DATA
+============================================================
+
+
+Inspect existing fictional demonstration data.
+
+
+Only extend missing information.
+
+
+Provide enough example records to demonstrate:
+
+
+- Draft prescriptions
+- Finalized prescriptions
+- Revised prescription history
+- General prescription format
+- Homeopathy prescription format
+- Doctor-created templates
+- Favourite medicine entries
+- English instructions
+- Gujarati instructions
+- Hindi instructions
+- Multiple prescription history
+- Scheduled follow-ups
+- Completed follow-ups
+- Overdue follow-ups
+- Missed follow-ups
+- Linked appointments
+
+
+Use existing fictional patient names and patient IDs.
+
+
+Use generic fictional medicine labels such as:
+
+
+- Demo Medicine A
+- Demo Medicine B
+- Demo Preparation C
+
+
+Do not generate medically actionable demonstration regimens.
+
+
+Do not fabricate clinical recommendations.
+
+
+Never mix demo medicine entries with real patient information.
+
+
+Use dates relative to the current clinic date.
+
+
+Avoid duplicate seeding after browser refresh.
+
+
+============================================================
+53. EXISTING MODULE INTEGRATION
+============================================================
+
+
+PATIENT DIRECTORY
+
+
+Create Prescription opens the correct patient-specific
+prescription builder.
+
+
+PATIENT PROFILE
+
+
+The Prescriptions tab displays all linked prescriptions.
+
+
+The Follow-ups tab displays all linked reminders and visits.
+
+
+PATIENT MEDICAL TIMELINE
+
+
+Display finalized prescriptions, revisions and follow-up
+activity with accurate timestamps.
+
+
+CLINICAL CASE PAPER
+
+
+Create Prescription carries forward the correct case and visit.
+
+
+Display linked prescriptions inside case details.
+
+
+DOCTOR DESK
+
+
+Write Prescription opens the builder with current patient
+and consultation context.
+
+
+Resume an existing draft when available.
+
+
+APPOINTMENT MANAGEMENT
+
+
+Follow-up appointments appear in the same appointment
+directory and calendar.
+
+
+QUEUE MANAGEMENT
+
+
+Prescriptions retain active visit references without
+unnecessarily changing queue status.
+
+
+DASHBOARD
+
+
+Update prescription activity, follow-up reminders and relevant
+statistics immediately.
+
+
+BILLING
+
+
+Generate Bill passes prescription and visit references to the
+existing billing workflow.
+
+
+Do not automatically charge medicine items twice.
+
+
+PHARMACY
+
+
+Prepare medicine catalogue references for Phase 10.
+
+
+Do not deduct inventory when creating or finalizing
+a prescription.
+
+
+PRINT CENTER
+
+
+Register prescription and follow-up templates in the existing
+print template management page.
+
+
+GLOBAL SEARCH
+
+
+Allow searching prescription IDs and follow-up references.
+
+
+Do not expose internal notes through general search previews.
+
+
+============================================================
+54. RESPONSIVE DESIGN
+============================================================
+
+
+DESKTOP
+
+
+- Split-screen prescription editor
+- Live print preview
+- Compact medicine table
+- Sticky action header
+- Accessible patient summary
+
+
+LAPTOP
+
+
+- Collapsible preview panel
+- Responsive medication rows
+- Flexible field widths
+- No clipped dropdowns
+
+
+TABLET
+
+
+- Touch-friendly controls
+- Editor and Preview tabs
+- Adjustable medicine cards
+- Accessible prescription actions
+
+
+MOBILE
+
+
+- Single-column prescription form
+- Medication cards
+- Full-width search
+- Fullscreen medicine selector where appropriate
+- Sticky bottom actions
+- Mobile preview drawer
+- No page-level horizontal overflow
+
+
+Test common desktop, laptop, tablet and mobile screen sizes.
+
+
+============================================================
+55. KEYBOARD PRODUCTIVITY AND ACCESSIBILITY
+============================================================
+
+
+Provide useful keyboard shortcuts.
+
+
+Ctrl/Cmd + S:
+Save prescription draft
+
+
+Ctrl/Cmd + P:
+Open prescription print preview
+
+
+Escape:
+Close active modal or drawer
+
+
+Keyboard arrows:
+Navigate medicine search results
+
+
+Enter:
+Select highlighted medicine
+
+
+Provide a visible Add Medicine keyboard-friendly action.
+
+
+Do not override standard typing behavior.
+
+
+Ensure:
+
+
+- Accessible form labels
+- Proper keyboard navigation
+- Clear required fields
+- Visible focus indicators
+- Accessible validation messages
+- Screen-reader-friendly action labels
+- Confirmation before destructive changes
+- Focus restoration after closing dialogs
+- Meaningful loading indicators
+- Reduced motion support
+
+
+Do not use color alone to communicate prescription status.
+
+
+============================================================
+56. PERFORMANCE AND ENGINEERING QUALITY
+============================================================
+
+
+Maintain clean and scalable architecture.
+
+
+- Reuse existing UI components.
+- Separate data logic from presentation.
+- Avoid large monolithic components.
+- Create modular medication entry components.
+- Centralize prescription formatting utilities.
+- Centralize follow-up date calculations.
+- Reuse existing currency and date utilities.
+- Debounce medicine search and draft persistence.
+- Avoid unnecessary full-page re-renders.
+- Preserve cursor position while typing.
+- Avoid unnecessary dependency installation.
+- Handle browser storage errors.
+- Preserve existing storage keys.
+- Avoid hydration mismatches.
+- Handle malformed demo records gracefully.
+- Follow existing TypeScript conventions.
+- Avoid unnecessary any types.
+- Keep imports and unused code clean.
+
+
+Provide a clean service abstraction so real backend services
+can replace the demo store in a future development stage.
+
+
+============================================================
+57. STRICT SCOPE BOUNDARIES
+============================================================
+
+
+This phase is exclusively dedicated to:
+
+
+- Digital prescription creation
+- Prescription management
+- Medicine catalogue foundation
+- Favourite medicines
+- Doctor-maintained templates
+- Prescription history
+- Prescription printing
+- Follow-up scheduling
+- Follow-up management
+
+
+Do not implement complete Phase 8 billing management.
+
+
+Do not implement full pharmacy inventory.
+
+
+Do not implement complete supplier management.
+
+
+Do not implement automated clinical recommendations.
+
+
+Do not implement AI medical diagnosis.
+
+
+Do not implement WhatsApp, SMS or email automation.
+
+
+Do not introduce a backend.
+
+
+Do not redesign the existing public site.
+
+
+Do not remove any previously completed functionality.
+
+
+Do not misrepresent this browser-based demo as a production
+medical record system.
+
+
+============================================================
+58. COMPLETE ACCEPTANCE CHECKLIST
+============================================================
+
+
+PRESCRIPTION DIRECTORY
+
+
+[ ] Prescription directory opens successfully.
+[ ] Search works.
+[ ] Status filters work.
+[ ] Patient filters work.
+[ ] Date filters work.
+[ ] Pagination works.
+[ ] Summary cards use actual shared data.
+
+
+PRESCRIPTION BUILDER
+
+
+[ ] Patient selection works.
+[ ] Case context is preserved.
+[ ] Consultation references are preserved.
+[ ] Multiple medicines can be added.
+[ ] Medicine autocomplete works.
+[ ] Custom medicine creation works.
+[ ] Medicine rows can be reordered.
+[ ] Medicine entries can be removed.
+[ ] Potency and formulation fields work.
+[ ] Structured timing inputs work.
+[ ] Custom timing instructions work.
+[ ] Gujarati instructions display correctly.
+[ ] Hindi instructions display correctly.
+[ ] English instructions display correctly.
+[ ] Advice can be added and edited.
+[ ] Investigation references work.
+
+
+DRAFT MANAGEMENT
+
+
+[ ] Auto-save works.
+[ ] Refresh restores drafts.
+[ ] Patient-specific drafts remain isolated.
+[ ] Repeated saves do not duplicate prescriptions.
+[ ] Discard draft requires confirmation.
+[ ] Storage failures are handled correctly.
+
+
+REVIEW AND FINALIZATION
+
+
+[ ] Prescription review modal works.
+[ ] Empty medicine entries are detected.
+[ ] Potential duplicate entries are flagged.
+[ ] Finalization requires explicit confirmation.
+[ ] Finalization updates linked patient records.
+[ ] Finalization updates case information.
+[ ] Finalization does not deduct stock.
+[ ] Finalization does not duplicate invoices.
+
+
+MEDICINE LIBRARY AND TEMPLATES
+
+
+[ ] Favourite medicines work.
+[ ] Saved entries work.
+[ ] Medicine search works.
+[ ] Template creation works.
+[ ] Template editing works.
+[ ] Template application preserves patient context.
+[ ] Templates do not unintentionally copy patient data.
+[ ] Historical medicine descriptions remain unchanged.
+
+
+PRESCRIPTION HISTORY
+
+
+[ ] Previous prescriptions can be viewed.
+[ ] New prescription from previous creates a separate draft.
+[ ] Comparison view works.
+[ ] Prescription revision history works.
+[ ] Original records remain available.
+
+
+PRINTING
+
+
+[ ] Live preview updates correctly.
+[ ] A4 printing works.
+[ ] A5 printing works.
+[ ] Letterhead settings work.
+[ ] Pre-printed stationery mode works.
+[ ] Medicine instruction sheet works.
+[ ] Gujarati and Hindi print correctly.
+[ ] Long medicine names wrap correctly.
+[ ] Multi-page prescriptions remain readable.
+[ ] Internal notes are excluded.
+[ ] Draft and demo markings appear correctly.
+[ ] Browser Save as PDF is available.
+
+
+FOLLOW-UP MANAGEMENT
+
+
+[ ] Follow-up scheduling works.
+[ ] Follow-up without appointment works.
+[ ] Follow-up with appointment works.
+[ ] Existing appointments are not duplicated.
+[ ] Rescheduling works.
+[ ] Follow-up cancellation works.
+[ ] Due Today counts are accurate.
+[ ] Overdue calculations are accurate.
+[ ] Missed follow-ups are tracked.
+[ ] Reminders do not duplicate.
+[ ] Follow-up consultation opens correct case.
+[ ] Completed visits update follow-ups.
+[ ] Follow-up printing works.
+
+
+INTEGRATION
+
+
+[ ] Dashboard updates correctly.
+[ ] Patient profile updates correctly.
+[ ] Patient timeline updates correctly.
+[ ] Doctor Desk integration works.
+[ ] Appointment calendar integration works.
+[ ] Existing queue remains functional.
+[ ] Global search works.
+[ ] Existing website remains functional.
+[ ] Browser refresh preserves changes.
+
+
+TECHNICAL QUALITY
+
+
+[ ] No broken navigation introduced.
+[ ] No unnecessary duplicate components.
+[ ] No introduced browser console errors.
+[ ] No introduced hydration errors.
+[ ] Relevant tests pass.
+[ ] Type checking passes.
+[ ] Lint checks pass.
+[ ] Production build succeeds.
+
+
+Fix errors introduced during implementation.
+
+
+Do not claim untested items have passed.
+
+
+============================================================
+59. REQUIRED IMPLEMENTATION SEQUENCE
+============================================================
+
+
+Implement this phase sequentially.
+
+
+STEP 1
+
+
+Inspect existing code, shared data, clinical cases, patient
+profiles, Doctor Desk and print components.
+
+
+STEP 2
+
+
+Extend medicine, prescription and follow-up data models.
+
+
+Prepare shared storage services and safe migrations for
+existing demo data.
+
+
+STEP 3
+
+
+Implement Phase 7A:
+
+
+- Prescription directory
+- Patient selection
+- Prescription editor
+- Medicine entry
+- Homeopathy fields
+- Multilingual instructions
+- Live preview
+- Draft persistence
+- Finalization
+
+
+STEP 4
+
+
+Implement Phase 7B:
+
+
+- Medicine library
+- Favourite medicines
+- Templates
+- Advice snippets
+- Previous prescriptions
+- Repeat prescription workflow
+- Revision history
+- Professional printing
+
+
+STEP 5
+
+
+Implement Phase 7C:
+
+
+- Follow-up directory
+- Scheduling
+- Appointment linking
+- Internal reminders
+- Follow-up consultation
+- Missed follow-up tracking
+- Follow-up printing
+
+
+STEP 6
+
+
+Integrate all new functionality with existing modules.
+
+
+STEP 7
+
+
+Verify end-to-end workflows using fictional demonstration data.
+
+
+STEP 8
+
+
+Run available tests, lint, type checking and production build.
+
+
+Fix introduced issues.
+
+
+If execution limits interrupt implementation, preserve all
+completed work.
+
+
+Report the last completed step and exact remaining tasks.
+
+
+Do not restart the project.
+
+
+============================================================
+60. REQUIRED FINAL OUTPUT
+============================================================
+
+
+Implement the entire requested Phase 07 directly in the
+existing project.
+
+
+Do not return only a plan or suggestions.
+
+
+After completing the implementation, provide a concise report:
+
+
+1. Phase 7A completion status.
+2. Phase 7B completion status.
+3. Phase 7C completion status.
+4. Routes created.
+5. Components created or reused.
+6. Data model updates.
+7. Prescription editor functionality.
+8. Medicine library functionality.
+9. Multilingual instruction support.
+10. Printing functionality.
+11. Follow-up integration.
+12. Previous module integration.
+13. Tests and build results.
+14. Remaining limitations.
+15. Any unfinished tasks.
+
+
+Do not proceed to Phase 8.
+
+
+FINAL PRODUCT EXPECTATION:
+
+
+The prescription module should feel like a professionally
+designed healthcare management product.
+
+
+A doctor should be able to open a patient consultation,
+review the previous prescription, enter new medicines,
+write Gujarati instructions, review a professional print
+preview, finalize the prescription, schedule a follow-up
+and continue to billing without unnecessary navigation.
+
+
+Preserve accuracy, usability, historical records and existing
+application behavior.
+
+
+Begin implementing COMPLETE PHASE 07 now.

@@ -22,7 +22,8 @@ import {
   SideDrawer,
 } from "@/components/admin/ui";
 import { addDaysISO, formatDate, formatINR, toISODate } from "@/lib/admin-format";
-import { nextSequenceId } from "@/lib/admin-store";
+import { rupeesToPaise } from "@/lib/admin-billing";
+import { clinicActions, nextSequenceId } from "@/lib/admin-store";
 import type { Invoice, Payment, PaymentMethod } from "@/lib/admin-types";
 import { clinic } from "@/lib/clinic-data";
 
@@ -171,33 +172,89 @@ export function QuickBillingDrawer({
     ];
 
     const todayISO = toISODate(new Date());
-    const createdInvoice = actions.createInvoice({
+    const p8Res = clinicActions.saveBillingInvoice({
+      lifecycle: "Issued",
+      category: "Consultation",
+      patientId: patient.id,
+      appointmentId: initialAppointmentId,
+      date: todayISO,
+      dueDate: balanceDue > 0 ? addDaysISO(new Date(), 7) : todayISO,
+      items: lineItems.map((li, idx) => ({
+        id: `qb-item-${Date.now()}-${idx}`,
+        sortOrder: idx,
+        sourceType: "custom" as const,
+        name: li.description,
+        description: li.description,
+        category: idx === 0 ? ("New Consultation" as const) : ("Medicine Charges" as const),
+        quantity: li.quantity,
+        unitPricePaise: rupeesToPaise(li.unitPrice),
+      })),
+      invoiceDiscount:
+        parsedDiscount > 0
+          ? {
+              id: `qb-disc-${Date.now()}`,
+              scope: "invoice",
+              format: "fixed",
+              value: rupeesToPaise(parsedDiscount),
+              reason: "Doctor approved",
+            }
+          : undefined,
+    });
+
+    if (!p8Res.ok) {
+      onError?.(p8Res.error);
+      return;
+    }
+
+    const mappedMethod =
+      method === "Card" ? ("Debit Card" as const) : method === "Online" ? ("UPI" as const) : method;
+    let createdPayment: Payment | null = null;
+    if (effectivePaid > 0) {
+      const payRes = clinicActions.recordBillingPayment({
+        patientId: patient.id,
+        date: todayISO,
+        components: [
+          {
+            method: mappedMethod,
+            amountPaise: rupeesToPaise(effectivePaid),
+            reference: `${method.toUpperCase()}-${String(Date.now()).slice(-6)}`,
+          },
+        ],
+        allocations: [
+          {
+            invoiceId: p8Res.invoice.id,
+            invoiceNumber: p8Res.invoice.invoiceNumber,
+            amountPaise: rupeesToPaise(effectivePaid),
+          },
+        ],
+        status: "Successful",
+      });
+      if (payRes.ok) {
+        createdPayment = {
+          id: payRes.payment.id,
+          invoiceId: p8Res.invoice.id,
+          patientId: patient.id,
+          patientName: patient.name,
+          date: todayISO,
+          amount: effectivePaid,
+          method,
+          reference: payRes.payment.reference,
+          status: "Success",
+        };
+      }
+    }
+
+    const finalInvoice: Invoice = {
+      id: p8Res.invoice.invoiceNumber,
       patientId: patient.id,
       patientName: patient.name,
       appointmentId: initialAppointmentId,
       date: todayISO,
-      dueDate: balanceDue > 0 ? addDaysISO(new Date(), 7) : todayISO,
+      dueDate: p8Res.invoice.dueDate ?? todayISO,
       lineItems,
+      subtotal,
       discount: parsedDiscount,
-    });
-
-    let createdPayment: Payment | null = null;
-    if (effectivePaid > 0) {
-      createdPayment = actions.createPayment({
-        invoiceId: createdInvoice.id,
-        patientId: patient.id,
-        patientName: patient.name,
-        date: todayISO,
-        amount: effectivePaid,
-        method,
-        reference: `${method.toUpperCase()}-${String(Date.now()).slice(-6)}`,
-        status: "Success",
-      });
-    }
-
-    // Read reconciled invoice snapshot
-    const finalInvoice: Invoice = {
-      ...createdInvoice,
+      totalAmount,
       paidAmount: effectivePaid,
       balanceDue,
       status: previewStatus,

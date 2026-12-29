@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { FollowUpsDirectoryClient } from "@/components/admin/follow-ups/FollowUpsDirectoryClient";
 
-export const metadata: Metadata = { title: "Follow-ups — Aastha Clinic Admin" };
+export const instant = false;
 
 export default function FollowUpsPage() {
-  return <ModulePlaceholder href="/admin/follow-ups" />;
+  return <FollowUpsDirectoryClient />;
 }

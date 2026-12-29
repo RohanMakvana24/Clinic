@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { AppointmentsClient } from "@/components/admin/appointments/AppointmentsClient";
 
-export const metadata: Metadata = { title: "Appointments — Aastha Clinic Admin" };
+export const metadata: Metadata = {
+  title: "Appointments — Aastha Clinic Admin",
+};
 
 export default function AppointmentsPage() {
-  return <ModulePlaceholder href="/admin/appointments" />;
+  return <AppointmentsClient />;
 }

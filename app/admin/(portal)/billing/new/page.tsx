@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
-import { QuickCreatePlaceholder } from "@/components/admin/QuickCreatePlaceholder";
+import { Suspense } from "react";
+import { InvoiceBuilderClient } from "@/components/admin/billing/InvoiceBuilderClient";
+import { Skeleton } from "@/components/admin/ui";
 
-export const metadata: Metadata = { title: "New Invoice — Aastha Clinic Admin" };
+export const instant = false;
 
 export default function NewInvoicePage() {
   return (
-    <QuickCreatePlaceholder
-      parentHref="/admin/billing"
-      title="New Invoice"
-      description="Create an itemized consultation invoice and medicine bill for a patient."
-    />
+    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+      <InvoiceBuilderClient />
+    </Suspense>
   );
 }

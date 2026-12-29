@@ -515,7 +515,7 @@ export function PatientProfileClient({ patientId }: { patientId: string }) {
                   ) : (
                     <>
                       <Link
-                        href={`/admin/case-papers/new?patientId=${patient.id}`}
+                        href={`/admin/cases/new?patientId=${patient.id}`}
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[12.5px] font-medium text-[#2c383b] hover:bg-[#edf6f2] hover:text-[#046c4b]"

@@ -1,14 +1,18 @@
-import type { Metadata } from "next";
-import { QuickCreatePlaceholder } from "@/components/admin/QuickCreatePlaceholder";
+import { Suspense } from "react";
+import { RxBuilderClient } from "@/components/admin/prescriptions/RxBuilderClient";
 
-export const metadata: Metadata = { title: "New Prescription — Aastha Clinic Admin" };
+export const instant = false;
 
 export default function NewPrescriptionPage() {
   return (
-    <QuickCreatePlaceholder
-      parentHref="/admin/prescriptions"
-      title="New Prescription"
-      description="Draft remedies, potencies, dosages, and follow-up instructions."
-    />
+    <Suspense
+      fallback={
+        <div className="rounded-[14px] border border-[#e5e9ec] bg-white p-10 text-center text-[13px] text-[#64747d]">
+          Loading prescription builder...
+        </div>
+      }
+    >
+      <RxBuilderClient />
+    </Suspense>
   );
 }

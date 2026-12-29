@@ -8,7 +8,10 @@ import {
   ReceiptText,
   Wallet,
 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { PatientLedgerView } from "@/components/admin/billing/PatientLedgerView";
+import { useClinicStore } from "@/components/admin/ClinicStoreProvider";
 import {
   Button,
   EmptyState,
@@ -19,6 +22,11 @@ import {
   SideDrawer,
   StatusBadge,
 } from "@/components/admin/ui";
+import {
+  computeInvoiceFinancialState,
+  DEFAULT_BILLING_PREFERENCES,
+  formatPaiseINR,
+} from "@/lib/admin-billing";
 import { formatDate, formatINR, toISODate } from "@/lib/admin-format";
 import type { Invoice, Patient, Payment, PaymentMethod } from "@/lib/admin-types";
 import { clinic } from "@/lib/clinic-data";
@@ -40,8 +48,10 @@ export function BillingTab({
   onGenerateBill,
   onRecordPayment,
 }: BillingTabProps) {
+  const { state } = useClinicStore();
   const [payingInvoice, setPayingInvoice] = useState<Invoice | null>(null);
   const [previewInvoice, setPreviewInvoice] = useState<Invoice | null>(null);
+  const [viewLedger, setViewLedger] = useState(false);
 
   useEffect(() => {
     if (!previewInvoice) return;
@@ -50,6 +60,23 @@ export function BillingTab({
       document.body.classList.remove("admin-printing-receipt");
     };
   }, [previewInvoice]);
+
+  const p8Invoices = useMemo(
+    () => (state?.billingInvoices ?? []).filter((i) => i.patientId === patient.id),
+    [state?.billingInvoices, patient.id],
+  );
+  const p8Payments = useMemo(
+    () => (state?.billingPayments ?? []).filter((p) => p.patientId === patient.id),
+    [state?.billingPayments, patient.id],
+  );
+  const p8Refunds = useMemo(
+    () => (state?.billingRefunds ?? []).filter((r) => r.patientId === patient.id),
+    [state?.billingRefunds, patient.id],
+  );
+  const p8Adjustments = useMemo(
+    () => (state?.billingAdjustments ?? []),
+    [state?.billingAdjustments],
+  );
 
   const sortedInvoices = useMemo(
     () => [...invoices].sort((a, b) => b.date.localeCompare(a.date)),
@@ -61,13 +88,44 @@ export function BillingTab({
   );
 
   const totals = useMemo(() => {
+    if (p8Invoices.length > 0) {
+      let billed = 0;
+      let paid = 0;
+      let outstanding = 0;
+      let adj = 0;
+      let ref = 0;
+      for (const inv of p8Invoices) {
+        if (inv.lifecycleStatus === "Draft" || inv.lifecycleStatus === "Cancelled") continue;
+        const fin = computeInvoiceFinancialState(inv, p8Payments, p8Refunds, p8Adjustments);
+        billed += inv.invoiceTotalPaise;
+        paid += fin.grossPaidPaise;
+        outstanding += fin.balanceDuePaise;
+        adj += fin.creditAdjustmentsPaise;
+        ref += fin.refundedPaise;
+      }
+      return {
+        totalBilled: billed / 100,
+        totalPaid: paid / 100,
+        outstanding: outstanding / 100,
+        adjustmentsPaise: adj,
+        refundsPaise: ref,
+        usingP8: true,
+      };
+    }
     const totalBilled = invoices.reduce((sum, inv) => sum + inv.totalAmount, 0);
     const totalPaid = payments
       .filter((p) => p.status === "Success")
       .reduce((sum, p) => sum + p.amount, 0);
     const outstanding = invoices.reduce((sum, inv) => sum + inv.balanceDue, 0);
-    return { totalBilled, totalPaid, outstanding };
-  }, [invoices, payments]);
+    return {
+      totalBilled,
+      totalPaid,
+      outstanding,
+      adjustmentsPaise: 0,
+      refundsPaise: 0,
+      usingP8: false,
+    };
+  }, [invoices, payments, p8Invoices, p8Payments, p8Refunds, p8Adjustments]);
 
   return (
     <div className="space-y-5">
@@ -81,15 +139,56 @@ export function BillingTab({
             Invoices and payments strictly linked to {patient.name} ({patient.id}).
           </p>
         </div>
-        <Button
-          size="sm"
-          icon={ReceiptText}
-          disabled={isArchived}
-          onClick={onGenerateBill}
-        >
-          Generate Bill
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setViewLedger((v) => !v)}
+          >
+            {viewLedger ? "View Summary Tables" : "Open Full Ledger"}
+          </Button>
+          {!isArchived && (
+            <Link
+              href={`/admin/billing/new?patientId=${encodeURIComponent(patient.id)}`}
+              className="inline-flex h-8 items-center rounded-lg border border-[#d5dcdf] bg-white px-3 text-[12.5px] font-medium text-[#046c4b] hover:bg-[#edf6f2]"
+            >
+              Full Invoice Builder
+            </Link>
+          )}
+          <Button
+            size="sm"
+            icon={ReceiptText}
+            disabled={isArchived}
+            onClick={onGenerateBill}
+          >
+            Generate Bill
+          </Button>
+        </div>
       </div>
+
+      {totals.usingP8 && (totals.adjustmentsPaise > 0 || totals.refundsPaise > 0) && (
+        <div className="flex flex-wrap gap-4 rounded-xl border border-[#e5e9ec] bg-[#fafbfb] px-4 py-2 text-[12px] text-[#475569] tabular-nums">
+          <span>
+            Credit Adjustments: <strong className="text-[#1d4ed8]">{formatPaiseINR(totals.adjustmentsPaise)}</strong>
+          </span>
+          <span>
+            Refunds Completed: <strong className="text-[#b42318]">{formatPaiseINR(totals.refundsPaise)}</strong>
+          </span>
+        </div>
+      )}
+
+      {viewLedger && state ? (
+        <PatientLedgerView
+          patientId={patient.id}
+          patientName={patient.name}
+          invoices={p8Invoices}
+          payments={p8Payments}
+          refunds={p8Refunds}
+          adjustments={p8Adjustments}
+          prefs={state.billingPreferences ?? DEFAULT_BILLING_PREFERENCES}
+          doctorName={state.doctor.name}
+        />
+      ) : null}
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         <div className="rounded-[14px] border border-[#e5e9ec] bg-white p-4">

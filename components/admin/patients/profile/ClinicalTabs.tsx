@@ -121,7 +121,7 @@ export function CaseHistoryTab({
           </Button>
         ) : (
           <Link
-            href={`/admin/case-papers/new?patientId=${patient.id}`}
+            href={`/admin/cases/new?patientId=${patient.id}`}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#046c4b] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-[#03553b]"
           >
             <FilePlus2 className="size-3.5" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function CaseHistoryTab({
           action={
             casePapers.length === 0 && !isArchived ? (
               <Link
-                href={`/admin/case-papers/new?patientId=${patient.id}`}
+                href={`/admin/cases/new?patientId=${patient.id}`}
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#046c4b] px-4 text-[13px] font-medium text-white hover:bg-[#03553b]"
               >
                 <FilePlus2 className="size-3.5" aria-hidden="true" />
@@ -238,7 +238,25 @@ export function CaseHistoryTab({
                         {c.remedyPlan}
                       </p>
                     </div>
-                    <div className="flex justify-end pt-1">
+                    <div className="flex flex-wrap justify-end gap-2 pt-1">
+                      <Link
+                        href={`/admin/cases/${encodeURIComponent(c.id)}`}
+                        className="inline-flex h-8 items-center rounded-lg border border-[#d5dcdf] bg-white px-3 text-[12px] font-medium text-[#162123] hover:bg-[#f6f8fa]"
+                      >
+                        View Case
+                      </Link>
+                      <Link
+                        href={`/admin/cases/${encodeURIComponent(c.id)}/follow-up`}
+                        className="inline-flex h-8 items-center rounded-lg border border-[#cce4d9] bg-[#edf6f2] px-3 text-[12px] font-medium text-[#046c4b] hover:bg-[#dff0e8]"
+                      >
+                        Start Follow-up
+                      </Link>
+                      <Link
+                        href={`/admin/cases/${encodeURIComponent(c.id)}/print`}
+                        className="inline-flex h-8 items-center rounded-lg border border-[#d5dcdf] bg-white px-3 text-[12px] font-medium text-[#162123] hover:bg-[#f6f8fa]"
+                      >
+                        Print Case
+                      </Link>
                       <Button
                         variant="outline"
                         size="sm"
@@ -440,22 +458,20 @@ export function PrescriptionsTab({
                     </td>
                     <td className="px-5 py-3 text-right">
                       <div className="inline-flex items-center gap-1.5">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          icon={Eye}
-                          onClick={() => setSelectedRx(rx)}
+                        <Link
+                          href={`/admin/prescriptions/${encodeURIComponent(rx.id)}`}
+                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#dce3e1] bg-white px-2.5 text-[12px] font-medium text-[#162123] hover:bg-[#edf6f2] hover:text-[#046c4b]"
                         >
-                          View Details
-                        </Button>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedRx(rx)}
+                          <Eye className="size-3.5" aria-hidden="true" />
+                          <span>View Details</span>
+                        </Link>
+                        <Link
+                          href={`/admin/prescriptions/${encodeURIComponent(rx.id)}/print`}
                           aria-label={`Print ${rx.id}`}
-                          className="grid size-8 cursor-pointer place-items-center rounded-lg border border-[#dce3e1] bg-white text-[#475458] hover:bg-[#edf6f2] hover:text-[#046c4b]"
+                          className="grid size-8 place-items-center rounded-lg border border-[#dce3e1] bg-white text-[#475458] hover:bg-[#edf6f2] hover:text-[#046c4b]"
                         >
                           <Printer className="size-3.5" aria-hidden="true" />
-                        </button>
+                        </Link>
                       </div>
                     </td>
                   </tr>

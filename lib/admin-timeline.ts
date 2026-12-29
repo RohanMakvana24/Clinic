@@ -130,7 +130,7 @@ export function buildPatientTimeline(
     });
   }
 
-  // 3. Case Papers
+  // 3. Case Papers (enriched with Phase 06 follow-up visits & amendments)
   for (const c of state.casePapers) {
     if (c.patientId !== pid) continue;
     push({
@@ -152,29 +152,106 @@ export function buildPatientTimeline(
     });
   }
 
-  // 4. Prescriptions
+  // 3b. Phase 06 Follow-up Consultation Visits (avoid duplicating initial visit)
+  for (const v of state.consultationVisits ?? []) {
+    if (v.patientId !== pid || v.visitNumber <= 1) continue;
+    const primaryComplaint = v.chiefComplaints.map((cc) => cc.complaint).filter(Boolean).join(", ");
+    push({
+      id: `visit-${v.id}`,
+      category: "followup",
+      date: v.date,
+      time: v.time || "11:15",
+      title: `Follow-up Visit #${v.visitNumber} — ${v.caseNumber}`,
+      summary: primaryComplaint || v.clinicalAssessment.provisionalDiagnosis || `${v.mode} follow-up visit.`,
+      details: [
+        { label: "Visit ID", value: v.id },
+        { label: "Mode", value: v.mode },
+        ...(v.clinicalAssessment.provisionalDiagnosis
+          ? [{ label: "Assessment", value: v.clinicalAssessment.provisionalDiagnosis }]
+          : []),
+      ],
+      staff: v.assignedDoctor,
+      status: v.status,
+      targetTab: "cases",
+    });
+  }
+
+  // 3c. Phase 06 Case Amendment Revisions
+  for (const rev of state.caseRevisions ?? []) {
+    const parent = (state.clinicalCases ?? []).find((c) => c.id === rev.caseId);
+    if (!parent || parent.patientId !== pid) continue;
+    const { date, time } = isoTimestampToDateTime(rev.createdAt);
+    push({
+      id: `rev-${rev.id}`,
+      category: "case",
+      date,
+      time,
+      title: `Case Amendment — ${parent.caseNumber} (Visit #${rev.visitNumber})`,
+      summary: `Reason: ${rev.reason}`,
+      details: rev.changes.map((ch) => ({
+        label: ch.field,
+        value: `${ch.previousValue || "—"} → ${ch.updatedValue || "—"}`,
+      })),
+      staff: rev.changedBy,
+      status: "Amended",
+      targetTab: "cases",
+    });
+  }
+
+  // 4. Prescriptions (enriched with Phase 07 revisions without duplicating IDs)
+  const digitalById = new Map(
+    (state.digitalPrescriptions ?? []).map((drx) => [drx.id, drx]),
+  );
   for (const rx of state.prescriptions) {
     if (rx.patientId !== pid) continue;
+    const drx = digitalById.get(rx.id);
     push({
       id: `rx-${rx.id}`,
       category: "prescription",
-      date: rx.date,
-      time: "11:30",
-      title: `Prescription ${rx.id}`,
-      summary: `${rx.items.length} medicine${rx.items.length === 1 ? "" : "s"} prescribed.`,
+      date: drx?.date ?? rx.date,
+      time: drx?.time ?? "11:30",
+      title: `Prescription ${drx?.prescriptionNumber ?? rx.id}`,
+      summary: `${drx ? drx.items.length : rx.items.length} medicine${(drx ? drx.items.length : rx.items.length) === 1 ? "" : "s"} · ${drx?.printLanguage ?? "English"}.`,
       details: [
-        { label: "Case ID", value: rx.caseId },
+        { label: "Case ID", value: drx?.caseNumber ?? rx.caseId },
         {
           label: "Medicines",
-          value: rx.items.map((i) => `${i.medicineName} ${i.potency}`).join(", "),
+          value: (drx?.items ?? rx.items)
+            .map((i) =>
+              `${i.medicineName} ${
+                "strengthOrPotency" in i
+                  ? i.strengthOrPotency || ""
+                  : "potency" in i
+                    ? i.potency
+                    : ""
+              }`.trim(),
+            )
+            .join(", "),
         },
-        { label: "Instructions", value: rx.instructions },
-        ...(rx.nextReviewDate
-          ? [{ label: "Next Review", value: formatDate(rx.nextReviewDate) }]
+        ...(rx.instructions ? [{ label: "Instructions", value: rx.instructions }] : []),
+        ...(drx?.followUpPlan.date || rx.nextReviewDate
+          ? [{ label: "Next Review", value: formatDate((drx?.followUpPlan.date || rx.nextReviewDate)!) }]
           : []),
       ],
-      staff: state.doctor.name,
-      status: rx.status,
+      staff: drx?.assignedDoctor ?? state.doctor.name,
+      status: drx?.status ?? rx.status,
+      targetTab: "prescriptions",
+    });
+  }
+  for (const rev of state.prescriptionRevisions ?? []) {
+    const parent = digitalById.get(rev.prescriptionId);
+    if (!parent || parent.patientId !== pid) continue;
+    const { date, time } = isoTimestampToDateTime(rev.createdAt);
+    push({
+      id: `rxrev-${rev.id}`,
+      category: "prescription",
+      date,
+      time,
+      title: `Prescription Revised — ${rev.prescriptionNumber} (v${rev.revisionNumber + 1})`,
+      summary: `Reason: ${rev.reason}`,
+      details: [{ label: "Changes", value: rev.updatedSummary }],
+      staff: rev.changedBy,
+      status: "Revised",
       targetTab: "prescriptions",
     });
   }
@@ -311,6 +388,68 @@ export function buildPatientTimeline(
       ],
       status: pay.status,
       targetTab: "billing",
+    });
+  }
+
+  // 8b. Phase 08 Credit Adjustments & Refunds
+  const patientInvIds = new Set(
+    (state.billingInvoices ?? [])
+      .filter((i) => i.patientId === pid)
+      .map((i) => i.id),
+  );
+  for (const adj of state.billingAdjustments ?? []) {
+    if (!patientInvIds.has(adj.invoiceId)) continue;
+    const { date, time } = isoTimestampToDateTime(adj.createdAt);
+    push({
+      id: `adj-${adj.id}`,
+      category: "billing",
+      date,
+      time,
+      title: `Credit Adjustment ${adj.id} (-${formatINR(Math.round(adj.adjustmentAmountPaise / 100))})`,
+      summary: `Invoice ${adj.invoiceNumber} · ${adj.reason}`,
+      details: [{ label: "Adjustment ID", value: adj.id }],
+      staff: adj.createdBy,
+      status: "Adjusted",
+      targetTab: "billing",
+    });
+  }
+  for (const ref of state.billingRefunds ?? []) {
+    if (ref.patientId !== pid || ref.status !== "Completed") continue;
+    push({
+      id: `ref-${ref.id}`,
+      category: "billing",
+      date: ref.date,
+      time: ref.time || "14:00",
+      title: `Refund Issued — ${formatINR(Math.round(ref.refundAmountPaise / 100))}`,
+      summary: `${ref.refundMethod} refund for ${ref.receiptNumber} (${ref.reason})`,
+      details: [
+        { label: "Refund ID", value: ref.id },
+        { label: "Invoice", value: ref.invoiceNumber },
+      ],
+      staff: ref.approvedBy,
+      status: "Refunded",
+      targetTab: "billing",
+    });
+  }
+
+  // 8c. Phase 09 Generated Certificates & Clinical Documents (metadata only — no body/internalNotes)
+  for (const gdoc of state.generatedDocuments ?? []) {
+    if (gdoc.patientId !== pid || gdoc.status === "Archived") continue;
+    push({
+      id: `gdoc-${gdoc.id}`,
+      category: "document",
+      date: gdoc.issueDate,
+      time: gdoc.issueTime || "10:00",
+      title: `${gdoc.title} (${gdoc.documentNumber})`,
+      summary: `Status: ${gdoc.status} · Language: ${gdoc.language.toUpperCase()} · v${gdoc.version}`,
+      details: [
+        { label: "Document No.", value: gdoc.documentNumber },
+        { label: "Version", value: `v${gdoc.version}` },
+        { label: "Paper", value: `${gdoc.paperSize} (${gdoc.orientation})` },
+      ],
+      staff: gdoc.doctorName,
+      status: gdoc.status,
+      targetTab: "documents",
     });
   }
 

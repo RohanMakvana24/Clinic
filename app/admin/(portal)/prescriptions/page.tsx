@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { RxDirectoryClient } from "@/components/admin/prescriptions/RxDirectoryClient";
 
-export const metadata: Metadata = { title: "Prescriptions — Aastha Clinic Admin" };
+export const instant = false;
 
 export default function PrescriptionsPage() {
-  return <ModulePlaceholder href="/admin/prescriptions" />;
+  return <RxDirectoryClient />;
 }

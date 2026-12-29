@@ -187,23 +187,53 @@ export function getStatusTone(status: string): StatusTone {
       "in stock",
       "dispensed",
       "available",
+      "reviewed",
+      "finalized",
+      "successful",
+      "balanced",
     ].includes(key)
   ) {
     return TONES.emerald;
   }
-  if (["checked in", "scheduled", "upcoming", "under treatment", "open"].includes(key)) {
+  if (
+    [
+      "checked in",
+      "scheduled",
+      "upcoming",
+      "under treatment",
+      "open",
+      "called",
+      "received",
+      "amended",
+      "revised",
+      "appointment booked",
+      "rescheduled",
+      "issued",
+      "adjusted",
+      "closed",
+    ].includes(key)
+  ) {
     return TONES.blue;
   }
   if (
     [
       "partial",
+      "partially paid",
+      "partially refunded",
+      "unpaid",
       "pending",
+      "requested",
       "waiting",
       "due today",
+      "tomorrow",
       "in consultation",
+      "in progress",
       "low stock",
       "on leave",
       "on break",
+      "draft",
+      "reopened",
+      "cash excess",
     ].includes(key)
   ) {
     return TONES.amber;
@@ -217,6 +247,9 @@ export function getStatusTone(status: string): StatusTone {
       "refunded",
       "unavailable",
       "skipped",
+      "missed",
+      "failed",
+      "cash short",
     ].includes(key)
   ) {
     return TONES.red;

@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { OutstandingClient } from "@/components/admin/billing/OutstandingClient";
 
-export const metadata: Metadata = { title: "Outstanding — Aastha Clinic Admin" };
+export const instant = false;
 
 export default function OutstandingPage() {
-  return <ModulePlaceholder href="/admin/outstanding" />;
+  return <OutstandingClient />;
 }

@@ -1,0 +1,3842 @@
+﻿You are a senior healthcare software architect, professional
+SaaS product designer and expert frontend engineer specializing
+in clinical documentation, medical record management and
+professional document generation systems.
+
+
+Continue the EXISTING Aastha Clinic Management System.
+
+
+Previous development phases have targeted:
+
+
+Phase 1 — Admin Foundation and Authentication
+Phase 2 — Dashboard and Analytics
+Phase 3 — Patient Management
+Phase 4 — Appointment Management
+Phase 5 — Live Queue and Doctor Desk
+Phase 6 — Digital Clinical Case Papers
+Phase 7 — Digital Prescriptions and Follow-ups
+Phase 8 — Billing and Payment Management
+
+
+Inspect the actual implementation before modifying the project.
+
+
+Your responsibility is to implement COMPLETE PHASE 09:
+
+
+Medical Certificates, Clinical Documents, Custom Letterhead,
+Document Generation and Advanced Printing System.
+
+
+This document contains three connected development stages:
+
+
+PHASE 9A — Medical Certificates and Clinical Documents
+PHASE 9B — Custom Letterhead and Print Template Designer
+PHASE 9C — Central Print Center, History and Print Quality
+
+
+Implement all three stages sequentially inside the existing project.
+
+
+Do not stop after implementing only Phase 9A.
+
+
+============================================================
+01. PROJECT INFORMATION
+============================================================
+
+
+Clinic Name:
+Aastha Clinic
+
+
+Doctor:
+Dr. Vijay J. Sagar
+
+
+Qualification:
+BHMS
+
+
+Location:
+Rajkot, Gujarat, India
+
+
+Application:
+Clinic Management System
+
+
+Interface Language:
+English
+
+
+Document Languages:
+English, Gujarati and Hindi
+
+
+Timezone:
+Asia/Kolkata
+
+
+Date Format:
+DD MMM YYYY
+
+
+Time Format:
+12-hour AM/PM
+
+
+Application Type:
+Interactive frontend-only clinic management demonstration.
+
+
+============================================================
+02. CRITICAL DEVELOPMENT INSTRUCTIONS
+============================================================
+
+
+Before writing code:
+
+
+- Inspect existing project architecture.
+- Inspect existing document management functionality.
+- Inspect current print preview components.
+- Inspect Phase 3 patient documents and ID card printing.
+- Inspect Phase 6 clinical case printing.
+- Inspect Phase 7 prescription printing.
+- Inspect Phase 8 invoice and receipt printing.
+- Inspect existing IndexedDB and localStorage architecture.
+- Inspect patient, appointment and consultation models.
+- Follow applicable project instructions and framework guides.
+
+
+Preserve all existing functionality.
+
+
+Do not rebuild the application.
+Do not redesign the public website.
+Do not replace existing admin navigation.
+Do not reset existing demo records.
+Do not overwrite existing documents.
+Do not create duplicate printing engines.
+Do not create another independent document storage system.
+Do not introduce unnecessary dependencies.
+Do not change the existing technology stack.
+
+
+This is an interactive frontend-only demonstration.
+
+
+DO NOT implement:
+
+
+- Backend services
+- Real databases
+- Firebase
+- Supabase
+- External APIs
+- WhatsApp integration
+- Email delivery
+- SMS delivery
+- External document verification services
+- Automatic medical certification
+- Automatic clinical conclusions
+- Forged signatures
+- Fabricated registration numbers
+- Fabricated clinic credentials
+- Automatically generated medical findings
+
+
+All medical conclusions, certification statements, dates,
+restrictions and clinical declarations must be manually
+entered and explicitly reviewed by the doctor.
+
+
+Use fictional demonstration patient information exclusively.
+
+
+Every generated medical certificate must carry a clearly
+visible demonstration watermark:
+
+
+"DEMO — NOT VALID FOR OFFICIAL USE"
+
+
+Do not allow the watermark to be removed in this demo.
+
+
+============================================================
+03. PRODUCT DESIGN VISION
+============================================================
+
+
+Create a professional healthcare document management and
+printing workspace.
+
+
+The doctor should be able to:
+
+
+- Select an existing patient.
+- Select a document type.
+- Load patient and consultation information.
+- Enter document-specific details.
+- Write custom clinical statements.
+- Preview the document in real time.
+- Choose a letterhead.
+- Select a paper size.
+- Save a draft.
+- Review and finalize a demonstration document.
+- Print the document.
+- Save it as PDF using browser printing.
+- Review previously generated documents.
+- Create a revised version.
+
+
+The receptionist should be able to access appropriate
+administrative printing workflows through simulated permissions.
+
+
+Maintain the existing design system.
+
+
+Use:
+
+
+- Emerald green primary actions
+- Clean white surfaces
+- Soft off-white application background
+- Lucide icons
+- Refined typography
+- Professional form layouts
+- Subtle borders
+- Clear document status badges
+- Realistic paper previews
+- Responsive layouts
+- Meaningful empty states
+
+
+Avoid:
+
+
+- Generic certificate graphics
+- Decorative academic-style certificates
+- Excessive gradients
+- Busy backgrounds
+- Artificial official seals
+- Fake signatures
+- Unnecessary decorative effects
+
+
+Documents should resemble clean, professional clinical
+stationery while remaining clearly identified as demo output.
+
+
+============================================================
+PHASE 9A — MEDICAL CERTIFICATES AND CLINICAL DOCUMENTS
+============================================================
+
+
+04. ROUTING STRUCTURE
+============================================================
+
+
+Implement or complete the following routes:
+
+
+/admin/documents
+Existing patient medical document repository
+
+
+/admin/certificates
+Clinical certificates and generated document directory
+
+
+/admin/certificates/new
+New document creation
+
+
+/admin/certificates/[id]
+Document details
+
+
+/admin/certificates/[id]/edit
+Edit eligible draft
+
+
+/admin/certificates/[id]/print
+Document print preview
+
+
+/admin/certificates/templates
+Clinical document templates
+
+
+/admin/print-center
+Central printing workspace
+
+
+/admin/print-templates
+Existing print template management
+
+
+/admin/print-settings
+Global print preferences
+
+
+Use the existing project routing conventions.
+
+
+Update sidebar navigation intelligently.
+
+
+Under Clinical:
+
+
+- Medical Documents
+- Certificates & Letters
+
+
+Under Management:
+
+
+- Print Center
+- Print Templates
+
+
+Keep the existing Medical Documents module for uploaded
+patient reports and attachments.
+
+
+Use Certificates & Letters for generated clinical documents.
+
+
+Link both systems through shared patient and document IDs.
+
+
+============================================================
+05. CERTIFICATES AND LETTERS DIRECTORY
+============================================================
+
+
+Route:
+/admin/certificates
+
+
+Create a complete generated document management directory.
+
+
+PAGE HEADER
+
+
+Title:
+Certificates & Letters
+
+
+Subtitle:
+Create, manage and print patient certificates and clinical
+documents.
+
+
+Header actions:
+
+
+- Create Document
+- Document Templates
+- Print Center
+- Export Register
+
+
+SUMMARY CARDS
+
+
+- Total Documents
+- Generated Today
+- Draft Documents
+- Finalized Documents
+- Medical Certificates
+- Referral Letters
+
+
+Calculate statistics from shared demo records.
+
+
+Clicking each card should apply the relevant filter.
+
+
+============================================================
+06. DOCUMENT DIRECTORY TABLE
+============================================================
+
+
+Create a premium document listing table.
+
+
+Columns:
+
+
+- Document Number
+- Patient Name and Avatar
+- Patient ID
+- Document Type
+- Related Case
+- Created Date
+- Assigned Doctor
+- Status
+- Actions
+
+
+Document states:
+
+
+- Draft
+- Reviewed
+- Finalized Demo
+- Revised
+- Cancelled
+- Archived
+
+
+Row actions:
+
+
+- View Document
+- Resume Draft
+- Edit Draft
+- Preview
+- Print
+- Save as PDF
+- Create Revision
+- Duplicate as Blank Draft
+- View Patient Profile
+- View Related Case
+- View Document History
+- Cancel
+- Archive
+
+
+Only display actions valid for the document's current state.
+
+
+Preserve historical document records.
+
+
+============================================================
+07. DOCUMENT SEARCH AND FILTERING
+============================================================
+
+
+Search by:
+
+
+- Document number
+- Patient name
+- Patient ID
+- Mobile number
+- Case number
+- Document title
+- Document category
+
+
+Quick filter tabs:
+
+
+- All Documents
+- Today
+- Drafts
+- Finalized
+- Certificates
+- Referral Letters
+- Investigation Requests
+- Archived
+
+
+Advanced filters:
+
+
+- Document type
+- Date range
+- Patient
+- Assigned doctor
+- Language
+- Document status
+- Created by
+
+
+Include:
+
+
+- Active filter chips
+- Clear All
+- Sorting
+- Pagination
+- Records per page
+- Empty states
+- CSV export of document register
+
+
+Exclude sensitive document body content from general exports.
+
+
+============================================================
+08. NEW DOCUMENT TYPE SELECTION
+============================================================
+
+
+Route:
+/admin/certificates/new
+
+
+Create a premium visual document selection gallery.
+
+
+Organize document types into categories.
+
+
+CATEGORY 1 — MEDICAL CERTIFICATES
+
+
+- General Medical Certificate
+- Fitness Certificate
+- Sick Leave Certificate
+- Medical Attendance Certificate
+- School Medical Certificate
+- College Medical Certificate
+- Employment Fitness Certificate
+- Return to Work Certificate
+- Treatment Certificate
+- Medical Rest Certificate
+
+
+CATEGORY 2 — CLINICAL LETTERS
+
+
+- Doctor Referral Letter
+- Specialist Referral Letter
+- Hospital Referral Letter
+- Second Opinion Request
+- Clinical Summary Letter
+- Treatment Continuation Letter
+
+
+CATEGORY 3 — INVESTIGATION DOCUMENTS
+
+
+- Laboratory Investigation Request
+- Blood Test Request
+- Radiology Investigation Request
+- Diagnostic Centre Referral
+- Investigation Summary
+
+
+CATEGORY 4 — PATIENT DOCUMENTS
+
+
+- Patient Visit Confirmation
+- Medical History Summary
+- Treatment Summary
+- Follow-up Instruction Sheet
+- Medicine Instruction Sheet
+- Appointment Confirmation Letter
+- Patient Information Sheet
+
+
+CATEGORY 5 — CUSTOM DOCUMENTS
+
+
+- Blank Clinic Letterhead
+- Custom Medical Letter
+- Custom Certificate Template
+- General Clinic Letter
+- Administrative Letter
+
+
+Each document card should include:
+
+
+- Meaningful Lucide icon
+- Document name
+- Short description
+- Preview action
+- Create action
+
+
+Provide:
+
+
+- Search document types
+- Recently used templates
+- Favourite templates
+- Category filtering
+
+
+Reuse a shared configurable document builder instead of
+creating numerous duplicated forms.
+
+
+============================================================
+09. COMMON DOCUMENT CREATION WORKSPACE
+============================================================
+
+
+Create a premium split-screen document editor.
+
+
+DESKTOP
+
+
+Left section approximately 50%:
+Document details and editable fields.
+
+
+Right section approximately 50%:
+Live document preview.
+
+
+Allow expanding the preview and collapsing the editor.
+
+
+LAPTOP
+
+
+Use flexible panel widths and a toggleable preview.
+
+
+TABLET
+
+
+Provide Editor and Preview tabs.
+
+
+MOBILE
+
+
+Use full-width document fields with a dedicated preview drawer.
+
+
+STICKY HEADER
+
+
+Display:
+
+
+- Document type
+- Document number
+- Patient name
+- Draft status
+- Auto-save status
+
+
+Actions:
+
+
+- Back
+- Save Draft
+- Preview
+- Review
+- Finalize Demo Document
+- Print
+
+
+Preserve draft content when switching between sections.
+
+
+============================================================
+10. PATIENT SELECTION AND AUTO-FILL
+============================================================
+
+
+Integrate with existing patient management.
+
+
+Allow searching by:
+
+
+- Patient name
+- Patient ID
+- Mobile number
+- Existing consultation
+- Appointment reference
+
+
+Automatically populate available administrative information:
+
+
+- Patient full name
+- Patient ID
+- Age
+- Date of birth
+- Gender
+- Address
+- Guardian name where relevant
+- Consultation date
+- Case number
+- Assigned doctor
+- Clinic details
+
+
+Display a selected patient preview.
+
+
+Allow the doctor to select which patient fields appear in
+the document.
+
+
+Do not expose unnecessary medical information.
+
+
+When changing patients, require confirmation before clearing
+or replacing patient-specific document content.
+
+
+Never copy medical declarations from another patient.
+
+
+============================================================
+11. COMMON DOCUMENT INFORMATION
+============================================================
+
+
+Create shared fields:
+
+
+- Document number
+- Document type
+- Document title
+- Issue date
+- Issue time
+- Patient reference
+- Related consultation
+- Related clinical case
+- Assigned doctor
+- Intended recipient
+- Organization name
+- Purpose
+- Document language
+- Subject
+- Main document body
+- Additional remarks
+- Internal notes
+
+
+Generate unique document numbers.
+
+
+Examples:
+
+
+CERT-2026-00001
+REF-2026-00001
+LAB-2026-00001
+DOC-2026-00001
+
+
+Reuse existing numbering conventions where appropriate.
+
+
+Preserve separate internal stable identifiers.
+
+
+Default issue date to the current clinic date.
+
+
+Keep examination dates, treatment dates, leave periods and
+actual issue dates clearly separate.
+
+
+Do not silently backdate documents.
+
+
+Record issue date changes in document history.
+
+
+============================================================
+12. GENERAL MEDICAL CERTIFICATE
+============================================================
+
+
+Create a structured certificate form.
+
+
+Fields:
+
+
+- Patient name
+- Age
+- Gender
+- Patient address
+- Examination date
+- Related consultation
+- Certificate purpose
+- Clinical information selected by doctor
+- Doctor-entered assessment
+- Doctor-entered statement
+- Relevant dates
+- Additional remarks
+- Intended recipient
+
+
+Provide a clean editable document structure.
+
+
+Default sections:
+
+
+- Clinic header
+- Document reference
+- Date
+- Title
+- Patient identification
+- Doctor-entered medical statement
+- Additional remarks
+- Blank doctor signature area
+- Demonstration watermark
+
+
+Leave medical findings and certification conclusions blank
+until explicitly entered by the doctor.
+
+
+Do not automatically certify a patient's health condition.
+
+
+============================================================
+13. FITNESS CERTIFICATE
+============================================================
+
+
+Create a configurable Fitness Certificate form.
+
+
+Fields:
+
+
+- Patient information
+- Examination date
+- Purpose of certificate
+- Organization or employer
+- Relevant examination record
+- Doctor-entered assessment
+- Doctor-entered fitness conclusion
+- Restrictions or limitations
+- Applicable period when entered
+- Review date when applicable
+- Additional remarks
+
+
+Allow the doctor to explicitly record:
+
+
+- Fit
+- Fit with restrictions
+- Not fit
+- Further assessment required
+- Custom statement
+
+
+No option should be selected by default.
+
+
+Do not infer fitness from vitals, diagnosis or previous records.
+
+
+Do not auto-generate an affirmative fitness declaration.
+
+
+Require explicit review of the actual written conclusion.
+
+
+============================================================
+14. SICK LEAVE CERTIFICATE
+============================================================
+
+
+Create a dedicated sick leave documentation form.
+
+
+Fields:
+
+
+- Patient name
+- Patient ID
+- Employer, school or organization
+- Consultation date
+- Examination date
+- Leave start date
+- Leave end date
+- Number of calendar days
+- Doctor-entered reason
+- Doctor-entered rest instructions
+- Suggested return date when entered
+- Additional remarks
+
+
+Calculate inclusive calendar-day duration from manually
+selected dates.
+
+
+Example:
+
+
+Start:
+10 January
+
+
+End:
+12 January
+
+
+Total:
+3 calendar days
+
+
+Validate date ranges.
+
+
+Keep the actual issue date distinct from the leave period.
+
+
+Do not determine the medically appropriate leave duration.
+
+
+Do not automatically generate a medical explanation.
+
+
+Allow excluding diagnosis from the patient-facing document.
+
+
+============================================================
+15. MEDICAL ATTENDANCE CERTIFICATE
+============================================================
+
+
+Create an attendance confirmation form.
+
+
+Fields:
+
+
+- Patient name
+- Patient ID
+- Appointment reference
+- Clinic visit date
+- Arrival time
+- Consultation start time
+- Consultation completion time
+- Attending doctor
+- Organization name
+- Additional remarks
+
+
+Use existing visit timestamps when available.
+
+
+Do not convert a scheduled appointment into proof of attendance.
+
+
+Only use actual recorded demonstration visit details.
+
+
+Allow the doctor to review the visit information.
+
+
+============================================================
+16. SCHOOL AND COLLEGE CERTIFICATES
+============================================================
+
+
+Create educational institution document templates.
+
+
+Fields:
+
+
+- Student name
+- Age
+- Guardian name
+- School or college name
+- Class or department
+- Optional student reference
+- Consultation date
+- Absence period
+- Return date when entered
+- Doctor-entered statement
+- Additional remarks
+
+
+Avoid disclosing unnecessary medical information.
+
+
+Keep optional diagnosis and detailed clinical findings
+excluded by default.
+
+
+============================================================
+17. RETURN TO WORK CERTIFICATE
+============================================================
+
+
+Create a professional editable return-to-work document.
+
+
+Fields:
+
+
+- Patient information
+- Employer name
+- Occupation
+- Assessment date
+- Relevant consultation reference
+- Doctor-entered conclusion
+- Return date
+- Work restrictions
+- Review date
+- Additional remarks
+
+
+Do not automatically determine return eligibility.
+
+
+Require explicit doctor-entered assessment and review.
+
+
+============================================================
+18. TREATMENT CERTIFICATE
+============================================================
+
+
+Create a treatment documentation form.
+
+
+Allow the doctor to select:
+
+
+- Patient
+- Related case
+- Relevant visits
+- Treatment period
+- Consultation dates
+- Selected treatment records
+- Doctor-entered treatment summary
+- Current observations
+- Additional notes
+
+
+Allow linking existing prescriptions without copying
+unnecessary medication details.
+
+
+Do not generate unsupported claims of improvement or recovery.
+
+
+Display only selected and reviewed information.
+
+
+============================================================
+19. DOCTOR REFERRAL LETTER
+============================================================
+
+
+Create a professional referral letter builder.
+
+
+Fields:
+
+
+- Patient
+- Referral date
+- Referring doctor
+- Receiving doctor
+- Receiving hospital or clinic
+- Specialty
+- Recipient address
+- Referral purpose
+- Doctor-selected priority
+- Relevant chief complaints
+- Clinical history summary
+- Examination findings
+- Doctor-entered assessment
+- Investigations performed
+- Treatment already documented
+- Referral request
+- Additional remarks
+
+
+Allow selecting relevant information from existing clinical
+case records.
+
+
+Do not automatically include the complete medical history.
+
+
+Provide explicit selection of information for sharing.
+
+
+Allow the doctor to review the full referral letter before
+finalizing it.
+
+
+============================================================
+20. SPECIALIST AND HOSPITAL REFERRAL
+============================================================
+
+
+Provide configurable referral templates for:
+
+
+- Specialist consultation
+- Hospital evaluation
+- Further investigation
+- Second opinion
+- Treatment continuation
+
+
+Support recipient information:
+
+
+- Doctor name
+- Hospital name
+- Department
+- Address
+- Contact information when entered
+
+
+Allow maintaining a directory of fictional frequently used
+referral recipients.
+
+
+Do not fabricate hospital or specialist information.
+
+
+Referral priority and clinical directions must be selected
+manually by the doctor.
+
+
+============================================================
+21. LABORATORY INVESTIGATION REQUEST
+============================================================
+
+
+Create a professional investigation request builder.
+
+
+Fields:
+
+
+- Patient identity
+- Age and gender
+- Investigation request date
+- Related clinical case
+- Referring doctor
+- Laboratory name
+- Investigation items
+- Clinical information selected by doctor
+- Doctor-entered instructions
+- Additional remarks
+
+
+Create a searchable investigation catalogue.
+
+
+Example documentation categories:
+
+
+- Hematology
+- Biochemistry
+- Blood investigations
+- Urine investigations
+- Pathology
+- Thyroid investigations
+- Liver investigations
+- Kidney investigations
+- Other investigations
+
+
+Include common investigation names as selectable labels
+where appropriate.
+
+
+Allow custom investigation names.
+
+
+Provide:
+
+
+- Search investigations
+- Multiple selection
+- Favourite investigations
+- Remove selected investigation
+- Reorder selected investigations
+- Add custom item
+- Doctor-created investigation groups
+
+
+Do not automatically recommend investigations based on symptoms.
+
+
+Do not generate laboratory preparation instructions.
+
+
+Do not automatically select tests.
+
+
+Link requested investigations to the relevant clinical case.
+
+
+Prevent duplicate requests on repeated save.
+
+
+============================================================
+22. RADIOLOGY AND DIAGNOSTIC REQUESTS
+============================================================
+
+
+Create configurable diagnostic referral templates.
+
+
+Supported document categories:
+
+
+- X-Ray Request
+- Ultrasound Request
+- CT Scan Request
+- MRI Request
+- ECG Request
+- Other Diagnostic Request
+
+
+Fields:
+
+
+- Patient details
+- Requested investigation
+- Relevant body region entered by doctor
+- Clinical indication entered by doctor
+- Previous investigation reference
+- Diagnostic facility
+- Additional instructions
+- Doctor remarks
+
+
+Do not infer investigation type, body region or technical
+procedure settings.
+
+
+All clinical selections must be manually entered.
+
+
+============================================================
+23. INVESTIGATION STATUS TRACKING
+============================================================
+
+
+Integrate generated investigation requests with existing
+clinical investigation records.
+
+
+Statuses:
+
+
+- Draft
+- Requested
+- Awaiting Report
+- Report Received
+- Reviewed
+- Cancelled
+
+
+Allow:
+
+
+- Open original investigation request
+- Attach laboratory report
+- Link existing uploaded document
+- Record report received date
+- Add doctor remarks
+- Mark reviewed
+- View patient case
+- Print investigation request
+
+
+When adding a report, use existing document upload functionality.
+
+
+Do not create duplicate file blobs.
+
+
+Do not automatically interpret uploaded investigation results.
+
+
+============================================================
+24. PATIENT TREATMENT SUMMARY
+============================================================
+
+
+Create a configurable patient treatment summary document.
+
+
+Allow selecting:
+
+
+- Patient details
+- Case reference
+- Consultation dates
+- Chief complaints
+- Relevant medical history
+- Clinical findings
+- Doctor-entered diagnosis
+- Selected investigations
+- Selected prescriptions
+- Selected treatment information
+- Follow-up instructions
+- Additional doctor remarks
+
+
+Display a checkbox-based section selector.
+
+
+Provide:
+
+
+- Current visit summary
+- Selected date range summary
+- Selected case summary
+- Complete selected treatment history
+
+
+Exclude confidential internal notes.
+
+
+Require explicit review before including sensitive clinical
+information.
+
+
+============================================================
+25. PATIENT VISIT CONFIRMATION
+============================================================
+
+
+Create a simple administrative document confirming an
+existing recorded clinic visit.
+
+
+Include:
+
+
+- Patient name
+- Patient ID
+- Visit date
+- Visit reference
+- Doctor name
+- Recorded visit time
+- Clinic information
+- Administrative remarks
+
+
+Do not include unnecessary medical findings.
+
+
+Do not generate visit confirmation for appointments that
+were cancelled or never attended.
+
+
+============================================================
+26. FOLLOW-UP AND MEDICINE INSTRUCTION DOCUMENTS
+============================================================
+
+
+Reuse Phase 7 functionality.
+
+
+Allow generating:
+
+
+- Follow-up instruction sheet
+- Individual follow-up slip
+- Medicine schedule
+- Patient advice document
+- Selected prescription instructions
+
+
+Use existing finalized prescription and follow-up records.
+
+
+Support English, Gujarati and Hindi.
+
+
+Do not alter medication quantities, strength, potency,
+frequency or directions when rendering documents.
+
+
+Do not automatically invent missing medical instructions.
+
+
+Allow the doctor to select which instructions are included.
+
+
+============================================================
+27. CUSTOM MEDICAL DOCUMENT BUILDER
+============================================================
+
+
+Create a flexible document builder for doctor-written letters.
+
+
+Provide:
+
+
+- Document title
+- Date
+- Reference number
+- Recipient
+- Subject
+- Greeting
+- Main document body
+- Additional paragraphs
+- Closing statement
+- Blank signature area
+- Optional footer
+
+
+Use the existing text editor where available.
+
+
+Support safe formatting:
+
+
+- Bold
+- Italic
+- Underline
+- Paragraph alignment
+- Bullet lists
+- Numbered lists
+- Headings
+- Line breaks
+- Simple tables
+- Undo and redo
+
+
+Support Unicode text.
+
+
+Sanitize formatted document content.
+
+
+Do not allow arbitrary executable scripts, unsafe embedded
+HTML or remote script injection.
+
+
+Provide clean plain-text fallback when rich-text editing
+is unavailable.
+
+
+============================================================
+28. SMART DOCUMENT PLACEHOLDERS
+============================================================
+
+
+Create a reusable dynamic placeholder system.
+
+
+Allow inserting available fields into templates.
+
+
+Supported placeholders:
+
+
+{{patient_name}}
+{{patient_id}}
+{{patient_age}}
+{{patient_gender}}
+{{patient_dob}}
+{{patient_address}}
+{{guardian_name}}
+{{case_number}}
+{{visit_number}}
+{{consultation_date}}
+{{appointment_date}}
+{{document_number}}
+{{document_date}}
+{{doctor_name}}
+{{doctor_qualification}}
+{{clinic_name}}
+{{clinic_address}}
+{{clinic_phone}}
+{{follow_up_date}}
+{{organization_name}}
+
+
+Provide:
+
+
+- Insert Field dropdown
+- Search placeholders
+- Preview resolved values
+- Highlight missing information
+- Optional placeholder removal
+- Missing-field warnings before finalization
+
+
+Resolve placeholders using the correct selected patient.
+
+
+Never mix patient data when switching records.
+
+
+Do not provide placeholders that automatically invent
+medical conclusions.
+
+
+Do not save resolved patient information into reusable
+generic templates.
+
+
+============================================================
+29. MULTILINGUAL DOCUMENT SUPPORT
+============================================================
+
+
+Support:
+
+
+- English
+- Gujarati
+- Hindi
+
+
+Allow selecting the document language.
+
+
+Provide translated interface labels and editable document
+structures.
+
+
+Example labels:
+
+
+Medical Certificate:
+તબીબી પ્રમાણપત્ર
+
+
+Patient Name:
+દર્દીનું નામ
+
+
+Date:
+તારીખ
+
+
+Age:
+ઉંમર
+
+
+Doctor:
+ડૉક્ટર
+
+
+Follow-up:
+ફરી તપાસ
+
+
+Allow the doctor to enter custom Gujarati and Hindi content.
+
+
+Use Unicode-compatible fonts.
+
+
+Preserve special characters, line breaks and typography
+during preview and printing.
+
+
+Do not automatically translate clinical findings or medical
+declarations using external translation services.
+
+
+When a translated field is unavailable, clearly display
+the missing translation.
+
+
+Keep original clinical meaning intact.
+
+
+============================================================
+30. DOCUMENT REVIEW AND FINALIZATION
+============================================================
+
+
+Before finalizing a document, show a review modal.
+
+
+Display:
+
+
+- Document type
+- Document number
+- Selected patient
+- Issue date
+- Related consultation
+- Document language
+- Letterhead selection
+- Complete written content
+- Missing required information
+- Demonstration watermark
+
+
+Require explicit review of medical statements.
+
+
+Provide actions:
+
+
+- Return to Editing
+- Save Draft
+- Mark Reviewed
+- Finalize Demo Document
+- Finalize and Print
+
+
+Do not automatically finalize documents.
+
+
+Do not automatically add a doctor signature.
+
+
+Do not represent generated demo certificates as authentic
+official documents.
+
+
+After finalization:
+
+
+- Save a document snapshot.
+- Preserve patient and consultation references.
+- Record finalization timestamp.
+- Update document directory.
+- Update patient document history.
+- Create a medical timeline reference.
+- Add an activity history event.
+
+
+Ensure repeated clicks do not create duplicate documents.
+
+
+============================================================
+31. DRAFT AUTO-SAVE AND RECOVERY
+============================================================
+
+
+Implement reliable draft persistence.
+
+
+Provide:
+
+
+- Automatic saving
+- Saving indicator
+- Last saved time
+- Save Draft
+- Resume Draft
+- Discard Draft
+- Draft recovery after refresh
+- Unsaved changes warning
+
+
+Preserve draft information separately for each document.
+
+
+Prevent data from one patient appearing in another patient's
+draft.
+
+
+Handle browser storage failures gracefully.
+
+
+Do not silently reset document content.
+
+
+Check for conflicting changes across browser tabs.
+
+
+============================================================
+32. DOCUMENT REVISION AND CANCELLATION
+============================================================
+
+
+Draft documents may be edited directly.
+
+
+Finalized documents must preserve their original snapshot.
+
+
+Provide a controlled revision workflow.
+
+
+Fields:
+
+
+- Original document reference
+- Revision reason
+- Updated document content
+- Revision number
+- Revised date
+- Responsible simulated user
+
+
+Preserve:
+
+
+- Original finalized document
+- Previous versions
+- Current revision
+- Change history
+
+
+Allow viewing previous document versions in read-only mode.
+
+
+Cancelled documents must display:
+
+
+- Cancelled status
+- Cancellation reason
+- Cancellation timestamp
+- Cancelled watermark when previewed
+
+
+Prevent cancelled documents from appearing as currently valid.
+
+
+Do not permanently delete historical finalized documents.
+
+
+============================================================
+PHASE 9B — CUSTOM LETTERHEAD AND TEMPLATE DESIGNER
+============================================================
+
+
+33. CENTRAL PRINT TEMPLATE MANAGEMENT
+============================================================
+
+
+Route:
+/admin/print-templates
+
+
+Upgrade the existing print template management page.
+
+
+Create a premium template gallery with realistic document
+thumbnails.
+
+
+Organize templates into categories:
+
+
+PATIENT DOCUMENTS
+
+
+- Patient ID Card
+- Registration Form
+- Registration Slip
+- Patient Summary
+
+
+CLINICAL DOCUMENTS
+
+
+- Quick OPD Case Paper
+- Detailed Case Paper
+- Homeopathy Case Paper
+- Follow-up Report
+- Prescription
+- Medicine Instructions
+
+
+CERTIFICATES
+
+
+- Medical Certificate
+- Fitness Certificate
+- Sick Leave Certificate
+- Attendance Certificate
+- Treatment Certificate
+- Custom Certificate
+
+
+REFERRALS
+
+
+- Doctor Referral
+- Hospital Referral
+- Laboratory Request
+- Diagnostic Request
+
+
+FINANCIAL DOCUMENTS
+
+
+- Invoice
+- Payment Receipt
+- Thermal Receipt
+- Refund Receipt
+- Outstanding Statement
+- Daily Closing Report
+
+
+APPOINTMENT DOCUMENTS
+
+
+- Appointment Confirmation
+- Appointment Slip
+- Token Slip
+- Follow-up Slip
+
+
+Each template card supports:
+
+
+- Preview
+- Customize
+- Duplicate
+- Rename
+- Set as Default
+- Restore Default
+- Archive
+
+
+Preserve existing template settings during migration.
+
+
+============================================================
+34. CUSTOM LETTERHEAD DESIGNER
+============================================================
+
+
+Create an interactive letterhead customization workspace.
+
+
+Use a split-screen layout.
+
+
+LEFT PANEL
+
+
+Letterhead configuration controls.
+
+
+RIGHT PANEL
+
+
+Live realistic paper preview.
+
+
+Provide selectable header layouts:
+
+
+- Logo Left and Doctor Details Right
+- Centered Clinic Header
+- Doctor Details Left and Logo Right
+- Minimal Text Header
+- Full-width Header
+- Pre-printed Letterhead
+
+
+Allow configuration of:
+
+
+- Existing clinic logo
+- Clinic name
+- Doctor name
+- Qualification
+- Verified registration details
+- Clinic address
+- Verified contact information
+- Clinic timings
+- Optional website
+- Tagline
+- Header alignment
+- Header spacing
+- Header divider
+- Header color
+- Logo size
+- Text size
+- Footer content
+
+
+Use existing clinic information by default.
+
+
+Never fabricate missing official information.
+
+
+============================================================
+35. LOGO MANAGEMENT
+============================================================
+
+
+Allow selecting the existing clinic logo.
+
+
+Support optional local logo upload.
+
+
+Supported formats:
+
+
+- PNG
+- JPG
+- JPEG
+- WebP
+
+
+Provide:
+
+
+- Upload logo
+- Preview
+- Resize
+- Alignment
+- Maintain aspect ratio
+- Remove uploaded logo
+- Restore original clinic logo
+
+
+Validate file type and size.
+
+
+Use existing IndexedDB file storage for uploaded assets.
+
+
+Do not store large image files as Base64 in localStorage.
+
+
+Ensure logo resolution remains suitable for printing.
+
+
+Avoid distortion or stretching.
+
+
+============================================================
+36. PAPER SIZE AND PAGE SETTINGS
+============================================================
+
+
+Support appropriate paper formats:
+
+
+- A4 Portrait
+- A4 Landscape
+- A5 Portrait
+- A5 Landscape
+- A6
+- 80mm Thermal
+- 58mm Thermal where practical
+- Patient ID Card
+- Custom supported dimensions
+
+
+Provide configuration:
+
+
+- Top margin
+- Bottom margin
+- Left margin
+- Right margin
+- Header height
+- Footer height
+- Content spacing
+- Line spacing
+- Page orientation
+- Paper width
+- Paper height
+- Document scale
+- Page numbering
+
+
+Use millimeter-based dimensions for printed documents.
+
+
+Display printable area boundaries in the editor.
+
+
+Prevent invalid or overlapping margin settings.
+
+
+Show warnings when document elements exceed printable areas.
+
+
+============================================================
+37. PRE-PRINTED LETTERHEAD MODE
+============================================================
+
+
+This is an important clinic workflow.
+
+
+Allow printing content onto existing physical clinic stationery.
+
+
+Provide:
+
+
+- Hide digital clinic header
+- Hide digital footer
+- Reserve header space
+- Reserve footer space
+- Patient details starting position
+- Left and right content margins
+- Vertical content offset
+- Horizontal content offset
+- Print alignment test sheet
+
+
+Example configurable settings:
+
+
+Header reserved space:
+40mm
+
+
+Footer reserved space:
+20mm
+
+
+Left margin:
+15mm
+
+
+Right margin:
+15mm
+
+
+These are editable example values only.
+
+
+Allow saving separate configurations for:
+
+
+- Prescription stationery
+- Medical certificate stationery
+- Case paper stationery
+- Invoice stationery
+- Blank clinic letterhead
+
+
+Display realistic preview of reserved areas.
+
+
+Do not hide the required demo watermark.
+
+
+============================================================
+38. DOCUMENT TYPOGRAPHY CUSTOMIZATION
+============================================================
+
+
+Provide configurable typography controls:
+
+
+- Font family
+- Heading size
+- Body text size
+- Patient information size
+- Table font size
+- Font weight
+- Line spacing
+- Paragraph spacing
+- Section spacing
+- Text alignment
+
+
+Use appropriate print-friendly fonts.
+
+
+Support Gujarati and Hindi glyph rendering.
+
+
+Provide presets:
+
+
+- Compact
+- Standard
+- Large Text
+
+
+Prevent unreadably small text.
+
+
+Allow restoring default typography.
+
+
+============================================================
+39. DOCUMENT SECTION CUSTOMIZATION
+============================================================
+
+
+Create a template section management panel.
+
+
+Allow toggling applicable sections:
+
+
+- Clinic logo
+- Clinic header
+- Doctor information
+- Document title
+- Patient information
+- Case number
+- Appointment reference
+- Date
+- Document body
+- Medicine table
+- Investigation details
+- Advice
+- Follow-up information
+- Financial summary
+- Blank signature area
+- Footer
+- Page number
+- QR reference
+- Barcode reference
+
+
+Allow reordering supported sections.
+
+
+Maintain document-specific requirements.
+
+
+Do not allow disabling required demo watermarks on clinical
+certificates.
+
+
+Do not allow hidden financial totals to misrepresent invoices.
+
+
+Changing one template must not unexpectedly alter others.
+
+
+============================================================
+40. SIMPLE VISUAL TEMPLATE DESIGNER
+============================================================
+
+
+Create an intuitive visual template customization experience.
+
+
+Support:
+
+
+- Select document section
+- Reorder sections
+- Move section up or down
+- Adjust alignment
+- Configure spacing
+- Change heading
+- Toggle visibility
+- Edit labels
+- Duplicate optional text sections
+- Reset section settings
+
+
+Where practical, support drag-and-drop reordering with
+keyboard-accessible alternatives.
+
+
+Keep the design structured and predictable.
+
+
+Do not create an unrestricted HTML editor.
+
+
+Prevent document content from overlapping.
+
+
+Include Undo and Redo for supported configuration changes.
+
+
+Provide:
+
+
+- Save Template
+- Save as New Template
+- Cancel Changes
+- Restore Defaults
+- Preview With Demo Data
+- Print Test Page
+
+
+============================================================
+41. DOCUMENT FOOTER DESIGNER
+============================================================
+
+
+Allow configuring:
+
+
+- Footer text
+- Clinic timings
+- Contact information
+- Address
+- Website when available
+- Footer alignment
+- Footer divider
+- Page numbering
+- Blank signature area
+- Signature label
+- Footer height
+
+
+Provide a preview.
+
+
+Leave doctor signature space blank.
+
+
+Do not generate signatures automatically.
+
+
+Do not create fake certification seals or official stamps.
+
+
+Allow configuring empty space for a physical signature.
+
+
+============================================================
+42. BARCODE AND QR REFERENCE SYSTEM
+============================================================
+
+
+Reuse existing local barcode and QR functionality.
+
+
+Support references for:
+
+
+- Patient ID
+- Appointment reference
+- Case number
+- Prescription reference
+- Invoice number
+- Receipt number
+- Document reference
+
+
+Encode only the minimum necessary opaque reference.
+
+
+Do not encode:
+
+
+- Medical history
+- Diagnosis
+- Patient phone number
+- Patient address
+- Prescription content
+- Private financial information
+- Internal doctor notes
+
+
+Provide:
+
+
+- Show or hide reference
+- QR size
+- Barcode size
+- Position
+- Reference label
+
+
+Use functional locally generated barcode and QR graphics.
+
+
+Do not use fake decorative barcodes.
+
+
+Do not claim external document authenticity verification.
+
+
+An optional local reference lookup may identify a demo record
+within the same browser environment.
+
+
+============================================================
+43. TEMPLATE LIBRARY AND VERSION MANAGEMENT
+============================================================
+
+
+Allow managing custom templates.
+
+
+Each template should contain:
+
+
+- Template ID
+- Template name
+- Document category
+- Paper size
+- Header configuration
+- Footer configuration
+- Section configuration
+- Typography settings
+- Print preferences
+- Created timestamp
+- Updated timestamp
+- Default status
+- Archived status
+- Version
+
+
+Provide:
+
+
+- Create new template
+- Duplicate template
+- Edit template
+- Rename template
+- Set default
+- Restore default
+- Archive
+- Restore archived template
+- Preview historical template configuration
+
+
+Maintain one default template per applicable document type
+and paper format.
+
+
+Changing templates must not alter previously finalized
+document snapshots.
+
+
+Do not copy resolved patient data into reusable templates.
+
+
+============================================================
+44. DOCUMENT TEMPLATE PREVIEW
+============================================================
+
+
+Provide a professional template preview gallery.
+
+
+Allow previewing:
+
+
+- Blank document
+- Short example document
+- Long example document
+- Multi-page document
+- Gujarati document
+- Hindi document
+- Monochrome document
+- Letterhead-free document
+
+
+Use fictional demonstration data.
+
+
+Show accurate page proportions.
+
+
+Provide:
+
+
+- Page navigation
+- Zoom controls
+- Fit page
+- Fit width
+- Fullscreen preview
+- Print test page
+
+
+Clearly display paper size and selected template.
+
+
+============================================================
+PHASE 9C — CENTRAL PRINT CENTER AND DOCUMENT HISTORY
+============================================================
+
+
+45. CENTRAL PRINT CENTER
+============================================================
+
+
+Route:
+/admin/print-center
+
+
+Create a dedicated premium printing workspace.
+
+
+PAGE HEADER
+
+
+Title:
+Print Center
+
+
+Subtitle:
+Manage, preview and print clinic documents from one place.
+
+
+Quick actions:
+
+
+- Print Patient Document
+- Print Prescription
+- Print Invoice
+- Print Certificate
+- Print Case Paper
+- Open Templates
+- Print Settings
+
+
+Display summary cards:
+
+
+- Documents Generated Today
+- Print Actions Today
+- Saved Drafts
+- Recently Used Templates
+
+
+Distinguish print actions from confirmed physical prints.
+
+
+The browser cannot reliably determine whether a physical
+printer successfully produced a document.
+
+
+Do not report cancelled print dialogs as successful physical
+printing.
+
+
+============================================================
+46. QUICK PRINT WORKFLOW
+============================================================
+
+
+Create a simple three-step print workflow.
+
+
+STEP 1 — Select Patient
+
+
+Search by:
+
+
+- Patient name
+- Patient ID
+- Mobile number
+
+
+STEP 2 — Select Document
+
+
+Display available patient-linked documents:
+
+
+- Patient ID Card
+- Registration Form
+- Case Papers
+- Prescriptions
+- Invoices
+- Payment Receipts
+- Medical Certificates
+- Appointment Slips
+- Follow-up Slips
+- Referral Letters
+- Investigation Requests
+- Patient Summary
+
+
+STEP 3 — Preview and Print
+
+
+Allow:
+
+
+- Select record
+- Select template
+- Select paper size
+- Configure letterhead
+- Preview document
+- Print
+- Save as PDF
+
+
+Show clear information when a selected patient does not have
+a particular document.
+
+
+Never generate an unrelated record automatically.
+
+
+============================================================
+47. RECENT DOCUMENTS AND PRINT HISTORY
+============================================================
+
+
+Create a recent document activity table.
+
+
+Columns:
+
+
+- Document name
+- Document type
+- Reference number
+- Patient
+- Action
+- Date and time
+- Simulated user
+- Template used
+- Actions
+
+
+Action history examples:
+
+
+- Document generated
+- Draft saved
+- Document finalized
+- Preview opened
+- Print dialog opened
+- PDF export initiated
+- Document revised
+- Document cancelled
+
+
+Provide:
+
+
+- Search
+- Date filters
+- Patient filters
+- Document category filters
+- Reopen preview
+- Reprint
+- View original record
+
+
+Do not claim that printing or PDF saving was completed
+unless completion can actually be verified.
+
+
+============================================================
+48. BULK PRINTING
+============================================================
+
+
+Support bulk printing of appropriate document types.
+
+
+Examples:
+
+
+- Selected patient ID cards
+- Selected registration slips
+- Daily appointment register
+- Daily token slips
+- Selected invoices
+- Payment receipt register
+- Follow-up list
+- Daily collection report
+
+
+Provide:
+
+
+- Multi-selection
+- Select current page
+- Selected count
+- Document preview
+- Reorder selected items
+- Remove selection
+- Paper-size selection
+- Combined print document
+
+
+Where possible, render a single paginated print document
+instead of opening multiple browser print dialogs.
+
+
+Prevent mixing patient-specific document content.
+
+
+Add explicit review for bulk printing sensitive documents.
+
+
+Do not automatically include confidential clinical documents
+in administrative bulk printing.
+
+
+============================================================
+49. ADVANCED PRINT PREVIEW WORKSPACE
+============================================================
+
+
+Create or upgrade the existing shared print preview component.
+
+
+DESKTOP LAYOUT
+
+
+Left control panel:
+Approximately 280px to 320px.
+
+
+Main preview area:
+Flexible remaining width.
+
+
+Top toolbar:
+
+
+- Document title
+- Previous page
+- Current page
+- Next page
+- Zoom out
+- Zoom in
+- Fit width
+- Fit page
+- Fullscreen
+- Print
+- Save as PDF
+- Close
+
+
+Left settings panel:
+
+
+- Document type
+- Template
+- Paper size
+- Orientation
+- Margins
+- Header settings
+- Footer settings
+- Letterhead visibility
+- Monochrome mode
+- Font size
+- Applicable document sections
+
+
+Main preview:
+
+
+- Soft gray desktop background
+- Realistic white paper
+- Subtle paper shadow
+- Accurate physical page proportions
+- Multiple page preview
+- Visible page boundaries
+
+
+Provide accessible responsive controls on mobile.
+
+
+============================================================
+50. GLOBAL PRINT SETTINGS
+============================================================
+
+
+Route:
+/admin/print-settings
+
+
+Create a professional print preferences page.
+
+
+GENERAL SETTINGS
+
+
+- Default paper size
+- Default orientation
+- Default margins
+- Default font size
+- Default letterhead
+- Default language
+- Default monochrome preference
+- Default preview zoom
+
+
+DOCUMENT DEFAULTS
+
+
+Configure defaults separately for:
+
+
+- Prescriptions
+- Case papers
+- Medical certificates
+- Referral letters
+- Investigation requests
+- Patient summaries
+- Invoices
+- Payment receipts
+- Token slips
+- Appointment slips
+- Follow-up slips
+- ID cards
+
+
+PAPER PRESETS
+
+
+Provide reusable configuration presets for:
+
+
+- Standard A4 Printer
+- A5 Prescription Printer
+- 80mm Thermal Printer
+- 58mm Thermal Printer
+- Pre-printed Letterhead
+- Patient ID Card
+
+
+These are layout presets, not actual hardware integrations.
+
+
+Do not claim the browser can silently select physical printers.
+
+
+Actual printer selection remains inside the browser print dialog.
+
+
+============================================================
+51. PRINT ALIGNMENT TEST PAGE
+============================================================
+
+
+Create a dedicated print alignment test feature.
+
+
+Generate a calibration page containing:
+
+
+- Paper size label
+- Millimeter measurement guides
+- Margin indicators
+- Header boundary
+- Footer boundary
+- Content area
+- Alignment cross marks
+- Test text
+- Sample barcode
+- Sample QR reference
+- Gujarati text sample
+- Hindi text sample
+
+
+Provide instructions in the interface for checking actual
+printer alignment.
+
+
+Allow adjusting offsets and saving the result as a reusable
+paper preset.
+
+
+Do not claim calibration has succeeded without physical tests.
+
+
+============================================================
+52. PRINT QUALITY ENGINEERING
+============================================================
+
+
+Use dedicated print styles.
+
+
+Implement appropriate:
+
+
+- @media print
+- @page rules
+- Millimeter-based measurements
+- Page breaks
+- Multi-page pagination
+- Print-friendly typography
+- Repeated table headers where supported
+- Long text wrapping
+- Image scaling
+- Monochrome compatibility
+
+
+Prevent:
+
+
+- Sidebar appearing in print
+- Navigation appearing in print
+- Buttons appearing in print
+- Browser form inputs appearing in print
+- Modal overlays appearing in print
+- Clipped patient information
+- Overlapping text
+- Unexpected blank pages
+- Missing medication instructions
+- Split financial totals
+- Distorted logos
+- Cropped signatures areas
+- Broken Gujarati characters
+
+
+Wait for required fonts and images to load before opening
+the print dialog.
+
+
+Preserve original document data.
+
+
+Avoid relying on screenshot-based PDF rendering when native
+browser printing can produce readable selectable text.
+
+
+Ensure print previews and print styles share a common
+document layout.
+
+
+============================================================
+53. DOCUMENT SNAPSHOT MANAGEMENT
+============================================================
+
+
+Finalized demonstration documents should preserve a snapshot
+of relevant information.
+
+
+Include:
+
+
+- Document reference
+- Patient identity snapshot
+- Doctor information snapshot
+- Document body
+- Selected clinical information
+- Issue date
+- Template reference
+- Template version
+- Letterhead configuration
+- Finalization timestamp
+
+
+Changing patient information later must not silently rewrite
+previous finalized document content.
+
+
+Changing clinic settings must not silently modify historical
+documents.
+
+
+Allow reprinting the original snapshot.
+
+
+Clearly distinguish:
+
+
+- Reprint original document
+- Create revised document using current information
+
+
+Preserve all relevant revision relationships.
+
+
+============================================================
+54. DOCUMENT STORAGE AND FILE MANAGEMENT
+============================================================
+
+
+Reuse existing document management architecture.
+
+
+Use centralized structured storage for document metadata.
+
+
+Use existing IndexedDB storage for:
+
+
+- Uploaded logos
+- Existing patient document files
+- Optional uploaded supporting attachments
+- Other large binary assets
+
+
+Avoid storing large Base64 files in localStorage.
+
+
+Generate document previews from stored structured content.
+
+
+Avoid unnecessary duplication of the same document in
+multiple modules.
+
+
+Support:
+
+
+- Document metadata
+- Patient references
+- Case references
+- Prescription references
+- Invoice references
+- Attachment references
+- Template references
+
+
+Handle storage limits gracefully.
+
+
+Display a clear error if a document cannot be saved.
+
+
+Preserve completed user work whenever possible.
+
+
+============================================================
+55. DOCUMENT ACTIVITY AND DEMO PERMISSIONS
+============================================================
+
+
+Integrate with existing simulated activity logs.
+
+
+Record relevant events:
+
+
+- Document created
+- Draft updated
+- Document reviewed
+- Document finalized
+- Document printed or print initiated
+- Document revised
+- Document cancelled
+- Template created
+- Template changed
+- Print settings changed
+
+
+Prepare role-aware actions for Phase 12.
+
+
+Doctor:
+
+
+- Review clinical documents
+- Write medical certificates
+- Finalize demonstration certificates
+- Create clinical letters
+- Edit clinical statements
+- Review sensitive documents
+
+
+Receptionist:
+
+
+- Prepare administrative document drafts
+- Print eligible appointment slips
+- Print eligible invoices and receipts
+- Print permitted registration documents
+
+
+Pharmacist:
+
+
+- Access appropriate prescription and dispensing documents
+  when supported by future permissions.
+
+
+Do not expose private clinical notes in administrative previews.
+
+
+These are simulated frontend permissions only.
+
+
+Do not claim actual access-control security.
+
+
+============================================================
+56. SHARED DATA ARCHITECTURE
+============================================================
+
+
+Extend existing centralized TypeScript models.
+
+
+Reuse compatible existing structures.
+
+
+Prepare or extend:
+
+
+- GeneratedDocument
+- DocumentCategory
+- ClinicalCertificate
+- ReferralLetter
+- InvestigationRequest
+- DocumentTemplate
+- TemplateSection
+- DynamicPlaceholder
+- DocumentDraft
+- DocumentRevision
+- DocumentSnapshot
+- LetterheadConfiguration
+- PrintTemplate
+- PrintPreference
+- PaperPreset
+- PrintActivity
+- DocumentActivity
+- ReferralRecipient
+
+
+Maintain relationships:
+
+
+Patient
+  → Clinical Case
+      → Consultation Visit
+          → Generated Document
+              → Document Type
+              → Template Reference
+              → Finalized Snapshot
+              → Revision History
+              → Print Activity
+
+
+Keep uploaded medical reports and generated documents
+distinguishable.
+
+
+Maintain stable internal identifiers.
+
+
+Preserve existing browser storage keys.
+
+
+Provide safe, versioned data migration where necessary.
+
+
+Prevent duplicate document records.
+
+
+============================================================
+57. EXISTING MODULE INTEGRATION
+============================================================
+
+
+PATIENT DIRECTORY
+
+
+Add Create Document and Print Documents actions where appropriate.
+
+
+PATIENT PROFILE
+
+
+Enhance Documents tab with:
+
+
+- Uploaded Reports
+- Generated Certificates
+- Referral Letters
+- Investigation Requests
+- Clinical Summaries
+
+
+Allow viewing the relevant document history.
+
+
+MEDICAL TIMELINE
+
+
+Record appropriate document creation and revision events.
+
+
+Avoid exposing internal document content in short activity titles.
+
+
+CLINICAL CASE PAPER
+
+
+Add Create Certificate, Referral Letter and Investigation
+Request actions.
+
+
+Pass patient ID, case ID and visit ID.
+
+
+DOCTOR DESK
+
+
+Add quick access to clinical document generation.
+
+
+PRESCRIPTIONS
+
+
+Reuse prescription print templates and instruction sheets.
+
+
+FOLLOW-UPS
+
+
+Reuse follow-up slip printing and follow-up information.
+
+
+BILLING
+
+
+Reuse invoice, receipt, refund and closing report printing.
+
+
+Allow optional selection of a configured certificate service
+charge in billing.
+
+
+Do not automatically charge patients for generated documents.
+
+
+APPOINTMENTS
+
+
+Reuse confirmation and appointment slip templates.
+
+
+LIVE QUEUE
+
+
+Reuse token printing.
+
+
+DASHBOARD
+
+
+Connect existing Print Documents shortcut to the central
+Print Center.
+
+
+GLOBAL SEARCH
+
+
+Support generated document and certificate references.
+
+
+Never include sensitive clinical statements in general
+search result previews.
+
+
+============================================================
+58. FICTIONAL DEMONSTRATION DATA
+============================================================
+
+
+Inspect existing fictional patient and document data.
+
+
+Extend only missing examples.
+
+
+Provide sufficient demonstration records for:
+
+
+- Blank medical certificate
+- Draft fitness certificate
+- Draft sick leave certificate
+- Attendance document
+- Referral letter draft
+- Laboratory investigation request
+- Clinical summary
+- Custom administrative letter
+- English document
+- Gujarati document
+- Hindi document
+- Revised document
+- Cancelled document
+- Multiple paper sizes
+- Different letterhead configurations
+
+
+Use fictional patient information.
+
+
+Use neutral sample text.
+
+
+Do not fabricate medical diagnoses, fitness conclusions,
+official signatures or registration credentials.
+
+
+Clearly mark demonstration documents as invalid for
+official use.
+
+
+Use dates relative to the current clinic date.
+
+
+Prevent duplicate demo records after browser refresh.
+
+
+============================================================
+59. RESPONSIVE DESIGN AND ACCESSIBILITY
+============================================================
+
+
+DESKTOP
+
+
+- Split editor and preview
+- Realistic document preview
+- Collapsible settings panel
+- Sticky document actions
+
+
+LAPTOP
+
+
+- Flexible workspace
+- Compact settings
+- Responsive preview scaling
+
+
+TABLET
+
+
+- Editor and Preview tabs
+- Touch-friendly controls
+- Collapsible template settings
+
+
+MOBILE
+
+
+- Single-column document fields
+- Fullscreen preview drawer
+- Accessible paper settings
+- Sticky save actions
+- Responsive document cards
+- No page-level horizontal overflow
+
+
+Provide:
+
+
+- Visible labels
+- Keyboard navigation
+- Accessible controls
+- Meaningful errors
+- Clear validation
+- Confirmation dialogs
+- Toast feedback
+- Loading skeletons
+- Empty states
+- Accessible tooltips
+- Modal focus management
+- Reduced motion support
+
+
+Allow keyboard shortcuts:
+
+
+Ctrl/Cmd + S:
+Save Draft
+
+
+Ctrl/Cmd + P:
+Open document print preview
+
+
+Escape:
+Close active dialog or preview
+
+
+Do not interfere with standard typing behavior.
+
+
+============================================================
+60. ENGINEERING QUALITY
+============================================================
+
+
+Maintain professional modular architecture.
+
+
+- Reuse existing document components.
+- Reuse existing shared print engine.
+- Avoid creating separate print engines for every module.
+- Separate document data from print presentation.
+- Centralize placeholder resolution.
+- Centralize paper sizing.
+- Centralize print settings.
+- Use reusable document section components.
+- Use typed template configuration.
+- Preserve existing TypeScript conventions.
+- Avoid unnecessary any types.
+- Avoid duplicate storage implementations.
+- Avoid excessive rendering during text editing.
+- Debounce draft persistence.
+- Load large previews only when required.
+- Clean up temporary object URLs.
+- Avoid server-side use of browser-only APIs.
+- Prevent hydration mismatches.
+- Handle malformed stored records gracefully.
+- Avoid unnecessary dependencies.
+
+
+Do not create large monolithic document editor files.
+
+
+Keep the architecture suitable for future backend integration.
+
+
+============================================================
+61. REQUIRED PRINT AND DOCUMENT TEST SCENARIOS
+============================================================
+
+
+TEST 1 — PATIENT ISOLATION
+
+
+Create a draft for Patient A.
+Switch to Patient B.
+
+
+Expected:
+Patient A's medical information must never appear in the
+new document for Patient B.
+
+
+TEST 2 — MEDICAL CERTIFICATE REVIEW
+
+
+Create a medical certificate draft without a medical statement.
+
+
+Expected:
+The document can be saved as draft.
+It cannot be finalized with missing required doctor statements.
+
+
+TEST 3 — FITNESS CONCLUSION
+
+
+Open a new fitness certificate.
+
+
+Expected:
+No fitness conclusion is selected automatically.
+
+
+TEST 4 — LEAVE DATE CALCULATION
+
+
+Start date:
+10 January
+
+
+End date:
+12 January
+
+
+Expected:
+3 inclusive calendar days.
+
+
+TEST 5 — INVALID DATE RANGE
+
+
+End date is earlier than start date.
+
+
+Expected:
+Display validation error and prevent finalization.
+
+
+TEST 6 — PATIENT PLACEHOLDERS
+
+
+Insert patient name, case reference and document number.
+
+
+Expected:
+Preview resolves the correct selected record values.
+
+
+TEST 7 — TEMPLATE DUPLICATION
+
+
+Duplicate a populated document as a reusable template.
+
+
+Expected:
+Patient-specific resolved information is excluded.
+
+
+TEST 8 — HISTORICAL DOCUMENT SNAPSHOT
+
+
+Finalize a demonstration document.
+Change patient address afterward.
+
+
+Expected:
+Original document retains the original stored address.
+A revised document can explicitly use current information.
+
+
+TEST 9 — GUJARATI PRINT
+
+
+Create a document containing Gujarati Unicode text.
+
+
+Expected:
+Preview displays readable characters without broken glyphs.
+
+
+TEST 10 — LONG DOCUMENT
+
+
+Create a document containing several pages of text.
+
+
+Expected:
+Document paginates without clipping or unexpected blank pages.
+
+
+TEST 11 — PRE-PRINTED LETTERHEAD
+
+
+Disable digital header and reserve physical letterhead space.
+
+
+Expected:
+Document content begins below the configured reserved area.
+
+
+TEST 12 — CANCELLED DOCUMENT
+
+
+Cancel an existing finalized demonstration document.
+
+
+Expected:
+Original history remains preserved.
+Preview clearly displays cancellation status.
+
+
+TEST 13 — PRINT PRIVACY
+
+
+Generate a patient-facing summary from a case containing
+internal doctor notes.
+
+
+Expected:
+Internal doctor notes never appear in the generated summary.
+
+
+TEST 14 — INVESTIGATION LINKING
+
+
+Create an investigation request and attach a fictional report.
+
+
+Expected:
+The same linked report appears in the patient profile,
+clinical case and investigation record without duplicate files.
+
+
+TEST 15 — BULK PRINTING
+
+
+Select multiple patient ID cards.
+
+
+Expected:
+Each card contains only its own patient information.
+
+
+TEST 16 — BROWSER REFRESH
+
+
+Save a partially completed document and refresh the browser.
+
+
+Expected:
+The correct draft can be recovered with entered content.
+
+
+TEST 17 — DEMO WATERMARK
+
+
+Preview a generated clinical certificate and open print preview.
+
+
+Expected:
+Required demonstration watermark remains visible in both views.
+
+
+TEST 18 — PRINT CANCELLED
+
+
+Open browser print dialog and cancel it.
+
+
+Expected:
+Application must not claim that a successful physical print
+has been verified.
+
+
+============================================================
+62. STRICT SCOPE BOUNDARIES
+============================================================
+
+
+Phase 9 includes:
+
+
+- Medical certificates
+- Doctor-written clinical documents
+- Referral letters
+- Laboratory requests
+- Diagnostic requests
+- Patient summaries
+- Document templates
+- Letterhead customization
+- Multilingual document support
+- Print preview
+- Print template management
+- Print preferences
+- Document history
+- Revision history
+- Professional document printing
+- Central print center
+
+
+Do not implement:
+
+
+- Real medical certification
+- Automated clinical findings
+- Forged medical signatures
+- Fake authentication seals
+- Automatic document approval
+- Real external verification
+- Cloud storage
+- External communication
+- Complete pharmacy inventory
+- Supplier management
+- Complete business reporting
+- Backend authentication
+- Production deployment
+
+
+Pharmacy and inventory belong to Phase 10.
+
+
+Expenses and comprehensive business analytics belong to
+Phase 11.
+
+
+Staff permissions, CMS and final system review belong to
+Phase 12.
+
+
+============================================================
+63. COMPLETE ACCEPTANCE CHECKLIST
+============================================================
+
+
+DOCUMENT DIRECTORY
+
+
+[ ] Generated document directory works.
+[ ] Search and filters work.
+[ ] Document categories work.
+[ ] Pagination works.
+[ ] Patient references are correct.
+[ ] Status badges are accurate.
+
+
+DOCUMENT CREATION
+
+
+[ ] Patient selection works.
+[ ] Existing consultation context is preserved.
+[ ] Medical certificate form works.
+[ ] Fitness certificate form works.
+[ ] Sick leave date calculation works.
+[ ] Attendance document uses actual recorded visit data.
+[ ] Referral letter works.
+[ ] Laboratory request works.
+[ ] Diagnostic request works.
+[ ] Custom document editor works.
+[ ] Required medical statements remain doctor-entered.
+
+
+TEMPLATES
+
+
+[ ] Template gallery works.
+[ ] Templates can be duplicated.
+[ ] Template changes persist.
+[ ] Generic templates exclude patient-specific data.
+[ ] Dynamic placeholders resolve correctly.
+[ ] Missing placeholders are identified.
+[ ] Template defaults work.
+[ ] Historical documents remain unchanged.
+
+
+LETTERHEAD
+
+
+[ ] Existing clinic branding is preserved.
+[ ] Logo upload and resizing work.
+[ ] Header alignment works.
+[ ] Footer configuration works.
+[ ] Margins work.
+[ ] Paper sizes work.
+[ ] Pre-printed stationery settings work.
+[ ] Alignment test page works.
+
+
+DRAFTS AND HISTORY
+
+
+[ ] Auto-save works.
+[ ] Refresh restores drafts.
+[ ] Finalized documents preserve snapshots.
+[ ] Revisions preserve original documents.
+[ ] Cancellation history is visible.
+[ ] Patient-specific data remains isolated.
+
+
+PRINT CENTER
+
+
+[ ] Quick patient document selection works.
+[ ] Print preview opens correctly.
+[ ] A4 preview works.
+[ ] A5 preview works.
+[ ] A6 preview works where appropriate.
+[ ] Thermal layouts work.
+[ ] ID card layouts work.
+[ ] Bulk printing works.
+[ ] Gujarati and Hindi text render correctly.
+[ ] Long documents paginate correctly.
+[ ] Internal notes are excluded.
+[ ] Demonstration watermarks remain visible.
+[ ] Browser Save as PDF workflow is available.
+[ ] Print activity is recorded accurately.
+
+
+INTEGRATION
+
+
+[ ] Existing uploaded medical documents remain accessible.
+[ ] Patient profile integration works.
+[ ] Clinical case integration works.
+[ ] Doctor Desk integration works.
+[ ] Prescription printing remains functional.
+[ ] Billing printing remains functional.
+[ ] Appointment printing remains functional.
+[ ] Token printing remains functional.
+[ ] Dashboard shortcuts work.
+[ ] Global search works.
+[ ] Existing website remains unaffected.
+
+
+TECHNICAL QUALITY
+
+
+[ ] Relevant document tests pass.
+[ ] Existing functionality remains intact.
+[ ] Mobile layout works.
+[ ] No introduced browser console errors.
+[ ] No introduced hydration errors.
+[ ] Type checking passes.
+[ ] Lint checks pass.
+[ ] Production build succeeds.
+
+
+Fix errors introduced during implementation.
+
+
+Do not mark untested items as verified.
+
+
+============================================================
+64. REQUIRED IMPLEMENTATION SEQUENCE
+============================================================
+
+
+STEP 1
+
+
+Inspect existing document management, uploaded reports,
+clinical cases, prescriptions, patient profiles, financial
+printing and print template components.
+
+
+STEP 2
+
+
+Extend shared document models, template configuration,
+placeholder resolution and document snapshot storage.
+
+
+STEP 3
+
+
+Implement Phase 9A:
+
+
+- Certificates and letters directory
+- Document type selection
+- Medical certificate forms
+- Fitness documentation
+- Sick leave documentation
+- Attendance documentation
+- Referral letters
+- Investigation requests
+- Clinical summaries
+- Custom documents
+- Multilingual editing
+- Document review and finalization
+- Draft recovery
+- Revision history
+
+
+STEP 4
+
+
+Implement Phase 9B:
+
+
+- Template gallery
+- Letterhead designer
+- Logo management
+- Typography settings
+- Paper sizes
+- Margins
+- Custom sections
+- Pre-printed stationery mode
+- QR and barcode references
+- Template management
+
+
+STEP 5
+
+
+Implement Phase 9C:
+
+
+- Central print center
+- Quick print workflow
+- Print activity history
+- Bulk printing
+- Global print preferences
+- Print alignment test sheet
+- Advanced print preview
+- Multi-page layout improvements
+
+
+STEP 6
+
+
+Integrate all existing document-producing modules.
+
+
+Preserve all historical demo records.
+
+
+STEP 7
+
+
+Test the document and printing scenarios listed in Section 61.
+
+
+STEP 8
+
+
+Run available tests, lint, type checking and production build.
+
+
+Fix introduced issues.
+
+
+If execution limits interrupt implementation, preserve all
+completed changes.
+
+
+Report the exact remaining steps and where to resume.
+
+
+Do not restart the application.
+
+
+============================================================
+65. REQUIRED FINAL OUTPUT
+============================================================
+
+
+Implement the complete Phase 09 functionality directly inside
+the existing project.
+
+
+Do not return only a plan, suggestions or code snippets.
+
+
+After implementation, provide a concise completion report:
+
+
+1. Phase 9A completion status.
+2. Phase 9B completion status.
+3. Phase 9C completion status.
+4. Routes created.
+5. Documents and certificates implemented.
+6. Components created or reused.
+7. Custom letterhead functionality.
+8. Dynamic placeholder functionality.
+9. Multilingual document support.
+10. Print template customization.
+11. Document storage and version history.
+12. Previous module integrations.
+13. Print test results.
+14. Type checking, lint and build results.
+15. Unverified physical printer behavior.
+16. Remaining limitations.
+17. Any unfinished tasks.
+
+
+Do not proceed to Phase 10.
+
+
+FINAL PRODUCT EXPECTATION:
+
+
+The document generation and printing system should feel like
+a mature, professionally designed clinic management product.
+
+
+The doctor should be able to select a patient, prepare a
+doctor-written document, customize the clinic letterhead,
+review an accurate preview, finalize the demonstration
+document, print it and access its complete history from
+the patient's profile.
+
+
+All existing prescription, invoice, token, case paper and
+patient printing workflows must continue functioning through
+one consistent printing architecture.
+
+
+Prioritize professional stationery design, data accuracy,
+patient privacy, multilingual support and reliable printing.
+
+
+Begin implementing COMPLETE PHASE 09 now.

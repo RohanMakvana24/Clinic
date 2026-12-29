@@ -139,35 +139,15 @@ export function AdminDashboardClient() {
   }, []);
 
   const handleCallNext = useCallback(() => {
-    if (!state) return;
-    const current = state.queueTokens.find((t) => t.status === "In Consultation");
-    const nextWaiting = [...state.queueTokens]
-      .filter((t) => t.status === "Waiting")
-      .sort((a, b) => a.tokenNumber - b.tokenNumber)[0];
-
-    if (!nextWaiting) {
-      notify("No waiting patients left in the queue.", "info");
+    const res = actions.callNextPatient();
+    if (!res.ok || !res.token) {
+      notify(res.error ?? "No waiting patients left in the queue.", "info");
       return;
     }
-
-    if (current) {
-      actions.updateQueueToken(current.id, { status: "Completed" });
-      if (current.appointmentId) {
-        actions.updateAppointment(current.appointmentId, { status: "Completed" });
-      }
-    }
-
-    actions.updateQueueToken(nextWaiting.id, { status: "In Consultation" });
-    if (nextWaiting.appointmentId) {
-      actions.updateAppointment(nextWaiting.appointmentId, {
-        status: "In Consultation",
-      });
-    }
-
     notify(
-      `Now calling Token #${String(nextWaiting.tokenNumber).padStart(2, "0")} — ${nextWaiting.patientName}`,
+      `Now calling Token #${String(res.token.tokenNumber).padStart(3, "0")} — ${res.token.patientName}`,
     );
-  }, [state, actions, notify]);
+  }, [actions, notify]);
 
   const handleGenerateToken = useCallback(
     (appointment: Appointment) => {

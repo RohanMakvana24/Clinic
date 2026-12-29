@@ -46,15 +46,23 @@ function SidebarContent({
   onHideTooltip: () => void;
 }) {
   const pathname = usePathname();
-  const { stats, ready } = useClinicStore();
+  const { state, stats, ready } = useClinicStore();
   const activeItem = findAdminNavItem(pathname);
   const railMode = collapsed && !isMobile;
+
+  const openDueCount = (state?.billingInvoices ?? []).filter(
+    (inv) =>
+      inv.lifecycleStatus !== "Draft" &&
+      inv.lifecycleStatus !== "Cancelled" &&
+      inv.balanceDuePaise > 0,
+  ).length;
 
   const badgeCounts: Record<string, number> = ready
     ? {
         appointments: stats.todaysAppointments,
         queue: stats.waitingQueueCount,
         "follow-ups": stats.dueFollowUpsCount + stats.overdueFollowUpsCount,
+        outstanding: openDueCount,
         inventory: stats.lowStockMedicinesCount + stats.outOfStockMedicinesCount,
       }
     : {};

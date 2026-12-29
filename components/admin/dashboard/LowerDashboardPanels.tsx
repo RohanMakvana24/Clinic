@@ -150,6 +150,12 @@ export function LowerDashboardPanels({
                         {formatRelativeDate(fu.dueDate)}
                       </p>
                     </div>
+                    <Link
+                      href={`/admin/follow-ups/${encodeURIComponent(fu.id)}`}
+                      className="inline-flex h-8 items-center rounded-lg border border-[#dce3e1] bg-white px-2.5 text-[12px] font-medium text-[#046c4b] transition-colors hover:border-[#046c4b]/40 hover:bg-[#edf6f2]"
+                    >
+                      Open
+                    </Link>
                     <button
                       type="button"
                       onClick={() => {
