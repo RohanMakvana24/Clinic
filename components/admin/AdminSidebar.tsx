@@ -265,7 +265,7 @@ function SidebarContent({
           <div className="flex flex-col items-center gap-2">
             <span
               onMouseEnter={(event) =>
-                onShowTooltip(`${clinic.doctor} · Administrator`, event)
+                onShowTooltip(`${state?.doctor.name ?? clinic.doctor} · Administrator`, event)
               }
               onMouseLeave={onHideTooltip}
               className="grid size-9 place-items-center rounded-full bg-[#edf6f2] font-nav text-[12px] font-bold text-[#046c4b] ring-1 ring-[#d1e7dd]"
@@ -296,7 +296,7 @@ function SidebarContent({
               </span>
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-semibold leading-tight text-[#162123]">
-                  {clinic.doctor}
+                  {state?.doctor.name ?? clinic.doctor}
                 </p>
                 <p className="mt-0.5 truncate text-[11.5px] leading-tight text-[#647175]">
                   Administrator

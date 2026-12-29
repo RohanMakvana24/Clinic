@@ -1,5 +1,6 @@
 "use client";
 
+import { StaffShell, useRole } from "./management/Roles";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -65,6 +66,7 @@ function writeSidebarCollapsed(next: boolean): void {
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const role = useRole();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -90,7 +92,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   // Global Ctrl+K / Cmd+K shortcut to toggle command palette
   useEffect(() => {
-    if (sessionState === "loading" || sessionState === null) return;
+    if (role !== "Doctor" || sessionState === "loading" || sessionState === null) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -99,7 +101,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [sessionState]);
+  }, [sessionState, role]);
 
   useEffect(() => {
     return () => {
@@ -138,6 +140,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const handleCancelLogout = useCallback(() => setLogoutOpen(false), []);
   const handleConfirmLogout = useCallback(() => {
     setLogoutOpen(false);
+    sessionStorage.removeItem("aastha_demo_role");
     clearAdminSession();
     router.replace("/admin");
   }, [router]);
@@ -153,6 +156,13 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
+
+  if (role !== "Doctor") return (
+    <ClinicStoreProvider>
+      <StaffShell logout={handleRequestLogout}>{children}</StaffShell>
+      {logoutOpen && <LogoutConfirmModal onCancel={handleCancelLogout} onConfirm={handleConfirmLogout} />}
+    </ClinicStoreProvider>
+  );
 
   return (
     <ClinicStoreProvider>

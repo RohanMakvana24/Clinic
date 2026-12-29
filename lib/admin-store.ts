@@ -1,3 +1,5 @@
+import { expenseChange, pettyCash, supplierPaid } from "./admin-reports";
+import { initPharmacy, processStock, alerts as pharmacyAlerts, clinicDay, type Task, type Fields } from "./admin-pharmacy";
 import { addDaysISO, formatId } from "./admin-format";
 import {
   canTransitionQueueStatus,
@@ -291,17 +293,20 @@ function persistStore(
   syncMsg?: ClinicSyncMessage,
   emit = true,
 ): void {
-  memoryStore = state;
-  if (typeof window === "undefined") return;
+  const inventoryChanged = memoryStore?.pharmacy && state.pharmacy !== memoryStore.pharmacy;
+  if (typeof window === "undefined") { memoryStore = state; return; }
   try {
     const serialized = JSON.stringify(state);
     window.localStorage.setItem(CLINIC_STORE_KEY, serialized);
     cachedRaw = serialized;
   } catch {
+    if (!inventoryChanged && memoryStore && state.expenses !== memoryStore.expenses) throw new Error("Storage unavailable. Expense was not saved.");
+    if (inventoryChanged) throw new Error("Storage unavailable. No inventory changes saved.");
     // Graceful fallback when localStorage is unavailable or quota exceeded:
     // keep cachedRaw as null so repeated getSnapshot calls reuse memoryStore.
     cachedRaw = null;
   }
+  memoryStore = state;
   if (emit) {
     emitStoreChange();
     broadcastSync(syncMsg ?? { type: "store-updated", at: Date.now() });
@@ -408,8 +413,14 @@ export function loadClinicStore(): ClinicStoreState {
               documentMeta: p9.documentMeta,
             };
           }
+          initPharmacy(enriched);
           persistStore(enriched, undefined, false);
           return enriched;
+        }
+        if (!parsed.pharmacy) {
+          initPharmacy(parsed);
+          persistStore(parsed, undefined, false);
+          return parsed;
         }
         cachedRaw = raw;
         memoryStore = parsed;
@@ -473,6 +484,7 @@ export function loadClinicStore(): ClinicStoreState {
             ? legacy.patientNotes
             : emr.patientNotes,
         };
+        initPharmacy(upgraded);
         persistStore(upgraded, undefined, false);
         return upgraded;
       }
@@ -496,6 +508,7 @@ export function loadClinicStore(): ClinicStoreState {
     referralRecipients: p9Seed.referralRecipients,
     documentMeta: p9Seed.documentMeta,
   };
+  initPharmacy(seeded, true);
   persistStore(seeded, undefined, false);
   return seeded;
 }
@@ -601,6 +614,16 @@ export function updateClinicStore(
   return next;
 }
 
+export function commitPharmacy(expected: ClinicStoreState, task: Task, fields: Fields) {
+  const current = loadClinicStore();
+  if (current !== expected || window.localStorage.getItem(CLINIC_STORE_KEY) !== cachedRaw)
+    throw new Error("Clinic records changed. Close and reopen this action to review current balances.");
+  const next = structuredClone(current);
+  const reference = processStock(next, task, fields);
+  persistStore(next);
+  return reference;
+}
+
 export function resetDemoData(): ClinicStoreState {
   const baseFresh = createSeedClinicState();
   const p6Fresh = buildPhase6SeedData(baseFresh);
@@ -617,6 +640,7 @@ export function resetDemoData(): ClinicStoreState {
     referralRecipients: p9Fresh.referralRecipients,
     documentMeta: p9Fresh.documentMeta,
   };
+  initPharmacy(fresh, true);
   persistStore(fresh);
   return fresh;
 }
@@ -656,6 +680,7 @@ export function computeClinicStats(
     };
   }
 
+  const stockAlerts = state.pharmacy ? pharmacyAlerts(state.pharmacy, clinicDay()) : null;
   const hasPhase8 = Array.isArray(state.billingInvoices) && state.billingInvoices.length > 0;
   const p8Invoices = state.billingInvoices ?? [];
   const p8Payments = state.billingPayments ?? [];
@@ -700,7 +725,11 @@ export function computeClinicStats(
       )
     : state.invoices.reduce((sum, inv) => sum + inv.balanceDue, 0);
 
-  const totalExpenses = state.expenses.reduce((sum, exp) => sum + exp.amount, 0);
+  const paidExpenses = state.expenses.reduce(
+    (sum, exp) => sum + (exp.status === "Paid" ? Math.round(exp.amount * 100) : 0),
+    0,
+  );
+  const totalExpenses = (paidExpenses + supplierPaid(state) + pettyCash(state)) / 100;
 
   return {
     totalPatients: state.patients.length,
@@ -725,8 +754,8 @@ export function computeClinicStats(
     overdueFollowUpsCount: state.followUps.filter(
       (f) => getFollowUpTimeBadge(f, today) === "Overdue",
     ).length,
-    lowStockMedicinesCount: state.medicines.filter((m) => m.status === "Low Stock").length,
-    outOfStockMedicinesCount: state.medicines.filter((m) => m.status === "Out of Stock").length,
+    lowStockMedicinesCount: stockAlerts ? stockAlerts.filter(a => a.type === "Low stock").length : state.medicines.filter((m) => m.status === "Low Stock").length,
+    outOfStockMedicinesCount: stockAlerts ? stockAlerts.filter(a => a.type === "Out of stock").length : state.medicines.filter((m) => m.status === "Out of Stock").length,
     totalBilled,
     totalCollected,
     totalOutstanding,
@@ -2243,6 +2272,14 @@ export const clinicActions = {
     }));
   },
 
+  saveDoctorProfile(patch: Partial<Omit<ClinicStoreState["doctor"], "id">>) {
+    updateClinicStore(state => ({
+      ...state,
+      doctor: { ...state.doctor, ...patch },
+      activityLogs: appendActivityLog(state, "Updated profile", "Doctor", state.doctor.id, "Updated clinic contact and professional details"),
+    }));
+  },
+
   // Staff & Expenses
   createStaff(input: Omit<StaffMember, "id">) {
     let created!: StaffMember;
@@ -2254,7 +2291,7 @@ export const clinicActions = {
           state.staff.map((s) => s.id),
         ),
       };
-      return { ...state, staff: [...state.staff, created] };
+      return { ...state, staff: [...state.staff, created], activityLogs: appendActivityLog(state, "Added staff", "Staff", created.id, created.name) };
     });
     return created;
   },
@@ -2263,6 +2300,7 @@ export const clinicActions = {
     updateClinicStore((state) => ({
       ...state,
       staff: state.staff.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+      activityLogs: appendActivityLog(state, "Updated staff", "Staff", id, patch.name ?? id),
     }));
   },
 
@@ -2283,32 +2321,26 @@ export const clinicActions = {
           state.expenses.map((e) => e.id),
         ),
       };
-      return {
-        ...state,
-        expenses: [created, ...state.expenses],
-        activityLogs: appendActivityLog(
-          state,
-          "Logged expense",
-          "Expense",
-          created.id,
-          `${created.title} — ₹${created.amount}`,
-        ),
-      };
+      const next = expenseChange(state, created.id, created, clinicDay());
+      created = next.expenses[0];
+      return { ...next, activityLogs: appendActivityLog(state, "Logged expense", "Expense", created.id, created.title) };
     });
     return created;
   },
 
   updateExpense(id: string, patch: Partial<Omit<Expense, "id">>) {
-    updateClinicStore((state) => ({
-      ...state,
-      expenses: state.expenses.map((e) => (e.id === id ? { ...e, ...patch } : e)),
-    }));
+    updateClinicStore((state) => {
+      const old = state.expenses.find(e => e.id === id);
+      if (!old) throw new Error("Expense no longer exists.");
+      const next = expenseChange(state, id, { ...old, ...patch }, clinicDay());
+      return { ...next, activityLogs: appendActivityLog(state, "Updated expense", "Expense", id, old.title) };
+    });
   },
 
   deleteExpense(id: string) {
-    updateClinicStore((state) => ({
-      ...state,
-      expenses: state.expenses.filter((e) => e.id !== id),
+    updateClinicStore(state => ({
+      ...expenseChange(state, id, null, clinicDay()),
+      activityLogs: appendActivityLog(state, "Removed expense", "Expense", id, id),
     }));
   },
 
@@ -4024,6 +4056,16 @@ export const clinicActions = {
       const patient = state.patients.find((p) => p.id === input.patientId);
       if (!patient) {
         outcome = { ok: false, error: "Selected patient not found." };
+        return state;
+      }
+
+      // An Rx line already linked to a charge must be reconciled on its original invoice.
+      const overlap = input.items.find(line => line.prescriptionItemId && line.prescriptionId &&
+        state.billingInvoices?.some(inv => inv.id !== input.id && inv.lifecycleStatus !== "Cancelled" &&
+          inv.items.some(item => item.prescriptionItemId === line.prescriptionItemId &&
+            (item.prescriptionId || inv.prescriptionId) === line.prescriptionId)));
+      if (overlap) {
+        outcome = { ok: false, error: "This medicine is already billed or in a draft. Review its linked invoice." };
         return state;
       }
 

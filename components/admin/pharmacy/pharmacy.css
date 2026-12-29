@@ -1,0 +1,354 @@
+.ph {
+  color: #193732;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  max-width: 100%;
+}
+.ph > nav,
+.ph-actions,
+.ph header,
+.ph footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ph > nav {
+  margin: 18px 0;
+  gap: 4px;
+}
+.ph > nav a {
+  border: none;
+  background: transparent;
+  color: #506663;
+}
+.ph > nav a[aria-current="page"] {
+  background: #d4f1e5;
+  color: #075b41;
+}
+.ph :is(a, button, select, input, textarea) {
+  font: inherit;
+  max-width: 100%;
+  border-radius: 8px;
+  padding: 8px 11px;
+  border: 1px solid #dbe6e3;
+  background: white;
+  color: #164b40;
+}
+.ph :is(a, button) {
+  font-size: 13px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.ph :is(a, button):hover {
+  background: #eaf8f1;
+}
+.ph .primary {
+  background: #066a4e;
+  color: white;
+  border-color: #066a4e;
+}
+.ph .primary:hover {
+  background: #055640;
+}
+.ph button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ph :focus-visible {
+  outline: 2px solid #168963;
+  outline-offset: 2px;
+}
+.ph :is(h2, h3) {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.ph h2 {
+  font-size: 17px;
+}
+.ph p {
+  margin: 8px 0;
+  color: #49635d;
+  overflow-wrap: anywhere;
+}
+.ph :is(header, footer) {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.ph footer {
+  margin: 16px 0 0;
+  justify-content: flex-end;
+}
+.ph small {
+  color: #57716b;
+  font-size: 12px;
+  font-weight: 450;
+}
+.ph section,
+.ph-metrics > a {
+  padding: 18px;
+  background: white;
+  border-radius: 15px;
+  border: 1px solid #dfe9e6;
+  margin: 16px 0;
+  min-width: 0;
+}
+.ph-metrics,
+.ph-split,
+.ph-fields:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.ph-metrics > a {
+  display: block;
+  margin: 0;
+  color: #48615c;
+}
+.ph-metrics svg {
+  float: right;
+  color: #0a8059;
+}
+.ph-metrics strong {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(17px, 1.7vw, 24px);
+  color: #163e34;
+  overflow-wrap: anywhere;
+}
+.ph-split {
+  grid-template-columns: 1.35fr 1fr;
+}
+.ph-split > section {
+  margin-bottom: 0;
+}
+.ph-split h2 {
+  margin-bottom: 10px;
+}
+.ph-chart {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+  height: 155px;
+  text-align: center;
+}
+.ph-chart > div {
+  flex: 1;
+}
+.ph-chart > div > div {
+  height: 94px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 2px;
+  border-bottom: 1px solid #cadfd6;
+}
+.ph-chart i {
+  width: 20%;
+  background: #0c8966;
+  border-radius: 4px 4px 0 0;
+}
+.ph-chart i + i {
+  background: #7cabc9;
+}
+.ph-chart small {
+  display: block;
+}
+.ph-scroll {
+  overflow: auto;
+  margin-top: 12px;
+}
+.ph table,
+.ph-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+.ph th {
+  background: #f2f7f5;
+  white-space: nowrap;
+}
+.ph th button {
+  border: none;
+  padding: 0;
+  background: none;
+}
+.ph :is(th, td),
+.ph-sheet :is(th, td) {
+  padding: 12px 9px;
+  border-bottom: 1px solid #e9efed;
+  vertical-align: middle;
+}
+.ph td:first-child {
+  font-weight: 550;
+}
+.ph td .ph-actions {
+  min-width: 135px;
+  gap: 4px;
+}
+.ph td :is(a, button) {
+  padding: 5px 7px;
+  font-size: 12px;
+}
+.ph-badge {
+  padding: 4px 7px;
+  color: #066648;
+  background: #e1f7eb;
+  border-radius: 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ph-badge:is(
+  [data-status="Expired"],
+  [data-status="Out of stock"],
+  [data-status="Reconcile"]
+) {
+  background: #fff1ed;
+  color: #ac341d;
+}
+.ph-badge:is(
+  [data-status="Low stock"],
+  [data-status="Quarantined"],
+  [data-status="Expiring soon"]
+) {
+  background: #fff5d8;
+  color: #79510c;
+}
+.ph-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #dbe6e3;
+  border-radius: 9px;
+  padding-left: 10px;
+}
+.ph-search input {
+  border: 0;
+  min-width: 0;
+}
+.ph-modal {
+  width: min(630px, 95vw);
+  max-height: 90dvh;
+  padding: 24px;
+  margin: auto;
+  background: white;
+  border: 0;
+  border-radius: 18px;
+  overflow: auto;
+}
+.ph-modal::backdrop {
+  background: #0a27255e;
+}
+.ph-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 15px 0;
+}
+.ph-fields label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  align-content: start;
+}
+.ph-fields :is(select, input, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.ph [role="alert"] {
+  color: #ae331b;
+}
+.ph [role="status"] {
+  background: #d9f9ed;
+}
+.ph pre,
+.ph-sheet {
+  overflow: auto;
+}
+.ph-sheet {
+  overflow-wrap: anywhere;
+  color: #111;
+}
+.ph-sheet img {
+  display: inline;
+}
+.ph-print {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .ph-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ph-split {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 670px) {
+  .ph section,
+  .ph-metrics > a {
+    padding: 12px;
+  }
+  .ph-fields:not([hidden]) {
+    grid-template-columns: 1fr;
+  }
+  .ph-grid thead {
+    display: none;
+  }
+  .ph-grid :is(table, tbody, tr) {
+    display: block;
+  }
+  .ph-grid tr {
+    border: 1px solid #dde7e5;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .ph-grid td {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+  .ph-grid td:before {
+    content: attr(data-title);
+    font-weight: 400;
+    color: #627871;
+  }
+  .ph-grid td:last-child {
+    border: none;
+  }
+  .ph-grid .ph-actions {
+    justify-content: flex-start;
+  }
+  .ph-search {
+    width: 100%;
+  }
+}
+@media print {
+  body:has(.ph-print) > *:not(.ph-print) {
+    display: none !important;
+  }
+  .ph-print {
+    display: block !important;
+  }
+  .ph-print .ph-sheet {
+    font-size: 9pt;
+    line-height: 1.25;
+    overflow: visible;
+  }
+  .ph-sheet :is(td, th) {
+    font-size: 8pt;
+    padding: 1mm;
+  }
+  .ph-sheet tr {
+    break-inside: avoid;
+  }
+  .ph-print svg {
+    max-width: 100%;
+  }
+}

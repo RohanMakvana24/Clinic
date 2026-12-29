@@ -222,10 +222,14 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     id: "pharmacy",
     label: "Pharmacy",
     items: [
+      {slug: "pharmacy", label: "Pharmacy overview", href: "/admin/pharmacy", icon: LayoutDashboard, groupId: "pharmacy", groupLabel: "Pharmacy", description: "Pharmacy overview and inventory operations"},
+      {slug: "dispensing", label: "Dispensing", href: "/admin/pharmacy/dispensing", icon: Pill, groupId: "pharmacy", groupLabel: "Pharmacy", description: "Dispensing and inventory operations"},
+      {slug: "stock-alerts", label: "Stock alerts", href: "/admin/inventory/alerts", icon: Boxes, groupId: "pharmacy", groupLabel: "Pharmacy", description: "Stock alerts and inventory operations"},
+      {slug: "pharmacy-reports", label: "Stock reports", href: "/admin/pharmacy/reports", icon: BarChart3, groupId: "pharmacy", groupLabel: "Pharmacy", description: "Stock reports and inventory operations"},
       {
         slug: "medicines",
         label: "Medicines",
-        href: "/admin/medicines",
+        href: "/admin/pharmacy/medicines",
         icon: Pill,
         groupId: "pharmacy",
         groupLabel: "Pharmacy",

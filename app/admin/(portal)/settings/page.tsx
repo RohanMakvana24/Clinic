@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import { Management } from "@/components/admin/management/Management";
 
-export const metadata: Metadata = { title: "Settings — Aastha Clinic Admin" };
+export const instant = false;
+export const metadata = { title: "Settings — Aastha Clinic Admin" };
 
-export default function SettingsPage() {
-  return <ModulePlaceholder href="/admin/settings" />;
+export default function Page() {
+  return <Management view="settings" />;
 }

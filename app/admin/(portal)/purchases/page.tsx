@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
+import Pharmacy from "@/components/admin/pharmacy/Pharmacy";
+
+export const instant = false;
 
 export const metadata: Metadata = { title: "Purchases — Aastha Clinic Admin" };
 
 export default function PurchasesPage() {
-  return <ModulePlaceholder href="/admin/purchases" />;
+  return <Pharmacy />;
 }

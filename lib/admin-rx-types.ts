@@ -15,6 +15,7 @@ export type MedicineCategory =
   | "Mother Tincture"
   | "General OPD"
   | "Topical"
+  | "Consumable"
   | "Supportive"
   | "Other";
 

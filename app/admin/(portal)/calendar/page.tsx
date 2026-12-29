@@ -1,8 +1,4 @@
-import type { Metadata } from "next";
-import { ModulePlaceholder } from "@/components/admin/ModulePlaceholder";
-
-export const metadata: Metadata = { title: "Calendar — Aastha Clinic Admin" };
-
+import { redirect } from "next/navigation";
 export default function CalendarPage() {
-  return <ModulePlaceholder href="/admin/calendar" />;
+  redirect("/admin/appointments/calendar");
 }

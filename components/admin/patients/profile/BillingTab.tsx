@@ -129,6 +129,9 @@ export function BillingTab({
 
   return (
     <div className="space-y-5">
+      {state?.pharmacy?.supplies.some(s => s.patient === patient.id) && (
+        <Link className="text-sm font-semibold text-emerald-800" href={`/admin/pharmacy/dispensing/history/${encodeURIComponent(patient.id)}`}>View dispensing history →</Link>
+      )}
       {/* Header + Totals */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#e5e9ec] bg-white px-5 py-3.5">
         <div>

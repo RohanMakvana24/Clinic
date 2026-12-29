@@ -214,6 +214,9 @@ export function RxDetailsClient({ id }: Props) {
         description={`${rx.patientName} (${rx.patientId}) · ${formatDate(rx.date)}${rx.time ? ` ${rx.time}` : ""} · ${rx.category} · ${rx.printLanguage}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            {["Finalized", "Revised"].includes(rx.status) && (
+              <Link href={`/admin/pharmacy/dispensing/${encodeURIComponent(rx.id)}`}>Dispense medicines</Link>
+            )}
             <Link href="/admin/prescriptions">
               <Button variant="secondary">
                 <ArrowLeft className="h-3.5 w-3.5" />

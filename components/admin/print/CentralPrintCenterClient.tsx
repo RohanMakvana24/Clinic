@@ -114,6 +114,7 @@ export function CentralPrintCenterClient() {
           description="Quick print any patient record, print isolated bulk Patient ID cards, and review honest print dialog history."
           actions={
             <div className="flex flex-wrap items-center gap-2">
+              <Link href="/admin/pharmacy/reports">Print stock reports</Link>
               <Link href="/admin/print-templates">
                 <Button variant="secondary" size="sm" icon={LayoutTemplate}>
                   Letterhead Designer

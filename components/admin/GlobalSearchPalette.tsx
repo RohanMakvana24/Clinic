@@ -42,6 +42,7 @@ type PaletteSection =
   | "Appointments"
   | "Billing & Receipts"
   | "Certificates & Letters"
+  | "Pharmacy"
   | "Navigation Pages";
 
 type PaletteEntry = {
@@ -165,6 +166,20 @@ export function GlobalSearchPalette({ onClose }: GlobalSearchPaletteProps) {
     }
 
     const items: PaletteEntry[] = [];
+
+    if (state?.pharmacy) {
+      const p = state.pharmacy;
+      const records = [
+        ...p.variants.map(v => ({
+          id: v.sku, label: [state.medicineCatalog?.find(m => m.id === v.medicine)?.name,v.potency,v.sku,v.barcode,...p.lots.filter(b => b.sku===v.sku).map(b => b.no)].join(" "),
+          url: "pharmacy/medicines/" + encodeURIComponent(v.medicine)
+        })),
+        ...p.orders.map(o => ({ id:o.id,label:o.id+" "+o.invoice,url:"purchases/"+o.id })),
+        ...state.suppliers.map(s => ({id:s.id,label:s.name,url:"suppliers/"+s.id}))
+      ];
+      for (const r of records.filter(x=>x.label.toLowerCase().includes(trimmed)).slice(0,6))
+        items.push({id:"ph-"+r.id, section:"Pharmacy",title:r.label,subtitle:r.id,href:"/admin/"+r.url,icon:Pill});
+    }
 
     for (const action of QUICK_CREATE_ACTIONS) {
       if (
@@ -415,6 +430,7 @@ export function GlobalSearchPalette({ onClose }: GlobalSearchPaletteProps) {
       "Appointments",
       "Billing & Receipts",
       "Certificates & Letters",
+      "Pharmacy",
       "Navigation Pages",
     ];
     let runningIndex = 0;

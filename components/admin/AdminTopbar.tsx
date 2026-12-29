@@ -599,7 +599,7 @@ export function AdminTopbar({
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-[13.5px] font-semibold leading-tight text-[#162123]">
-                      {clinic.doctor}
+                      {state?.doctor.name ?? clinic.doctor}
                     </p>
                     <p className="mt-0.5 truncate text-[12px] leading-tight text-[#647175]">
                       {clinic.degree} · Administrator

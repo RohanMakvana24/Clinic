@@ -14,6 +14,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { useAdminActions } from "@/components/admin/actions/AdminActionsProvider";
 import { AppointmentOverviewChart } from "@/components/admin/analytics/AppointmentOverviewChart";
@@ -83,7 +84,7 @@ function DashboardSkeleton() {
 }
 
 export function AdminDashboardClient() {
-  const { state, ready, actions } = useClinicStore();
+  const { state, ready, actions, stats } = useClinicStore();
   const {
     openBookAppointment,
     openRescheduleAppointment,
@@ -506,6 +507,9 @@ export function AdminDashboardClient() {
       {/* 5. Quick Actions */}
       <div className="admin-print-hidden">
         <QuickActionsStrip />
+        <Link className="mt-3 block text-sm font-medium text-emerald-800" href="/admin/inventory/alerts">
+          Pharmacy · {stats.lowStockMedicinesCount} low stock · {stats.outOfStockMedicinesCount} out of stock →
+        </Link>
       </div>
 
       {/* Phase 2B: Revenue Overview (65%) + Appointment Overview (35%) */}

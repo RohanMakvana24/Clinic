@@ -23,6 +23,7 @@ import type {
   PatientLedgerEntry,
   TaxConfig,
 } from "./admin-billing-types";
+import { localDay } from "./admin-reports";
 import { getKolkataDateISO } from "./admin-queue";
 
 export const STANDARD_INDIAN_DENOMINATIONS = [500, 200, 100, 50, 20, 10, 5, 2, 1] as const;
@@ -1008,8 +1009,8 @@ export function computeDailyCollectionSummary(input: {
   const todaysDiscountsPaise = todaysInvoices.reduce((s, i) => s + i.totalDiscountPaise, 0);
 
   // Adjustments created on or before dateISO
-  const adjUpToPrev = adjustments.filter((a) => a.createdAt.slice(0, 10) < dateISO);
-  const adjUpToToday = adjustments.filter((a) => a.createdAt.slice(0, 10) <= dateISO);
+  const adjUpToPrev = adjustments.filter((a) => localDay(a.createdAt) < dateISO);
+  const adjUpToToday = adjustments.filter((a) => localDay(a.createdAt) <= dateISO);
   const payUpToPrev = payments.filter((p) => p.status === "Successful" && p.date.slice(0, 10) < dateISO);
   const payUpToToday = payments.filter((p) => p.status === "Successful" && p.date.slice(0, 10) <= dateISO);
   const refUpToPrev = refunds.filter((r) => r.status === "Completed" && r.date.slice(0, 10) < dateISO);

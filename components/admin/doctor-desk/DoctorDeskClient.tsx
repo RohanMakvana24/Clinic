@@ -805,6 +805,9 @@ export function DoctorDeskClient() {
                 Complete Consultation
               </Button>
               {activeToken?.patientId && (
+                <Link className="text-sm font-semibold text-emerald-800" href={`/admin/pharmacy/dispensing/history/${encodeURIComponent(activeToken.patientId)}`}>Medicine supply history</Link>
+              )}
+              {activeToken?.patientId && (
                 <Link
                   href={`/admin/billing/new?patientId=${encodeURIComponent(activeToken.patientId)}`}
                   className="col-span-1 inline-flex h-9 items-center justify-center rounded-lg border border-[#d5e2dd] bg-[#f8faf9] text-[12.5px] font-medium text-[#046c4b] hover:bg-[#edf6f2] sm:col-span-2"

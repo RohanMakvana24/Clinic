@@ -12,7 +12,7 @@ export type Doctor = {
   city: string;
 };
 
-export type StaffRole = "Receptionist" | "Dispenser" | "Clinic Assistant";
+export type StaffRole = "Doctor" | "Pharmacist" | "Receptionist" | "Dispenser" | "Clinic Assistant";
 
 export type StaffMember = {
   id: string;
@@ -306,6 +306,9 @@ export type FollowUp = {
 };
 
 export type Supplier = {
+  address?: string;
+  gst?: string;
+  notes?: string;
   id: string; // SUP-00001
   name: string;
   contactPerson: string;
@@ -380,6 +383,11 @@ export type ExpenseCategory =
   | "Software";
 
 export type Expense = {
+  notes?: string;
+  receipt?: { key: string; name: string };
+  history?: Omit<Expense, "history">[];
+  modifiedAt?: string;
+  modifiedBy?: string;
   id: string; // EXP-00001
   title: string;
   category: ExpenseCategory;
@@ -513,6 +521,7 @@ export type DoctorNote = {
 };
 
 export type ClinicStoreState = {
+  pharmacy?: import("./admin-pharmacy").Pharmacy;
   version: number;
   seededAt: string;
   doctor: Doctor;

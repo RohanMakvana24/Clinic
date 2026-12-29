@@ -42,3 +42,7 @@ next-env.d.ts
 
 # local tooling
 /.opencode
+.opencode
+
+# Local Git authentication
+/token.txt
