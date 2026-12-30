@@ -5,6 +5,7 @@ export const dailyPages = [
   "patients",
   "queue",
   "doctor-desk",
+  "medicines",
   "follow-ups",
   "billing",
   "expenses",
@@ -31,4 +32,31 @@ export function dailyAccess(role: Role, page: string) {
     ].includes(page) ||
       /^prescriptions\/[^/]+\/print$/.test(page))
   );
+}
+
+// Demo records retain only the first two and last four mobile digits.
+export function mobileMatches(phone: string, query: string) {
+  const digits = query.trim().replace(/^\+91\s*/, "");
+  if (!/^\d{10}$/.test(digits)) return false;
+  const stored = phone.replace(/\D/g, "");
+  return phone.includes("•")
+    ? stored.endsWith(digits.slice(0, 2) + digits.slice(-4))
+    : stored.endsWith(digits);
+}
+
+export function caseTerms(
+  firstDate: string | undefined,
+  today: string,
+  validityDays: number,
+  fullPaise: number,
+) {
+  if (!firstDate) return { fee: fullPaise, valid: false, through: "" };
+  const start = Date.parse(firstDate);
+  const end = start + (validityDays - 1) * 86400000;
+  const valid = start <= Date.parse(today) && Date.parse(today) <= end;
+  return {
+    fee: valid ? Math.round(fullPaise / 2) : fullPaise,
+    valid,
+    through: new Date(end).toISOString().slice(0, 10),
+  };
 }

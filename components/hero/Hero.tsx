@@ -1,12 +1,9 @@
 "use client";
 
-import { AppointmentDialog } from "../clinic-hours/AppointmentDialog";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
-  CalendarDays,
   CirclePlay,
   Clock,
   MapPin,
@@ -25,17 +22,11 @@ import "./hero.css";
 const Scene = dynamic(() => import("../three/HeroScene"), { ssr: false });
 
 function Actions() {
-  const modal = useRef<HTMLDialogElement>(null);
+
   return (
     <>
       <div className="hero-actions">
-        <button onClick={() => modal.current?.showModal()}>
-          <span className="btn-inner">
-            <CalendarDays />
-            Book Appointment
-            <ArrowRight />
-          </span>
-        </button>
+
         <button onClick={() => { window.location.hash = "about-doctor"; }}>
           <span className="btn-inner">
             <CirclePlay />
@@ -43,7 +34,7 @@ function Actions() {
           </span>
         </button>
       </div>
-      <AppointmentDialog modal={modal} />
+
     </>
   );
 }

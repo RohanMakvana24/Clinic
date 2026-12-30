@@ -4,7 +4,6 @@ import {
   Activity,
   AlertTriangle,
   CalendarClock,
-  CalendarPlus,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -122,7 +121,7 @@ function hasKnownAllergy(allergies?: string): boolean {
 
 export function DoctorDeskClient() {
   const { state, ready, actions } = useClinicStore();
-  const { openQuickBilling, openBookAppointment, notify } = useAdminActions();
+  const { openQuickBilling, notify } = useAdminActions();
 
   const availabilityConfig = useSyncExternalStore(
     subscribeAvailabilityConfig,
@@ -1049,19 +1048,7 @@ export function DoctorDeskClient() {
                     </Link>
                   );
                 })}
-                <button
-                  type="button"
-                  onClick={() =>
-                    openBookAppointment({ initialPatientId: activeToken.patientId })
-                  }
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e9ec] bg-[#fafbfb] px-3 py-2 text-left text-[12px] font-medium text-[#2c383b] transition-colors hover:border-[#b9d4c9] hover:bg-[#edf6f2] hover:text-[#046c4b]"
-                >
-                  <CalendarPlus
-                    className="size-3.5 shrink-0 text-[#046c4b]"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">Schedule Follow-up</span>
-                </button>
+
                 <button
                   type="button"
                   onClick={() =>

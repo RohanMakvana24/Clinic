@@ -3,8 +3,6 @@ import {useSite} from "../SitePreview";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
-  CalendarDays,
   Layers,
   Sunrise,
   Sunset,
@@ -21,7 +19,6 @@ import {
 } from "@/lib/clinic-schedule";
 import { useISTTime } from "@/hooks/useISTTime";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { AppointmentDialog } from "./AppointmentDialog";
 import ClockFallback from "./ClockFallback";
 import "./hours.css";
 
@@ -50,8 +47,7 @@ function Trace() {
 export default function ClinicHours() {
   const {hours}=useSite();
   const root = useRef<HTMLElement>(null),
-    stage = useRef<HTMLDivElement>(null),
-    modal = useRef<HTMLDialogElement>(null);
+    stage = useRef<HTMLDivElement>(null);
   const [near, init] = useState(false),
     [active, setActive] = useState(false),
     [live, setLive] = useState(false),
@@ -126,25 +122,6 @@ export default function ClinicHours() {
           { strokeDasharray: 1, strokeDashoffset: 1, duration: 1.1 },
           0,
         );
-      if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
-      const button = el.querySelector(".hours-book")!;
-      const x = gsap.quickTo(button, "x", { duration: 0.3 }),
-        y = gsap.quickTo(button, "y", { duration: 0.3 });
-      function move(e: Event) {
-        const b = button.getBoundingClientRect();
-        x(((e as PointerEvent).clientX - b.left - b.width / 2) * 0.045);
-        y(((e as PointerEvent).clientY - b.top - b.height / 2) * 0.13);
-      }
-      function reset() {
-        x(0);
-        y(0);
-      }
-      button.addEventListener("pointermove", move);
-      button.addEventListener("pointerleave", reset);
-      return () => {
-        button.removeEventListener("pointermove", move);
-        button.removeEventListener("pointerleave", reset);
-      };
     }, el);
     return () => {
       preload.disconnect();
@@ -298,15 +275,7 @@ export default function ClinicHours() {
               );
             })}
           </div>
-          <button
-            className="hours-book"
-            onClick={() => modal.current?.showModal()}
-          >
-            <CalendarDays size={18} />
-            Book Appointment
-            <ArrowRight size={18} />
-          </button>
-          <AppointmentDialog modal={modal} />
+
         </div>
       </div>
       <Trace />

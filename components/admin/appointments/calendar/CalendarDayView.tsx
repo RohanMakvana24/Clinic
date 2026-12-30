@@ -1,11 +1,10 @@
 "use client";
 
-import { Ban, CalendarOff, Clock, Coffee, Hash, Plus } from "lucide-react";
+import { Ban, CalendarOff, Clock, Coffee, Hash } from "lucide-react";
 import { useMemo } from "react";
 import { PatientAvatar, StatusBadge } from "@/components/admin/ui";
 import type { EnrichedAppointmentRow } from "@/lib/admin-appointments";
 import {
-  formatSlotRangeLabel,
   generateTimelineMinutes,
   getCalendarStatusStyle,
   getHolidayForDate,
@@ -26,7 +25,6 @@ type CalendarDayViewProps = {
   appointments: EnrichedAppointmentRow[];
   kolkataNow: { dateISO: string; minute: number };
   onSelectAppointment: (row: EnrichedAppointmentRow) => void;
-  onBookSlot: (dateISO: string, time24: string) => void;
 };
 
 export function CalendarDayView({
@@ -34,7 +32,6 @@ export function CalendarDayView({
   appointments,
   kolkataNow,
   onSelectAppointment,
-  onBookSlot,
 }: CalendarDayViewProps) {
   const holiday = getHolidayForDate(dateISO);
   const sessions = getSessionsForDate(dateISO);
@@ -168,29 +165,9 @@ export function CalendarDayView({
                 );
               })}
 
-              {canBook && (
-                <button
-                  type="button"
-                  onClick={() => onBookSlot(dateISO, time24)}
-                  className="inline-flex cursor-pointer items-center gap-1 text-[11.5px] font-medium text-[#046c4b] hover:underline"
-                >
-                  <Plus className="size-3.5" aria-hidden="true" />
-                  <span>Book open slot at {timeLabel(minute)}</span>
-                </button>
-              )}
             </div>
           ) : canBook ? (
-            <button
-              type="button"
-              onClick={() => onBookSlot(dateISO, time24)}
-              className="flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-xl border border-dashed border-[#dce3e1] bg-[#fafbfb] px-3.5 text-left text-[12.5px] text-[#5c696d] transition-colors hover:border-[#046c4b] hover:bg-[#edf6f2] hover:text-[#046c4b]"
-            >
-              <span>Available · {formatSlotRangeLabel(minute)}</span>
-              <span className="inline-flex items-center gap-1 font-medium">
-                <Plus className="size-3.5" aria-hidden="true" />
-                <span>Book</span>
-              </span>
-            </button>
+            <div className="px-3 py-2 text-xs text-slate-500">Available</div>
           ) : matchingBlock ? (
             <div className="flex min-h-[42px] items-center justify-between gap-2 rounded-xl border border-[#d1d5db] bg-[#f3f4f6] px-3.5 text-[12px] text-[#374151]">
               <span className="inline-flex items-center gap-1.5 font-medium">

@@ -17,7 +17,6 @@ import {
   Hash,
   MoreHorizontal,
   Play,
-  Plus,
   Printer,
   RotateCcw,
   Search,
@@ -193,7 +192,7 @@ function RowActionsMenu({
 export function AppointmentsClient() {
   const router = useRouter();
   const { state, actions } = useClinicStore();
-  const { openBookAppointment, openPrintCenter, notify } =
+  const { openPrintCenter, notify } =
     useAdminActions();
 
   const todayISO = toISODate(new Date());
@@ -806,13 +805,7 @@ export function AppointmentsClient() {
             >
               Export CSV
             </Button>
-            <Button
-              size="sm"
-              icon={Plus}
-              onClick={() => openBookAppointment()}
-            >
-              New Appointment
-            </Button>
+
           </div>
         }
       />
@@ -1237,22 +1230,14 @@ export function AppointmentsClient() {
             description={
               hasActiveFilters
                 ? "Try clearing your search, switching back to All Dates, or adjusting the status filter."
-                : "No appointments have been scheduled yet. Book the first consultation to get started."
+                : "No appointments recorded."
             }
             action={
               hasActiveFilters ? (
                 <Button variant="outline" size="sm" onClick={resetAllFilters}>
                   Reset Filters
                 </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  icon={Plus}
-                  onClick={() => openBookAppointment()}
-                >
-                  Book Appointment
-                </Button>
-              )
+              ) : undefined
             }
             className="rounded-none border-0"
           />

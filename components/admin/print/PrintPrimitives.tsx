@@ -2,6 +2,7 @@
 
 import type { PrintTemplateConfig } from "@/lib/admin-print";
 import { clinic } from "@/lib/clinic-data";
+import "./clinical-print.css";
 
 export function ClinicLogoMark({
   size = 34,
@@ -27,6 +28,18 @@ export function ClinicLogoMark({
       className={`shrink-0 object-contain select-none ${className}`}
     />
   );
+}
+
+export function PrintDocumentHeader({
+  title, clinicName = "Aastha Clinic", detail, monochrome = false,
+}: {
+  title: string; clinicName?: string; detail?: string; monochrome?: boolean;
+}) {
+  return <div className="clinic-print-header">
+    <div className="clinic-print-brand"><ClinicLogoMark size={35} monochrome={monochrome}/>
+    <div><b>{clinicName}</b>{detail&&<small>{detail}</small>}</div></div>
+    <span className="clinic-print-label">{title}</span>
+  </div>;
 }
 
 /**
@@ -75,7 +88,7 @@ export function ClinicLetterhead({
 
   return (
     <div
-      className={`flex items-start justify-between gap-3 border-b-2 pb-3 ${
+      className={`clinic-print-header flex items-start justify-between gap-3 border-b-2 pb-3 ${
         config.headerAlign === "center" ? "flex-col items-center text-center" : ""
       }`}
       style={{ borderColor: accent }}

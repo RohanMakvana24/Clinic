@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   BellOff,
-  CalendarCheck,
   CalendarClock,
   CheckCircle2,
   Lock,
@@ -30,7 +29,6 @@ import {
 import { getFollowUpTimeBadge, getFollowUpWorkflowStatus } from "@/lib/admin-rx";
 import { addDaysISO, formatDate } from "@/lib/admin-format";
 import { getKolkataDateISO } from "@/lib/admin-queue";
-import { getSlotsForDate } from "@/lib/admin-slots";
 
 type Props = {
   id: string;
@@ -45,10 +43,6 @@ export function FollowUpDetailsClient({ id }: Props) {
   const [newDate, setNewDate] = useState("");
   const [newTime, setNewTime] = useState("");
   const [rescheduleReason, setRescheduleReason] = useState("");
-
-  const [bookOpen, setBookOpen] = useState(false);
-  const [bookDate, setBookDate] = useState("");
-  const [bookTime, setBookTime] = useState("");
 
   const [contactOpen, setContactOpen] = useState(false);
   const [contactMethod, setContactMethod] = useState<"Phone" | "In Person" | "Note">("Phone");
@@ -68,11 +62,6 @@ export function FollowUpDetailsClient({ id }: Props) {
   const fu = useMemo(
     () => (state?.followUps ?? []).find((f) => f.id === id),
     [state, id],
-  );
-
-  const bookSlots = useMemo(
-    () => (bookDate && state ? getSlotsForDate(bookDate, state.appointments) : []),
-    [bookDate, state],
   );
 
   if (!ready || !state) {
@@ -130,19 +119,7 @@ export function FollowUpDetailsClient({ id }: Props) {
                 </Button>
               </Link>
             )}
-            {!fu.appointmentId && wf !== "Completed" && wf !== "Cancelled" && (
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setBookDate(fu.dueDate);
-                  setBookTime("");
-                  setBookOpen(true);
-                }}
-              >
-                <CalendarCheck className="h-3.5 w-3.5" />
-                Book Appointment
-              </Button>
-            )}
+
             {wf !== "Completed" && wf !== "Cancelled" && (
               <Button
                 onClick={() => {
@@ -431,58 +408,6 @@ export function FollowUpDetailsClient({ id }: Props) {
         </div>
       </Modal>
 
-      {/* Book Appointment Modal */}
-      <Modal
-        open={bookOpen}
-        onClose={() => setBookOpen(false)}
-        title="Book Clinic Appointment for Follow-up"
-        footer={
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setBookOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              disabled={!bookDate || !bookTime}
-              onClick={() => {
-                const res = actions.bookAppointmentForFollowUp(fu.id, bookDate, bookTime);
-                if (res.ok) {
-                  notify(`Booked confirmed appointment ${res.appointmentId}.`);
-                  setBookOpen(false);
-                } else {
-                  notify(res.error, "error");
-                }
-              }}
-            >
-              Confirm Booking
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-3">
-          <FormField label="Date" required>
-            <Input
-              type="date"
-              value={bookDate}
-              onChange={(e) => {
-                setBookDate(e.target.value);
-                setBookTime("");
-              }}
-            />
-          </FormField>
-          <FormField label="Available Slot" required>
-            <Select value={bookTime} onChange={(e) => setBookTime(e.target.value)}>
-              <option value="">Select slot...</option>
-              {bookSlots
-                .filter((s) => !s.booked && !s.blocked)
-                .map((s) => (
-                  <option key={s.time} value={s.time}>
-                    {s.label} ({s.session})
-                  </option>
-                ))}
-            </Select>
-          </FormField>
-        </div>
-      </Modal>
 
       {/* Contact Attempt Modal */}
       <Modal

@@ -2,7 +2,6 @@
 
 import {
   AlertTriangle,
-  CalendarPlus,
   ExternalLink,
   UserPlus,
 } from "lucide-react";
@@ -29,7 +28,7 @@ import type { Gender, Patient } from "@/lib/admin-types";
 
 type QuickPatientDrawerProps = {
   onClose: () => void;
-  onSaved: (patient: Patient, bookAfter: boolean) => void;
+  onSaved: (patient: Patient) => void;
   onViewExisting?: (patientId: string) => void;
   onError?: (message: string) => void;
 };
@@ -156,7 +155,7 @@ export function QuickPatientDrawer({
     return { ok: Object.keys(nextErrors).length === 0, parsedAge: Math.round(parsedAge) };
   };
 
-  const handleSave = (bookAfter: boolean) => {
+  const handleSave = () => {
     const { ok, parsedAge } = validate();
     if (!ok) {
       onError?.("Please review the highlighted patient details.");
@@ -179,7 +178,7 @@ export function QuickPatientDrawer({
       status: "Active",
     });
 
-    onSaved(patient, bookAfter);
+    onSaved(patient);
   };
 
   return (
@@ -195,15 +194,8 @@ export function QuickPatientDrawer({
             <Button variant="outline" size="sm" onClick={handleRequestClose}>
               Cancel
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={CalendarPlus}
-              onClick={() => handleSave(true)}
-            >
-              Save &amp; Book Appointment
-            </Button>
-            <Button size="sm" icon={UserPlus} onClick={() => handleSave(false)}>
+
+            <Button size="sm" icon={UserPlus} onClick={() => handleSave()}>
               Save Patient
             </Button>
           </>

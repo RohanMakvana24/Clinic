@@ -43,7 +43,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "New Consultation",
       category: "New Consultation",
       shortCode: "NEW-CON",
-      description: "Initial homeopathic consultation and remedy selection (demo rate).",
+      description: "Initial homeopathic consultation and remedy selection.",
       defaultChargePaise: 50000, // ₹500
       taxApplicable: false,
       status: "Active",
@@ -55,7 +55,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Follow-up Consultation",
       category: "Follow-up Consultation",
       shortCode: "FU-CON",
-      description: "Routine follow-up review and progress assessment (demo rate).",
+      description: "Routine follow-up review and progress assessment.",
       defaultChargePaise: 30000, // ₹300
       taxApplicable: false,
       status: "Active",
@@ -67,7 +67,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Detailed Homeopathy Case Taking",
       category: "Homeopathy Case Taking",
       shortCode: "CASE-TK",
-      description: "Extended constitutional case taking session (demo rate).",
+      description: "Extended constitutional case taking session.",
       defaultChargePaise: 80000, // ₹800
       taxApplicable: false,
       status: "Active",
@@ -79,7 +79,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Patient Registration",
       category: "Registration Charges",
       shortCode: "REG",
-      description: "One-time new patient file & registration fee (demo rate).",
+      description: "One-time new patient file & registration fee.",
       defaultChargePaise: 10000, // ₹100
       taxApplicable: false,
       status: "Active",
@@ -91,7 +91,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "General Consultation",
       category: "General Consultation",
       shortCode: "GEN-CON",
-      description: "Standard outpatient review consultation (demo rate).",
+      description: "Standard outpatient review consultation.",
       defaultChargePaise: 40000, // ₹400
       taxApplicable: false,
       status: "Active",
@@ -102,7 +102,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Homeopathic Globules Pack (2 Weeks)",
       category: "Medicine Charges",
       shortCode: "MED-2W",
-      description: "Dispensed homeopathic medicine supply for 14 days (demo rate).",
+      description: "Dispensed homeopathic medicine supply for 14 days.",
       defaultChargePaise: 25000, // ₹250
       taxApplicable: false,
       status: "Active",
@@ -113,7 +113,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Homeopathic Drops / Mother Tincture",
       category: "Medicine Charges",
       shortCode: "MED-MT",
-      description: "30ml dilution / mother tincture bottle (demo rate).",
+      description: "30ml dilution / mother tincture bottle.",
       defaultChargePaise: 18000, // ₹180
       taxApplicable: false,
       status: "Active",
@@ -124,7 +124,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Clinic Dressing",
       category: "Dressing",
       shortCode: "DRESS",
-      description: "Minor wound cleaning & sterile dressing (demo rate).",
+      description: "Minor wound cleaning & sterile dressing.",
       defaultChargePaise: 15000, // ₹150
       taxApplicable: false,
       status: "Active",
@@ -134,7 +134,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Nebulization / Minor Procedure",
       category: "Procedure Charges",
       shortCode: "PROC",
-      description: "In-clinic supportive procedure charge (demo rate).",
+      description: "In-clinic supportive procedure charge.",
       defaultChargePaise: 20000, // ₹200
       taxApplicable: false,
       status: "Active",
@@ -144,7 +144,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Blood Glucose / BP Check",
       category: "Investigation Charges",
       shortCode: "INV-CHK",
-      description: "Point-of-care screening check (demo rate).",
+      description: "Point-of-care screening check.",
       defaultChargePaise: 10000, // ₹100
       taxApplicable: false,
       status: "Active",
@@ -154,7 +154,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Medical Certificate Fee",
       category: "Medical Certificate",
       shortCode: "CERT",
-      description: "Administrative charge for fitness/attendance certificate (demo rate).",
+      description: "Administrative charge for fitness/attendance certificate.",
       defaultChargePaise: 20000, // ₹200
       taxApplicable: false,
       status: "Active",
@@ -164,7 +164,7 @@ export function buildDefaultBillingServices(nowIso: string): BillingService[] {
       name: "Acute Tele-Review Charge",
       category: "Other Services",
       shortCode: "TELE",
-      description: "Short phone-based acute symptom review (demo rate).",
+      description: "Short phone-based acute symptom review.",
       defaultChargePaise: 25000, // ₹250
       taxApplicable: false,
       status: "Active",
@@ -192,7 +192,7 @@ export type Phase8Bundle = {
  * cash, UPI, split, failed, cancelled, full/partial refund, credit adjustment, overdue,
  * previous outstanding collection, daily cash closing with difference & reopened example).
  */
-export function buildPhase8SeedAndMigration(state: ClinicStoreState): Phase8Bundle {
+export function buildPhase8SeedAndMigration(state: ClinicStoreState, includeSamples = true): Phase8Bundle {
   const todayISO = getKolkataDateISO(Date.now());
   const nowIso = new Date().toISOString();
   const existingMeta = state.billingMeta;
@@ -428,6 +428,24 @@ export function buildPhase8SeedAndMigration(state: ClinicStoreState): Phase8Bund
     adjustmentsList.push(...(state.billingAdjustments ?? []));
     cashMovements.push(...(state.cashMovements ?? []));
     dailyClosings.push(...(state.dailyClosings ?? []));
+  }
+
+  if (!includeSamples) {
+    return {
+      billingMeta: {
+        migratedFromLegacyVersion: PHASE8_MIGRATION_VERSION,
+        processedIdempotencyKeys: existingMeta?.processedIdempotencyKeys ?? [],
+      },
+      billingPreferences: state.billingPreferences ?? DEFAULT_BILLING_PREFERENCES,
+      billingServices: services,
+      billingInvoices: state.billingInvoices ?? Array.from(invoicesMap.values()),
+      billingPayments: state.billingPayments ?? paymentsList,
+      billingReceipts: state.billingReceipts ?? receiptsList,
+      billingRefunds: state.billingRefunds ?? refundsList,
+      billingAdjustments: state.billingAdjustments ?? adjustmentsList,
+      cashMovements: state.cashMovements ?? [],
+      dailyClosings: state.dailyClosings ?? [],
+    };
   }
 
   // 2. Seed rich Section 58 demonstration scenarios (using INV-2026-8xxxx IDs to never collide with legacy)

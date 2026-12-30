@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  CalendarPlus,
   FilePlus2,
   ReceiptText,
   Stethoscope,
@@ -38,13 +37,7 @@ export const QUICK_CREATE_ACTIONS: QuickCreateAction[] = [
     href: "/admin/patients/new",
     icon: UserPlus,
   },
-  {
-    id: "new-appointment",
-    label: "New Appointment",
-    description: "Schedule a consultation slot",
-    href: "/admin/appointments/new",
-    icon: CalendarPlus,
-  },
+
   {
     id: "new-case",
     label: "New Case",

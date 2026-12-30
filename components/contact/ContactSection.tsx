@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
-  ArrowRight,
-  Calendar,
   Check,
   Clock,
   Copy,
@@ -64,8 +61,7 @@ export default function ContactSection() {
             </div>
             <p className="contact-lede">
               Located near Mayani Chowk on Chandreshnagar Main Road, Rajkot. Use
-              the live map for directions or prepare your appointment slip in
-              minutes.
+              the live map for directions.
             </p>
           </header>
 
@@ -73,8 +69,8 @@ export default function ContactSection() {
             {/* ─── Left: Real Interactive Clinic Map ─── */}
             <PulseMap />
 
-            {/* ─── Right: Clean Direct Details & Booking Studio Link ─── */}
-            <aside className="contact-panel" aria-label="Clinic details and booking">
+            {/* ─── Right: Clinic details ─── */}
+            <aside className="contact-panel" aria-label="Clinic details">
               <div className="contact-panel-top">
                 <p className="contact-status" data-open={Boolean(status?.active)}>
                   <i aria-hidden />
@@ -143,25 +139,6 @@ export default function ContactSection() {
                 </div>
               </div>
 
-              {/* Clean CTA card routing to dedicated /appointment studio */}
-              <div className="contact-book-card">
-                <div className="contact-book-head">
-                  <Calendar aria-hidden />
-                  <span>Ready to visit?</span>
-                </div>
-                <h3 className={editorial.className}>
-                  Prepare your appointment request.
-                </h3>
-                <p>
-                  Select your care concern, pick a morning or evening slot, and
-                  generate a printable or copyable request slip for{" "}
-                  {clinic.doctor}.
-                </p>
-                <Link href="/appointment" className="contact-book-cta">
-                  <span>Open Appointment Studio</span>
-                  <ArrowRight aria-hidden />
-                </Link>
-              </div>
             </aside>
           </div>
 

@@ -10,7 +10,6 @@ import {
   Target,
   LampDesk,
   ArrowRight,
-  X,
 } from "lucide-react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { gsap } from "@/lib/gsap";
@@ -24,8 +23,7 @@ const Scene = dynamic(() => import("./DeskScene"), { ssr: false });
 const icons = [UserRound, Leaf, Hospital, Target];
 export default function DoctorDesk() {
   const {clinic}=useSite();
-  const root = useRef<HTMLElement>(null),
-    modal = useRef<HTMLDialogElement>(null);
+  const root = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const [near, setNear] = useState(false),
     [active, setActive] = useState(false),
@@ -43,7 +41,7 @@ export default function DoctorDesk() {
     data = chapters[current];
   const action = useCallback((i: number) => {
     if (i === 2) window.open(directions, "_blank", "noopener,noreferrer");
-    else modal.current?.showModal();
+    else window.location.hash = "contact";
   }, []);
   useEffect(() => {
     const el = root.current!,
@@ -220,27 +218,6 @@ export default function DoctorDesk() {
       <small>
         Demo content · Clinic details and proposed messaging await approval.
       </small>
-      <dialog
-        ref={modal}
-        aria-label="Consultation demo"
-        className="m-auto max-w-[min(92vw,440px)] rounded-3xl bg-ivory p-8 backdrop:bg-black/40"
-      >
-        <button
-          className="absolute right-4 top-4"
-          aria-label="Close"
-          onClick={() => modal.current?.close()}
-        >
-          <X />
-        </button>
-        <h3 className="mb-3 text-xl font-bold">Consultation demo</h3>
-        <p>Online booking is unavailable. No appointment has been made.</p>
-        <p className="my-4">
-          {clinic.weekdays}
-          <br />
-          {clinic.sunday}
-        </p>
-        <p>{clinic.address}</p>
-      </dialog>
     </section>
   );
 }

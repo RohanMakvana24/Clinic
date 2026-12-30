@@ -34,4 +34,4 @@ export const directions =
   "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("Aastha Clinic, " + clinic.address);
 export const actionLabel = (i: number) =>
-  i === 2 ? "Get Directions" : "Book Consultation";
+  i === 2 ? "Get Directions" : "Contact Clinic";

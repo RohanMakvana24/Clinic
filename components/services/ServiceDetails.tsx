@@ -1,10 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowLeft, ArrowUpRight, ArrowRight, CalendarDays, FolderClosed } from "lucide-react";
+import { ArrowLeft, ArrowRight, FolderClosed } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { editorial } from "@/app/fonts";
-import { APPOINTMENT_HREF } from "@/components/navigation/nav-items";
 import type { Service } from "@/lib/services-data";
 import { PANEL_ID, tabId } from "./ServiceNavigation";
 
@@ -98,12 +97,6 @@ export function ServiceDetails({ services, index, prevIndex, reduced, onSelect }
           <Content service={service} />
         </div>
       </div>
-
-      <a href={APPOINTMENT_HREF} className="p-cta">
-        <CalendarDays aria-hidden />
-        Book Consultation
-        <ArrowUpRight aria-hidden className="p-cta-arrow" />
-      </a>
 
       <div className="p-pager">
         <button

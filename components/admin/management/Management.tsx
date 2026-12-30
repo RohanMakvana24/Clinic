@@ -15,7 +15,6 @@ import { RolePicker } from "./Roles";
 import { Dialog } from "../pharmacy/Controls";
 import { clinicDay } from "@/lib/admin-pharmacy";
 import { localDay } from "@/lib/admin-reports";
-import { resetDemoData } from "@/lib/admin-store";
 import type { StaffMember, Doctor, ClinicStoreState } from "@/lib/admin-types";
 import { Website } from "./Website";
 const pages = {
@@ -314,8 +313,6 @@ function Logs({ state }: { state: ClinicStoreState }) {
   );
 }
 function Preferences() {
-  const [confirm, ask] = useState(false),
-    [message, notify] = useState("");
   return (
     <>
       <div className="grid gap-x-4 sm:grid-cols-2">
@@ -337,43 +334,6 @@ function Preferences() {
           </section>
         ))}
       </div>
-      <section>
-        <h2>Reset demo records</h2>
-        <p>
-          Replace this browser’s clinic register, staff, profile, billing and
-          stock with sample records. Separate schedules, website drafts,
-          uploaded files and login stay on this device.
-        </p>
-        <button onClick={() => ask(true)}>Reset demo records</button>
-        {message && <p role="status">{message}</p>}
-      </section>
-      {confirm && (
-        <Dialog
-          title="Replace all clinic demo records?"
-          close={() => ask(false)}
-        >
-          <p>
-            This clears your changes to the register and removes document links.
-            You cannot undo this.
-          </p>
-          <footer>
-            <button onClick={() => ask(false)}>Cancel</button>
-            <button
-              onClick={() => {
-                try {
-                  resetDemoData();
-                  notify("Sample records restored.");
-                } catch {
-                  notify("Could not restore records. Check browser storage.");
-                }
-                ask(false);
-              }}
-            >
-              Confirm reset
-            </button>
-          </footer>
-        </Dialog>
-      )}
     </>
   );
 }

@@ -3,6 +3,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  async redirects() {
+    return [
+      { source: "/appointment", destination: "/", permanent: false },
+      {
+        source: "/admin/appointments/new",
+        destination: "/admin/patients",
+        permanent: false,
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   allowedDevOrigins: [

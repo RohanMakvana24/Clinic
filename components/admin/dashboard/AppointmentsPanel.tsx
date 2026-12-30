@@ -233,7 +233,7 @@ export function AppointmentsPanel({
             <EmptyState
               icon={Calendar}
               title="No appointments match"
-              description="Try switching tabs, adjusting the date filter, or booking a new slot."
+              description="Try switching tabs or adjusting the date filter."
               className="border-dashed py-10"
             />
           </div>

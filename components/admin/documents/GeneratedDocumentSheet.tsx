@@ -1,5 +1,6 @@
 "use client";
 
+import "../print/clinical-print.css";
 import {
   buildOpaqueDocumentRef,
   createDefaultLetterhead,
@@ -415,7 +416,7 @@ export function GeneratedDocumentSheet({
         >
           {labels.investigationsTitle}
         </h3>
-        <table className="w-full border-collapse border border-slate-300 text-left">
+        <table className="clinic-print-table w-full border-collapse border border-slate-300 text-left">
           <thead>
             <tr style={{ backgroundColor: isMono ? "#f3f4f6" : "#ecfdf5" }}>
               <th className="border border-slate-300 px-2 py-1 font-semibold">#</th>
@@ -570,7 +571,7 @@ export function GeneratedDocumentSheet({
 
   return (
     <div
-      className={`phase9-print-sheet relative mx-auto overflow-hidden bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 print:shadow-none print:ring-0 ${className}`}
+      className={`clinic-document phase9-print-sheet relative mx-auto overflow-hidden bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 print:shadow-none print:ring-0 ${className}`}
       style={{
         width: `${dims.widthMm}mm`,
         minHeight: `${dims.heightMm}mm`,

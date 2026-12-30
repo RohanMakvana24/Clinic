@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Clock,
   List,
-  Plus,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -116,7 +115,7 @@ function readCalendarViewSnapshot(): CalendarView {
 export function AppointmentCalendarClient() {
   const router = useRouter();
   const { state, actions } = useClinicStore();
-  const { openBookAppointment, openRescheduleAppointment, notify } =
+  const { openRescheduleAppointment, notify } =
     useAdminActions();
 
   const availConfig = useSyncExternalStore(
@@ -285,13 +284,6 @@ export function AppointmentCalendarClient() {
       setAnchorISO((prev) => addDaysCalendar(prev, direction * 14));
     }
   };
-
-  const handleBookSlot = useCallback(
-    (dateISO: string, time24: string) => {
-      openBookAppointment({ initialDate: dateISO, initialTime: time24 });
-    },
-    [openBookAppointment],
-  );
 
   const handleStatusTransition = useCallback(
     (
@@ -543,13 +535,7 @@ export function AppointmentCalendarClient() {
               <List className="size-4 text-[#046c4b]" aria-hidden="true" />
               <span>List View</span>
             </Link>
-            <Button
-              size="sm"
-              icon={Plus}
-              onClick={() => openBookAppointment({ initialDate: anchorISO })}
-            >
-              New Appointment
-            </Button>
+
           </div>
         }
       />
@@ -773,7 +759,7 @@ export function AppointmentCalendarClient() {
             appointments={filteredRows}
             kolkataNow={kolkataNow}
             onSelectAppointment={(row) => setActiveDrawerId(row.id)}
-            onBookSlot={handleBookSlot}
+
           />
         )}
 
@@ -784,7 +770,7 @@ export function AppointmentCalendarClient() {
             allAppointments={allEnrichedRows}
             kolkataNow={kolkataNow}
             onSelectAppointment={(row) => setActiveDrawerId(row.id)}
-            onBookSlot={handleBookSlot}
+
             onRequestDropReschedule={handleRequestDropReschedule}
             onDayHeaderClick={handleOpenDayView}
           />
@@ -797,7 +783,7 @@ export function AppointmentCalendarClient() {
             kolkataNow={kolkataNow}
             onSelectAppointment={(row) => setActiveDrawerId(row.id)}
             onSelectDateDayView={handleOpenDayView}
-            onBookSlot={handleBookSlot}
+
           />
         )}
 
@@ -808,7 +794,7 @@ export function AppointmentCalendarClient() {
             kolkataNow={kolkataNow}
             onSelectAppointment={(row) => setActiveDrawerId(row.id)}
             onAction={handleRowAction}
-            onBookNew={() => openBookAppointment({ initialDate: anchorISO })}
+
             onResetFilters={resetFilters}
             hasActiveFilters={hasActiveFilters}
           />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Pause, Play, X } from "lucide-react";
+import { Pause, Play, X } from "lucide-react";
 import { editorial } from "@/app/fonts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
@@ -144,10 +144,7 @@ export default function ReviewsSection() {
                 </p>
               </div>
               <div className="reviews-spotlight-actions">
-                <a href="/appointment" className="reviews-cta">
-                  <span>Request appointment</span>
-                  <ArrowRight aria-hidden />
-                </a>
+
                 <button
                   type="button"
                   onClick={() => setSelected(null)}
@@ -169,10 +166,7 @@ export default function ReviewsSection() {
               <span aria-hidden>·</span>
               <span>Sample reviews awaiting clinic approval</span>
             </p>
-            <a href="/appointment" className="reviews-link">
-              <span>Book a consultation</span>
-              <ArrowRight aria-hidden />
-            </a>
+
           </footer>
         </div>
       </div>

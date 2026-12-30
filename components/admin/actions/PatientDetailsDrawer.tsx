@@ -3,7 +3,6 @@
 import {
   Activity,
   AlertTriangle,
-  CalendarPlus,
   ExternalLink,
   FileText,
   Pill,
@@ -31,7 +30,6 @@ import {
 type PatientDetailsDrawerProps = {
   patientId: string;
   onClose: () => void;
-  onBookAppointment: (patientId: string) => void;
   onStartConsultation: (patientId: string) => void;
   onGenerateBill: (patientId: string) => void;
   onPrintPatient?: (patientId: string) => void;
@@ -40,7 +38,6 @@ type PatientDetailsDrawerProps = {
 export function PatientDetailsDrawer({
   patientId,
   onClose,
-  onBookAppointment,
   onStartConsultation,
   onGenerateBill,
   onPrintPatient,
@@ -175,14 +172,7 @@ export function PatientDetailsDrawer({
 
           {/* Primary clinical actions */}
           <div className="grid grid-cols-2 gap-2.5">
-            <Button
-              size="sm"
-              icon={CalendarPlus}
-              onClick={() => onBookAppointment(patient.id)}
-              className="w-full"
-            >
-              Book Appointment
-            </Button>
+
             <Button
               size="sm"
               variant="secondary"

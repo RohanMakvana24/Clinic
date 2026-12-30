@@ -1,0 +1,50 @@
+.clinic-document {
+  --sheet-ink: #182c2a;
+  --sheet-accent: #12614c;
+  --sheet-rule: #cbdcd4;
+  --sheet-tint: #eff6f2;
+  color: var(--sheet-ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.clinic-document[data-mono="true"] {
+  --sheet-ink: #171717;
+  --sheet-accent: #202020;
+  --sheet-rule: #bcbcbc;
+  --sheet-tint: #f3f3f3;
+}
+.clinic-print-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  padding:4px 0 12px;
+  border-bottom:2px solid var(--sheet-accent,#12614c);
+  color:var(--sheet-ink,#182c2a);
+}
+.clinic-print-brand {display:flex;align-items:center;gap:10px;min-width:0;}
+.clinic-print-brand b {display:block;color:var(--sheet-accent,#12614c);font-size:19px;line-height:1.2;}
+.clinic-print-brand small {display:block;font-size:11px;margin-top:3px;}
+.clinic-print-label {font-size:11px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;}
+.clinic-print-meta {background:var(--sheet-tint);border:1px solid var(--sheet-rule);border-radius:8px;padding:10px 12px;}
+.clinic-print-table {width:100%;border-collapse:collapse;text-align:left;}
+.clinic-print-table thead {background:var(--sheet-tint);color:var(--sheet-accent);}
+.clinic-print-table :is(th,td) {padding:8px 7px;border-bottom:1px solid var(--sheet-rule);vertical-align:top;}
+.clinic-print-table th {font-size:.82em;text-transform:uppercase;letter-spacing:.04em;}
+.clinic-print-table tbody tr:nth-child(even) {background:#f7f9f8;}
+.clinic-print-table .clinic-amount {text-align:right;white-space:nowrap;}
+.clinic-print-totals {background:var(--sheet-tint);border:1px solid var(--sheet-rule);border-radius:8px;padding:10px 12px;display:grid;gap:4px;}
+.clinic-print-totals>div {display:flex;justify-content:space-between;gap:10px;}
+.clinic-print-totals>div:last-child {border-top:1px solid var(--sheet-rule);padding-top:6px;margin-top:4px;font-weight:750;}
+.clinic-rx-meta {margin-bottom:16px;}
+.clinic-rx-title {letter-spacing:.085em;}
+@media print {
+  .clinic-document {-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .clinic-print-table thead {display:table-header-group;}
+  .clinic-print-table tr,.clinic-print-header,.clinic-print-meta,.clinic-print-totals {break-inside:avoid;}
+}
+@media print {
+  .clinic-rx-page {min-height:0 !important;box-shadow:none;}
+  .clinic-rx-page footer {break-inside:avoid;margin-top:18px;}
+}

@@ -13,7 +13,6 @@ import {
 } from "@/components/admin/ui";
 import { calculateFollowUpDate } from "@/lib/admin-rx";
 import { getKolkataDateISO } from "@/lib/admin-queue";
-import { getSlotsForDate } from "@/lib/admin-slots";
 import type { FollowUp } from "@/lib/admin-types";
 
 type Props = {
@@ -40,12 +39,11 @@ export function ScheduleFollowUpDrawer({
   const [patientId, setPatientId] = useState(initialPatientId ?? "");
   const [caseId, setCaseId] = useState(initialCaseId ?? "");
   const [dueDate, setDueDate] = useState("");
-  const [preferredTime, setPreferredTime] = useState("");
+
   const [purpose, setPurpose] = useState("");
   const [priority, setPriority] = useState<NonNullable<FollowUp["priority"]>>("Normal");
   const [instructions, setInstructions] = useState("");
   const [internalRemarks, setInternalRemarks] = useState("");
-  const [bookAppt, setBookAppt] = useState(false);
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -71,15 +69,9 @@ export function ScheduleFollowUpDrawer({
     [state, patientId, activePatients],
   );
 
-  const slots = useMemo(
-    () => (dueDate && state ? getSlotsForDate(dueDate, state.appointments) : []),
-    [dueDate, state],
-  );
-
   function applyOffset(mode: "days" | "weeks" | "months", value: number) {
     const base = todayISO || dueDate || "2026-01-01";
     setDueDate(calculateFollowUpDate(mode, value, base));
-    setPreferredTime("");
   }
 
   function handleSave() {
@@ -102,12 +94,12 @@ export function ScheduleFollowUpDrawer({
       visitId: initialVisitId,
       prescriptionId: initialPrescriptionId,
       dueDate,
-      preferredTime: preferredTime || undefined,
+
       purpose,
       priority,
       instructions,
       internalRemarks,
-      bookAppointment: bookAppt && Boolean(preferredTime),
+      bookAppointment: false,
     });
     notify(
       appointmentId
@@ -117,8 +109,6 @@ export function ScheduleFollowUpDrawer({
     setPurpose("");
     setInstructions("");
     setInternalRemarks("");
-    setPreferredTime("");
-    setBookAppt(false);
     onClose();
   }
 
@@ -127,7 +117,7 @@ export function ScheduleFollowUpDrawer({
       open={open}
       onClose={onClose}
       title="Schedule Follow-up"
-      description="Create a follow-up reminder and optionally reserve an available clinic appointment slot."
+      description="Create a follow-up reminder."
       widthClass="max-w-md"
       footer={
         <div className="flex justify-end gap-2">
@@ -197,7 +187,6 @@ export function ScheduleFollowUpDrawer({
               value={dueDate}
               onChange={(e) => {
                 setDueDate(e.target.value);
-                setPreferredTime("");
               }}
             />
           </FormField>
@@ -214,33 +203,6 @@ export function ScheduleFollowUpDrawer({
             </Select>
           </FormField>
         </div>
-
-        <FormField label="Clinic Slot (Optional)">
-          <Select
-            value={preferredTime}
-            onChange={(e) => setPreferredTime(e.target.value)}
-          >
-            <option value="">No slot (Reminder only)</option>
-            {slots
-              .filter((s) => !s.booked && !s.blocked)
-              .map((s) => (
-                <option key={s.time} value={s.time}>
-                  {s.label} ({s.session})
-                </option>
-              ))}
-          </Select>
-        </FormField>
-
-        <label className="flex cursor-pointer items-center gap-2 rounded-[9px] border border-[#dce3e7] bg-[#f8fafb] px-3 py-2 text-[12.5px] text-[#33464f]">
-          <input
-            type="checkbox"
-            disabled={!preferredTime}
-            checked={bookAppt && Boolean(preferredTime)}
-            onChange={(e) => setBookAppt(e.target.checked)}
-            className="h-4 w-4 rounded text-[#0f766e]"
-          />
-          Create confirmed appointment for selected slot
-        </label>
 
         <FormField label="Reason / Purpose" required>
           <Input

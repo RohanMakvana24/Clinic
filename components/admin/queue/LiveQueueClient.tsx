@@ -162,7 +162,7 @@ export function LiveQueueClient() {
 
   // Drawers & Modals
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerMode, setDrawerMode] = useState<TokenDrawerMode>("appointment");
+  const [drawerMode, setDrawerMode] = useState<TokenDrawerMode>("existing");
   const [tvInfoOpen, setTvInfoOpen] = useState(false);
   const [cancelTarget, setCancelTarget] = useState<QueueToken | null>(null);
   const [appointmentDrawerRow, setAppointmentDrawerRow] =
@@ -580,7 +580,7 @@ export function LiveQueueClient() {
           <Button
             size="sm"
             icon={Ticket}
-            onClick={() => handleOpenDrawer("appointment")}
+            onClick={() => handleOpenDrawer("existing")}
           >
             Generate Token
           </Button>
@@ -825,7 +825,7 @@ export function LiveQueueClient() {
               <Button
                 size="sm"
                 icon={Ticket}
-                onClick={() => handleOpenDrawer("appointment")}
+                onClick={() => handleOpenDrawer("existing")}
               >
                 Generate Token
               </Button>

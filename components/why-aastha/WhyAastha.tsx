@@ -2,21 +2,19 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { ArrowUpRight, ArrowRight, X } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { gsap } from "@/lib/gsap";
 import { editorial } from "@/app/fonts";
 import { principles } from "@/lib/care-principles";
-import { clinic } from "@/lib/clinic-data";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import "./care.css";
 
 const RibbonScene = dynamic(() => import("./RibbonScene"), { ssr: false });
 
 export default function WhyAastha() {
-  const section = useRef<HTMLElement>(null),
-    dialog = useRef<HTMLDialogElement>(null);
+  const section = useRef<HTMLElement>(null);
   const [index, select] = useState(0);
   const [near, setNear] = useState(false),
     [active, setActive] = useState(false),
@@ -202,12 +200,6 @@ export default function WhyAastha() {
                 d="M0 26H80L90 18L101 33L115 4L127 46L140 19L149 26H260"
               />
             </svg>
-            <button
-              disabled={!ready}
-              onClick={() => dialog.current?.showModal()}
-            >
-              Book Consultation <ArrowRight size={18} />
-            </button>
             {final && (
               <Image
                 src="/images/aastha-clinic-icon.png"
@@ -220,27 +212,6 @@ export default function WhyAastha() {
           </div>
         </div>
       </div>
-      <dialog
-        ref={dialog}
-        aria-label="Consultation demo"
-        className="m-auto max-w-[min(92vw,440px)] rounded-3xl bg-ivory p-8 backdrop:bg-black/40"
-      >
-        <button
-          aria-label="Close"
-          className="absolute right-4 top-4"
-          onClick={() => dialog.current?.close()}
-        >
-          <X />
-        </button>
-        <h3 className="mb-3 text-xl font-bold">Consultation demo</h3>
-        <p>Online booking is unavailable. No appointment has been made.</p>
-        <p className="my-4">
-          {clinic.weekdays}
-          <br />
-          {clinic.sunday}
-        </p>
-        <p>{clinic.address}</p>
-      </dialog>
     </section>
   );
 }

@@ -32,7 +32,7 @@ export function TokenSlipTemplate({
 
   return (
     <div
-      className="mx-auto w-full text-[#111111]"
+      data-mono={mono} className="clinic-document mx-auto w-full text-[#111111]"
       style={{
         fontFamily:
           "var(--font-figtree), var(--font-anek-gujarati-brand), sans-serif",
@@ -82,7 +82,7 @@ export function TokenSlipTemplate({
 
       {/* Prominent Token Number Block */}
       <div
-        className="my-3 rounded-lg border-2 px-3 py-3 text-center"
+        className="clinic-print-meta my-3 rounded-lg border-2 px-3 py-3 text-center"
         style={{
           borderColor: accent,
           backgroundColor: mono ? "#ffffff" : "#edf6f2",

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Download, Printer, Search, X } from "lucide-react";
 import { Barcode128 } from "../print/BarcodeSvg";
-import { ClinicLogoMark } from "../print/PrintPrimitives";
+import { PrintDocumentHeader } from "../print/PrintPrimitives";
 import {
   money,
   orderTotal,
@@ -514,6 +514,7 @@ export function Grid({
 }
 export function Paper({
   title,
+  letterhead,
   children,
   close,
   barcode,
@@ -522,14 +523,16 @@ export function Paper({
   children: ReactNode;
   close: () => void;
   barcode?: string;
+  letterhead?: ReactNode;
 }) {
-  const [size, setSize] = useState(barcode ? "75mm 50mm" : "A4 landscape");
+  const [size, setSize] = useState(
+    barcode ? "75mm 50mm" : letterhead ? "A5" : "A4 landscape",
+  );
   const sheet = (
-    <article className="ph-sheet">
-      <strong>
-        <ClinicLogoMark size={20} /> Aastha Clinic • DEMO
-      </strong>
-      <h3>{title}</h3>
+    <article className="ph-sheet clinic-document">
+      {letterhead ?? (
+        <PrintDocumentHeader title={title} />
+      )}
       {children}
       {barcode && <Barcode128 value={barcode} />}
     </article>

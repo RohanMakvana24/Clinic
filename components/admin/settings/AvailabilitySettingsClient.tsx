@@ -10,8 +10,6 @@ import {
   Clock,
   Copy,
   Edit3,
-  PauseCircle,
-  PlayCircle,
   Plus,
   RotateCcw,
   Save,
@@ -454,9 +452,7 @@ export function AvailabilitySettingsClient() {
           <p className="mt-1.5 text-[11.5px] text-[#6d7a7d]">
             {persisted.temporary.emergencyLeave
               ? "Emergency leave active"
-              : persisted.temporary.onlineBookingPaused
-                ? "Online booking paused"
-                : persisted.temporary.closedTodayDate === kolkataToday.dateISO
+              : persisted.temporary.closedTodayDate === kolkataToday.dateISO
                   ? "Closed for today"
                   : currentDoctorStatus.description}
           </p>
@@ -519,7 +515,7 @@ export function AvailabilitySettingsClient() {
             </h2>
             <p className="text-[12px] text-[#5c696d]">
               Applies immediately without changing your permanent weekly schedule.
-              Synced with the topbar status menu and public booking page.
+              Synced with the clinic status menu.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -553,24 +549,6 @@ export function AvailabilitySettingsClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-[#eef1f3] pt-3">
-          <Button
-            size="sm"
-            variant={persisted.temporary.onlineBookingPaused ? "primary" : "outline"}
-            icon={persisted.temporary.onlineBookingPaused ? PlayCircle : PauseCircle}
-            onClick={() =>
-              handleTempUpdate(
-                { onlineBookingPaused: !persisted.temporary.onlineBookingPaused },
-                persisted.temporary.onlineBookingPaused
-                  ? "Resumed online appointment booking"
-                  : "Paused online appointment booking",
-              )
-            }
-          >
-            {persisted.temporary.onlineBookingPaused
-              ? "Resume Online Booking"
-              : "Pause Online Booking"}
-          </Button>
-
           <Button
             size="sm"
             variant={
@@ -955,68 +933,8 @@ export function AvailabilitySettingsClient() {
                   />
                 </FormField>
 
-                <FormField
-                  label="Advance Booking Window (days)"
-                  htmlFor="set-window"
-                >
-                  <Input
-                    id="set-window"
-                    type="number"
-                    min={1}
-                    max={90}
-                    value={draft.slotSettings.advanceBookingDays}
-                    onChange={(e) =>
-                      applyDraftMutation((prev) => ({
-                        ...prev,
-                        slotSettings: {
-                          ...prev.slotSettings,
-                          advanceBookingDays: Math.max(
-                            1,
-                            Math.min(90, Number(e.target.value) || 14),
-                          ),
-                        },
-                      }))
-                    }
-                  />
-                </FormField>
-
-                <FormField
-                  label="Minimum Booking Notice (minutes)"
-                  htmlFor="set-notice"
-                >
-                  <Input
-                    id="set-notice"
-                    type="number"
-                    min={0}
-                    max={1440}
-                    value={draft.slotSettings.minBookingNoticeMins}
-                    onChange={(e) =>
-                      applyDraftMutation((prev) => ({
-                        ...prev,
-                        slotSettings: {
-                          ...prev.slotSettings,
-                          minBookingNoticeMins: Math.max(
-                            0,
-                            Number(e.target.value) || 0,
-                          ),
-                        },
-                      }))
-                    }
-                  />
-                </FormField>
-
                 <div className="space-y-2.5 sm:col-span-2">
                   {[
-                    {
-                      key: "sameDayBookingEnabled" as const,
-                      label: "Allow same-day bookings",
-                      desc: "Patients can request or book open slots on today's date.",
-                    },
-                    {
-                      key: "onlineBookingEnabled" as const,
-                      label: "Allow online appointment booking",
-                      desc: "Show active slot booking on the public /appointment page.",
-                    },
                     {
                       key: "walkInBookingEnabled" as const,
                       label: "Allow walk-in appointments",
@@ -1543,7 +1461,7 @@ export function AvailabilitySettingsClient() {
               rows={2}
               value={holNotice}
               onChange={(e) => setHolNotice(e.target.value)}
-              placeholder="Shown to patients on booking page"
+              placeholder="Clinic notice"
             />
           </FormField>
         </div>

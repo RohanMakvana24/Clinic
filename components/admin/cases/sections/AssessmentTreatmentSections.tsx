@@ -2,7 +2,6 @@
 
 import { ClipboardPenLine, FileText, Lock, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
 import { AutoTextarea } from "@/components/admin/cases/AutoTextarea";
 import {
   Button,
@@ -21,7 +20,6 @@ import type {
   TreatmentPlan,
 } from "@/lib/admin-case-types";
 import { addDaysISO } from "@/lib/admin-format";
-import { getSlotsForDate } from "@/lib/admin-slots";
 import type { Appointment, PatientDocument } from "@/lib/admin-types";
 
 export function ClinicalAssessmentSection({
@@ -382,7 +380,6 @@ export function CaseAttachmentsSection({
 
 export function FollowUpSchedulingSection({
   plan,
-  appointments,
   todayISO,
   onChange,
 }: {
@@ -399,13 +396,6 @@ export function FollowUpSchedulingSection({
     { id: "30days", label: "30 Days", days: 30 },
     { id: "custom", label: "Custom" },
   ];
-
-  const availableSlots = useMemo(() => {
-    if (!plan.date) return [];
-    return getSlotsForDate(plan.date, appointments).filter(
-      (s) => !s.booked && !s.blocked && !s.isPastToday,
-    );
-  }, [plan.date, appointments]);
 
   return (
     <div className="space-y-3.5">
@@ -445,20 +435,7 @@ export function FollowUpSchedulingSection({
                 onChange={(e) => onChange({ ...plan, date: e.target.value, time: undefined })}
               />
             </FormField>
-            <FormField label="Available Slot" htmlFor="fu-time">
-              <Select
-                id="fu-time"
-                value={plan.time ?? ""}
-                onChange={(e) => onChange({ ...plan, time: e.target.value || undefined })}
-                options={[
-                  { value: "", label: "Select time (optional)" },
-                  ...availableSlots.map((s) => ({
-                    value: s.time,
-                    label: `${s.label} (${s.session})`,
-                  })),
-                ]}
-              />
-            </FormField>
+
             <FormField label="Purpose" htmlFor="fu-purpose">
               <Input
                 id="fu-purpose"
@@ -468,15 +445,7 @@ export function FollowUpSchedulingSection({
               />
             </FormField>
           </div>
-          <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#2c383b]">
-            <input
-              type="checkbox"
-              checked={plan.bookAppointment}
-              onChange={(e) => onChange({ ...plan, bookAppointment: e.target.checked })}
-              className="admin-checkbox"
-            />
-            Also book confirmed appointment on completion (requires date & slot)
-          </label>
+
         </div>
       )}
     </div>

@@ -18,19 +18,13 @@ import type { EnrichedAppointmentRow } from "@/lib/admin-appointments";
 import type { PrintDocType } from "@/lib/admin-print";
 import { PrintCenterModal } from "@/components/admin/print/PrintCenterModal";
 import { PatientDetailsDrawer } from "./PatientDetailsDrawer";
-import { QuickAppointmentDrawer } from "./QuickAppointmentDrawer";
+import { RescheduleAppointmentModal } from "../appointments/RescheduleAppointmentModal";
 import { QuickBillingDrawer } from "./QuickBillingDrawer";
 import { QuickPatientDrawer } from "./QuickPatientDrawer";
 
 type ActiveDrawer =
   | { type: "patient-register" }
-  | {
-      type: "book-appointment";
-      initialPatientId?: string;
-      initialDate?: string;
-      initialTime?: string;
-      rescheduleAppointmentId?: string;
-    }
+  | { type: "reschedule"; appointmentId: string }
   | { type: "patient-details"; patientId: string }
   | {
       type: "quick-billing";
@@ -52,11 +46,6 @@ type PrintCenterOptions = {
 
 type AdminActionsContextValue = {
   openPatientRegister: () => void;
-  openBookAppointment: (opts?: {
-    initialPatientId?: string;
-    initialDate?: string;
-    initialTime?: string;
-  }) => void;
   openRescheduleAppointment: (appointmentId: string) => void;
   openPatientDetails: (patientId: string) => void;
   openQuickBilling: (opts?: {
@@ -70,7 +59,6 @@ type AdminActionsContextValue = {
 
 const AdminActionsContext = createContext<AdminActionsContextValue>({
   openPatientRegister: () => {},
-  openBookAppointment: () => {},
   openRescheduleAppointment: () => {},
   openPatientDetails: () => {},
   openQuickBilling: () => {},
@@ -81,6 +69,9 @@ const AdminActionsContext = createContext<AdminActionsContextValue>({
 export function AdminActionsProvider({ children }: { children: ReactNode }) {
   const { state, actions } = useClinicStore();
   const [drawer, setDrawer] = useState<ActiveDrawer>(null);
+  const rescheduleTarget = drawer?.type === "reschedule"
+    ? state?.appointments.find((a) => a.id === drawer.appointmentId)
+    : undefined;
   const [printModal, setPrintModal] = useState<PrintCenterOptions | null>(null);
   const [toast, setToast] = useState<{
     message: string;
@@ -124,26 +115,10 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
     setDrawer({ type: "patient-register" });
   }, []);
 
-  const openBookAppointment = useCallback(
-    (opts?: {
-      initialPatientId?: string;
-      initialDate?: string;
-      initialTime?: string;
-    }) => {
-      setDrawer({
-        type: "book-appointment",
-        initialPatientId: opts?.initialPatientId,
-        initialDate: opts?.initialDate,
-        initialTime: opts?.initialTime,
-      });
-    },
-    [],
-  );
-
   const openRescheduleAppointment = useCallback((appointmentId: string) => {
     setDrawer({
-      type: "book-appointment",
-      rescheduleAppointmentId: appointmentId,
+      type: "reschedule",
+      appointmentId,
     });
   }, []);
 
@@ -211,9 +186,7 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
         }
         notify(`Started consultation with ${patient.name}`);
       } else {
-        notify(`No active visit found — opening booking for ${patient.name}`, "info");
-        setDrawer({ type: "book-appointment", initialPatientId: patientId });
-        return;
+        notify("Open a walk-in case from Patients.", "info");
       }
       setDrawer(null);
     },
@@ -223,7 +196,6 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AdminActionsContextValue>(
     () => ({
       openPatientRegister,
-      openBookAppointment,
       openRescheduleAppointment,
       openPatientDetails,
       openQuickBilling,
@@ -232,7 +204,6 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
     }),
     [
       openPatientRegister,
-      openBookAppointment,
       openRescheduleAppointment,
       openPatientDetails,
       openQuickBilling,
@@ -250,35 +221,19 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
           onClose={() => setDrawer(null)}
           onViewExisting={(id) => setDrawer({ type: "patient-details", patientId: id })}
           onError={(msg) => notify(msg, "error")}
-          onSaved={(patient, bookAfter) => {
+          onSaved={(patient) => {
             notify(`Registered ${patient.name} (${patient.id})`);
-            if (bookAfter) {
-              setDrawer({
-                type: "book-appointment",
-                initialPatientId: patient.id,
-              });
-            } else {
-              setDrawer(null);
-            }
+            setDrawer(null);
           }}
         />
       )}
 
-      {drawer?.type === "book-appointment" && (
-        <QuickAppointmentDrawer
-          initialPatientId={drawer.initialPatientId}
-          initialDate={drawer.initialDate}
-          initialTime={drawer.initialTime}
-          rescheduleAppointmentId={drawer.rescheduleAppointmentId}
+      {rescheduleTarget && (
+        <RescheduleAppointmentModal
+          appointment={rescheduleTarget}
           onClose={() => setDrawer(null)}
-          onRequestNewPatient={() => setDrawer({ type: "patient-register" })}
-          onError={(msg) => notify(msg, "error")}
-          onSaved={(appt, isReschedule) => {
-            notify(
-              isReschedule
-                ? `Rescheduled ${appt.patientName} to ${appt.date} at ${appt.time}`
-                : `Booked appointment ${appt.id} for ${appt.patientName}`,
-            );
+          onRescheduled={(date, time) => {
+            notify(`Rescheduled ${rescheduleTarget.patientName} to ${date} at ${time}`);
             setDrawer(null);
           }}
         />
@@ -288,9 +243,7 @@ export function AdminActionsProvider({ children }: { children: ReactNode }) {
         <PatientDetailsDrawer
           patientId={drawer.patientId}
           onClose={() => setDrawer(null)}
-          onBookAppointment={(id) =>
-            setDrawer({ type: "book-appointment", initialPatientId: id })
-          }
+
           onStartConsultation={handleStartConsultationForPatient}
           onGenerateBill={(id) =>
             setDrawer({ type: "quick-billing", initialPatientId: id })

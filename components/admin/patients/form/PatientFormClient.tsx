@@ -3,7 +3,6 @@
 import {
   AlertTriangle,
   ArrowLeft,
-  CalendarPlus,
   Camera,
   CheckCircle2,
   ChevronDown,
@@ -86,7 +85,7 @@ import type { ClinicStoreState, Gender, Patient } from "@/lib/admin-types";
 import { PatientMultiTagInput } from "./PatientMultiTagInput";
 import { PatientSummaryPanel } from "./PatientSummaryPanel";
 
-type SaveAction = "save" | "book" | "consult";
+type SaveAction = "save" | "consult";
 
 type PatientFormClientProps = {
   mode: "create" | "edit";
@@ -240,7 +239,6 @@ function PatientFormInner({
   const router = useRouter();
   const { actions } = useClinicStore();
   const {
-    openBookAppointment,
     openPatientDetails,
     openPrintCenter,
     notify,
@@ -705,12 +703,6 @@ function PatientFormInner({
       }
 
       setInitialSnapshot(JSON.stringify(values));
-
-      if (afterAction === "book") {
-        router.push("/admin/patients");
-        openBookAppointment({ initialPatientId: savedPatient.id });
-        return;
-      }
 
       if (afterAction === "consult") {
         const today = toISODate(new Date());
@@ -1946,16 +1938,6 @@ function PatientFormInner({
             <Button
               variant="secondary"
               size="sm"
-              icon={CalendarPlus}
-              loading={submitting}
-              onClick={() => handleSubmit("book")}
-            >
-              Save &amp; Book Appointment
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
               icon={Stethoscope}
               loading={submitting}
               onClick={() => handleSubmit("consult")}
@@ -2053,19 +2035,7 @@ function PatientFormInner({
               >
                 Print Registration Slip
               </Button>
-              <Button
-                variant="outline"
-                icon={CalendarPlus}
-                onClick={() => {
-                  const pid = registeredPatient.id;
-                  setRegisteredPatient(null);
-                  router.push(`/admin/patients/${pid}`);
-                  openBookAppointment({ initialPatientId: pid });
-                }}
-                className="justify-center"
-              >
-                Book Appointment
-              </Button>
+
               <Button
                 variant="outline"
                 icon={Stethoscope}

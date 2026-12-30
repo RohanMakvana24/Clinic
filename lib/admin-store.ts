@@ -1,6 +1,6 @@
 import {currentRole} from "./admin-roles";
 import { expenseChange, pettyCash, supplierPaid } from "./admin-reports";
-import { initPharmacy, processStock, alerts as pharmacyAlerts, clinicDay, type Task, type Fields } from "./admin-pharmacy";
+import { initPharmacy, addDemoMedicines, processStock, alerts as pharmacyAlerts, clinicDay, type Task, type Fields } from "./admin-pharmacy";
 import { addDaysISO, formatId } from "./admin-format";
 import {
   canTransitionQueueStatus,
@@ -13,7 +13,7 @@ import {
   isTokenOnDate,
 } from "./admin-queue";
 import { buildPhase6SeedData } from "./admin-case-seed";
-import { buildPhase7SeedData } from "./admin-rx-seed";
+import { buildPhase7SeedData, getDefaultPrescriptionTemplates, getDefaultInstructionSnippets } from "./admin-rx-seed";
 import { buildPhase8SeedAndMigration } from "./admin-billing-seed";
 import { buildPhase9SeedAndMigration, PHASE9_MIGRATION_VERSION } from "./admin-documents-seed";
 import {
@@ -111,12 +111,12 @@ import {
   formatVisitId,
   getVisitPrimaryComplaintText,
   getVisitPrimaryDiagnosisText,
+  getDefaultCaseTemplates,
 } from "./admin-cases";
 import {
-  buildHistoricalAnalyticsRecords,
-  buildInitialEmrRecords,
   CLINIC_STORE_VERSION,
   createSeedClinicState,
+  clinicProfile,
 } from "./admin-seed";
 import type {
   ActivityLog,
@@ -245,45 +245,6 @@ function isValidStore(value: unknown): value is ClinicStoreState {
   );
 }
 
-function mergeSampleLabResults(
-  existing: PatientDocument[],
-  seeded: PatientDocument[],
-): PatientDocument[] {
-  const byId = new Map(existing.map((d) => [d.id, d]));
-  const seededIds = new Set(seeded.map((d) => d.id));
-  const merged: PatientDocument[] = [];
-  for (const s of seeded) {
-    const prev = byId.get(s.id);
-    if (!prev) {
-      merged.push(s);
-    } else {
-      merged.push({
-        ...s,
-        ...prev,
-        labName: prev.labName ?? s.labName,
-        doctorRemarks: prev.doctorRemarks ?? s.doctorRemarks,
-        isSample: prev.blobKey ? false : (prev.isSample ?? true),
-        testResults:
-          prev.testResults && prev.testResults.length > 0
-            ? prev.testResults
-            : s.testResults,
-        category:
-          prev.category === "Lab Report" ||
-          prev.category === "Imaging" ||
-          prev.category === "Prescription Scan" ||
-          prev.category === "Consent"
-            ? s.category
-            : prev.category,
-      });
-    }
-  }
-  // Preserve any user-uploaded documents whose IDs aren't in seeded template
-  for (const d of existing) {
-    if (!seededIds.has(d.id)) merged.push(d);
-  }
-  return merged;
-}
-
 function emitStoreChange(): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(CLINIC_STORE_EVENT));
@@ -316,16 +277,171 @@ function persistStore(
   }
 }
 
+const sampleInstructions = new Set(["RXSN-00001", "RXSN-00002", "RXSN-00003"]);
+function defaultInstructions(date: string) {
+  return getDefaultInstructionSnippets(date).filter((row) => !sampleInstructions.has(row.id));
+}
+function emptyClinic(): ClinicStoreState {
+  const seededAt = new Date().toISOString();
+  const clinic: ClinicStoreState = {
+    version: CLINIC_STORE_VERSION,
+    seededAt,
+    demoRemoved: true,
+    doctor: clinicProfile(),
+    staff: [],
+    patients: [],
+    appointments: [],
+    queueTokens: [],
+    casePapers: [],
+    prescriptions: [],
+    followUps: [],
+    invoices: [],
+    payments: [],
+    medicines: [],
+    suppliers: [],
+    expenses: [],
+    notifications: [],
+    activityLogs: [],
+    vitals: [],
+    documents: [],
+    patientNotes: [],
+    clinicalCases: [],
+    consultationVisits: [],
+    caseRevisions: [],
+    caseActivityLogs: [],
+    doctorSnippets: [],
+    caseTemplates: getDefaultCaseTemplates(seededAt),
+    digitalPrescriptions: [],
+    prescriptionRevisions: [],
+    medicineCatalog: [],
+    savedMedicineEntries: [],
+    prescriptionTemplates: getDefaultPrescriptionTemplates(seededAt),
+    instructionSnippets: defaultInstructions(seededAt),
+  };
+  const billing = buildPhase8SeedAndMigration(clinic, false);
+  const documents = buildPhase9SeedAndMigration(clinic);
+  const fresh = initPharmacy({
+    ...clinic,
+    ...billing,
+    documentTemplates: documents.documentTemplates,
+    documentMeta: documents.documentMeta,
+    generatedDocuments: [],
+    referralRecipients: [],
+  });
+  addDemoMedicines(fresh);
+  return fresh;
+}
+
+function prepareRegister(state: ClinicStoreState) {
+  const clinic = removeSamples(state);
+  addDemoMedicines(clinic);
+  persistStore(clinic, undefined, false);
+}
+
+// Old registers mixed sample and manually added records in the same arrays.
+// Match the original fixture IDs only in a confirmed legacy demo register.
+function removeSamples(state: ClinicStoreState): ClinicStoreState {
+  if (state.demoRemoved) return state;
+  state.demoRemoved = true;
+  if (
+    !state.activityLogs?.some((log) => log.entityId === "SEED-V1") &&
+    !state.patients.some((p) => p.id === "AC-00001" && p.name === "Priya Patel")
+  )
+    return state;
+  const baseSeeded = createSeedClinicState(new Date(state.seededAt));
+  const p6Seed = buildPhase6SeedData(baseSeeded);
+  const withP6: ClinicStoreState = { ...baseSeeded, ...p6Seed };
+  const p7Seed = buildPhase7SeedData(withP6);
+  const withP7: ClinicStoreState = { ...withP6, ...p7Seed };
+  const p8Seed = buildPhase8SeedAndMigration(withP7);
+  const withP8: ClinicStoreState = { ...withP7, ...p8Seed };
+  const p9Seed = buildPhase9SeedAndMigration(withP8);
+  const seeded: ClinicStoreState = {
+    ...withP8,
+    generatedDocuments: p9Seed.generatedDocuments,
+    documentTemplates: p9Seed.documentTemplates,
+    referralRecipients: p9Seed.referralRecipients,
+    documentMeta: p9Seed.documentMeta,
+  };
+  initPharmacy(seeded, true);
+
+  const patientIds = new Set(
+    seeded.patients
+      .filter((sample) => state.patients.some((p) => p.id === sample.id && p.name === sample.name))
+      .map((p) => p.id),
+  );
+  const pharmacy = state.pharmacy;
+  const stockInUse =
+    pharmacy &&
+    (pharmacy.moves.some((m) => m.kind !== "Opening") ||
+      pharmacy.orders.length > 0 ||
+      pharmacy.counts.length > 0 ||
+      pharmacy.entries.length > 0 ||
+      pharmacy.supplies.length > 0);
+  const keep = new Set([
+    "caseTemplates",
+    "prescriptionTemplates",
+    "instructionSnippets",
+    "documentTemplates",
+    "billingServices",
+  ]);
+  if (stockInUse) {
+    // Preserve the stock ledger and its foreign keys once the clinic has posted transactions.
+    for (const key of ["medicineCatalog", "medicines", "suppliers"]) keep.add(key);
+  }
+  state.billingServices = state.billingServices?.map((service) => ({
+    ...service,
+    description: service.description.replace(" (demo rate).", "."),
+  }));
+  state.instructionSnippets = state.instructionSnippets?.filter(
+    (x) =>
+      !sampleInstructions.has(x.id) ||
+      !seeded.instructionSnippets?.some(
+        (item) => item.id === x.id && item.title === x.title && item.content === x.content,
+      ),
+  );
+  for (const key of Object.keys(seeded) as (keyof ClinicStoreState)[]) {
+    const rows = state[key],
+      samples = seeded[key];
+    if (!Array.isArray(rows) || !Array.isArray(samples) || keep.has(key)) continue;
+    const ids = new Map<string, { id: string; name?: string; patientId?: string }>(
+      samples.map((row) => [row.id, row]),
+    );
+    const retained = rows.filter((row) => {
+      const sample = ids.get(row.id);
+      if (!sample) return true;
+      if (sample.name && "name" in row && row.name !== sample.name) return true;
+      if ("patientId" in row && row.patientId && !patientIds.has(row.patientId)) return true;
+      if (
+        sample.patientId &&
+        "patientId" in row &&
+        (row.patientId !== sample.patientId || !patientIds.has(row.patientId))
+      )
+        return true;
+      return false;
+    });
+    Object.assign(state, { [key]: retained });
+  }
+  if (pharmacy && seeded.pharmacy && !stockInUse) {
+    const seedLots = new Set(seeded.pharmacy.lots.map((l) => l.id));
+    pharmacy.lots = pharmacy.lots.filter((l) => !seedLots.has(l.id));
+    pharmacy.moves = pharmacy.moves.filter((m) => !seedLots.has(m.lot));
+    const catalog = new Set(state.medicineCatalog?.map((m) => m.id));
+    pharmacy.variants = pharmacy.variants.filter((v) => catalog.has(v.medicine));
+  }
+  return state;
+}
+
 export function loadClinicStore(): ClinicStoreState {
   if (typeof window === "undefined") {
-    return memoryStore ?? createSeedClinicState();
+    return memoryStore ?? emptyClinic();
   }
 
   let raw: string | null = null;
   try {
     raw = window.localStorage.getItem(CLINIC_STORE_KEY);
   } catch {
-    if (!memoryStore) memoryStore = createSeedClinicState();
+    if (!memoryStore) memoryStore = emptyClinic();
     return memoryStore;
   }
 
@@ -383,21 +499,21 @@ export function loadClinicStore(): ClinicStoreState {
                 : p7.prescriptionRevisions,
               medicineCatalog: Array.isArray(enriched.medicineCatalog)
                 ? enriched.medicineCatalog
-                : p7.medicineCatalog,
+                : [],
               savedMedicineEntries: Array.isArray(enriched.savedMedicineEntries)
                 ? enriched.savedMedicineEntries
-                : p7.savedMedicineEntries,
+                : [],
               prescriptionTemplates: Array.isArray(enriched.prescriptionTemplates)
                 ? enriched.prescriptionTemplates
                 : p7.prescriptionTemplates,
               instructionSnippets: Array.isArray(enriched.instructionSnippets)
                 ? enriched.instructionSnippets
-                : p7.instructionSnippets,
+                : defaultInstructions(enriched.seededAt),
               followUps: p7.followUps,
             };
           }
           if (!Array.isArray(parsed.billingInvoices) || !Array.isArray(parsed.billingServices)) {
-            const p8 = buildPhase8SeedAndMigration(enriched);
+            const p8 = buildPhase8SeedAndMigration(enriched, false);
             enriched = { ...enriched, ...p8 };
           }
           if (
@@ -407,22 +523,22 @@ export function loadClinicStore(): ClinicStoreState {
             !enriched.documentMeta ||
             (enriched.documentMeta.phase9MigrationVersion ?? 0) < PHASE9_MIGRATION_VERSION
           ) {
-            const p9 = buildPhase9SeedAndMigration(enriched);
+            const p9 = buildPhase9SeedAndMigration({...enriched,patients:[]});
             enriched = {
               ...enriched,
               generatedDocuments: p9.generatedDocuments,
               documentTemplates: p9.documentTemplates,
-              referralRecipients: p9.referralRecipients,
+              referralRecipients: enriched.referralRecipients ?? [],
               documentMeta: p9.documentMeta,
             };
           }
           initPharmacy(enriched);
-          persistStore(enriched, undefined, false);
+          prepareRegister(enriched);
           return enriched;
         }
-        if (!parsed.pharmacy) {
+        if (!parsed.pharmacy || !parsed.demoRemoved || !parsed.demoMedicinesAdded) {
           initPharmacy(parsed);
-          persistStore(parsed, undefined, false);
+          prepareRegister(parsed);
           return parsed;
         }
         cachedRaw = raw;
@@ -440,80 +556,26 @@ export function loadClinicStore(): ClinicStoreState {
         Array.isArray((parsed as Record<string, unknown>).medicines)
       ) {
         const legacy = parsed as ClinicStoreState;
-        const needHistory = legacy.version === 1;
-        const historical = needHistory
-          ? buildHistoricalAnalyticsRecords(
-              legacy.patients,
-              legacy.medicines,
-              legacy.doctor.name,
-            )
-          : null;
-        const emr = buildInitialEmrRecords(
-          legacy.patients,
-          legacy.doctor.name,
-          legacy.staff?.[2]?.name ?? legacy.doctor.name,
-        );
-        const existingApptIds = new Set(legacy.appointments.map((a) => a.id));
-        const existingInvIds = new Set(legacy.invoices.map((i) => i.id));
-        const existingPayIds = new Set(legacy.payments.map((p) => p.id));
-
         const upgraded: ClinicStoreState = {
           ...legacy,
           version: CLINIC_STORE_VERSION,
-          appointments: historical
-            ? [
-                ...legacy.appointments,
-                ...historical.appointments.filter((a) => !existingApptIds.has(a.id)),
-              ]
-            : legacy.appointments,
-          invoices: historical
-            ? [
-                ...legacy.invoices,
-                ...historical.invoices.filter((i) => !existingInvIds.has(i.id)),
-              ]
-            : legacy.invoices,
-          payments: historical
-            ? [
-                ...legacy.payments,
-                ...historical.payments.filter((p) => !existingPayIds.has(p.id)),
-              ]
-            : legacy.payments,
-          vitals: Array.isArray(legacy.vitals) ? legacy.vitals : emr.vitals,
-          documents:
-            legacy.version < 3 || !Array.isArray(legacy.documents)
-              ? emr.documents
-              : mergeSampleLabResults(legacy.documents, emr.documents),
-          patientNotes: Array.isArray(legacy.patientNotes)
-            ? legacy.patientNotes
-            : emr.patientNotes,
+          vitals: legacy.vitals ?? [],
+          documents: legacy.documents ?? [],
+          patientNotes: legacy.patientNotes ?? [],
         };
         initPharmacy(upgraded);
-        persistStore(upgraded, undefined, false);
+        prepareRegister(upgraded);
         return upgraded;
       }
     } catch {
-      // Corrupt JSON — safely re-seed below
+      // Invalid stored data must not be overwritten by a new register.
+      return (memoryStore ??= emptyClinic());
     }
   }
 
-  const baseSeeded = createSeedClinicState();
-  const p6Seed = buildPhase6SeedData(baseSeeded);
-  const withP6: ClinicStoreState = { ...baseSeeded, ...p6Seed };
-  const p7Seed = buildPhase7SeedData(withP6);
-  const withP7: ClinicStoreState = { ...withP6, ...p7Seed };
-  const p8Seed = buildPhase8SeedAndMigration(withP7);
-  const withP8: ClinicStoreState = { ...withP7, ...p8Seed };
-  const p9Seed = buildPhase9SeedAndMigration(withP8);
-  const seeded: ClinicStoreState = {
-    ...withP8,
-    generatedDocuments: p9Seed.generatedDocuments,
-    documentTemplates: p9Seed.documentTemplates,
-    referralRecipients: p9Seed.referralRecipients,
-    documentMeta: p9Seed.documentMeta,
-  };
-  initPharmacy(seeded, true);
-  persistStore(seeded, undefined, false);
-  return seeded;
+  const fresh = emptyClinic();
+  persistStore(fresh, undefined, false);
+  return fresh;
 }
 
 export function subscribeClinicStore(callback: () => void): () => void {
@@ -648,27 +710,6 @@ export function commitPharmacy(expected: ClinicStoreState, task: Task, fields: F
   const reference = processStock(next, task, fields, new Date(), demoActor(current));
   persistStore(next);
   return reference;
-}
-
-export function resetDemoData(): ClinicStoreState {
-  const baseFresh = createSeedClinicState();
-  const p6Fresh = buildPhase6SeedData(baseFresh);
-  const withP6: ClinicStoreState = { ...baseFresh, ...p6Fresh };
-  const p7Fresh = buildPhase7SeedData(withP6);
-  const withP7: ClinicStoreState = { ...withP6, ...p7Fresh };
-  const p8Fresh = buildPhase8SeedAndMigration(withP7);
-  const withP8: ClinicStoreState = { ...withP7, ...p8Fresh };
-  const p9Fresh = buildPhase9SeedAndMigration(withP8);
-  const fresh: ClinicStoreState = {
-    ...withP8,
-    generatedDocuments: p9Fresh.generatedDocuments,
-    documentTemplates: p9Fresh.documentTemplates,
-    referralRecipients: p9Fresh.referralRecipients,
-    documentMeta: p9Fresh.documentMeta,
-  };
-  initPharmacy(fresh, true);
-  persistStore(fresh);
-  return fresh;
 }
 
 export function refreshClinicStore(): ClinicStoreState {
@@ -2605,7 +2646,7 @@ export const clinicActions = {
         id: `CACT-${String((state.caseActivityLogs ?? []).length + 1).padStart(5, "0")}`,
         caseId,
         visitId,
-        actor: state.doctor.name,
+        actor: demoActor(state),
         action: "Case created",
         details: `Created ${caseNumber} (${params.mode}) for ${patient.name}.`,
         createdAt: nowIso,
@@ -2637,6 +2678,7 @@ export const clinicActions = {
 
   startFollowUpVisit(params: {
     caseId: string;
+    time?: string;
     referenceVisitId?: string;
     queueTokenId?: string;
     appointmentId?: string;
@@ -2659,7 +2701,7 @@ export const clinicActions = {
       const now = new Date();
       const nowIso = now.toISOString();
       const date = getKolkataDateISO(now.getTime());
-      const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const time = params.time ?? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       const visitId = formatVisitId(existingVisits.map((v) => v.id));
       const visitNumber = (caseVisits[0]?.visitNumber ?? 0) + 1;
 
@@ -2698,7 +2740,7 @@ export const clinicActions = {
         id: `CACT-${String((state.caseActivityLogs ?? []).length + 1).padStart(5, "0")}`,
         caseId: targetCase.id,
         visitId,
-        actor: state.doctor.name,
+        actor: demoActor(state),
         action: "Follow-up visit started",
         details: `Started Visit #${visitNumber} linked to ${targetCase.caseNumber}.`,
         createdAt: nowIso,
@@ -2707,6 +2749,11 @@ export const clinicActions = {
       return {
         ...state,
         consultationVisits: [created, ...existingVisits],
+        queueTokens: params.queueTokenId
+          ? state.queueTokens.map((t) =>
+              t.id === params.queueTokenId ? { ...t, caseId: created.caseId, visitId } : t,
+            )
+          : state.queueTokens,
         clinicalCases: existingCases.map((c) =>
           c.id === targetCase.id
             ? {
@@ -6016,6 +6063,5 @@ export const clinicActions = {
     }));
   },
 
-  resetDemoData,
   refreshClinicStore,
 };

@@ -1,13 +1,11 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { gsap } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { MobileMenu } from "./MobileMenu";
-import { APPOINTMENT_HREF, NAV_ITEMS } from "./nav-items";
+import { NAV_ITEMS } from "./nav-items";
 
 const MENU_ID = "mobile-menu";
 const SECTION_IDS = NAV_ITEMS.map((i) => i.id);
@@ -32,37 +30,6 @@ function useActiveSection(ids: readonly string[]) {
   return active;
 }
 
-/** Restrained magnetic pull on the CTA (fine pointers, motion allowed). */
-function useMagnetic(reduced: boolean) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    const inner = el?.querySelector<HTMLElement>("[data-magnetic-inner]");
-    if (!el || !inner || reduced) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const xTo = gsap.quickTo(inner, "x", { duration: 0.6, ease: "power3.out" });
-    const yTo = gsap.quickTo(inner, "y", { duration: 0.6, ease: "power3.out" });
-    const onMove = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      xTo((e.clientX - (r.left + r.width / 2)) * 0.18);
-      yTo((e.clientY - (r.top + r.height / 2)) * 0.28);
-    };
-    const onLeave = () => {
-      xTo(0);
-      yTo(0);
-    };
-    el.addEventListener("pointermove", onMove);
-    el.addEventListener("pointerleave", onLeave);
-    return () => {
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
-      gsap.killTweensOf(inner);
-      gsap.set(inner, { clearProps: "transform" });
-    };
-  }, [reduced]);
-  return ref;
-}
-
 export function Navbar() {
   const headerRef = useRef<HTMLElement>(null);
   const links = useRef<HTMLUListElement>(null);
@@ -72,7 +39,7 @@ export function Navbar() {
   const hashPrefix = pathname === "/" ? "" : "/";
   const reduced = useReducedMotion();
   const active = useActiveSection(SECTION_IDS);
-  const ctaRef = useMagnetic(reduced);
+
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   // Follow the active label even when the font loads or the desktop menu reappears.
@@ -155,24 +122,6 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center justify-self-end gap-3">
-          <a
-            ref={ctaRef}
-            href={APPOINTMENT_HREF}
-            data-nav-cta
-            data-nav-reveal
-            data-intro-hide
-            className="cta group hidden rounded-full outline-offset-4 focus-visible:outline-2 focus-visible:outline-emerald lg:inline-flex"
-          >
-            <span
-              data-magnetic-inner
-              className="inline-flex items-center gap-2.5 rounded-full bg-emerald py-2 pl-5 pr-2 text-[14px] font-nav font-bold text-white shadow-[0_1px_0_rgb(255_255_255/0.12)_inset,0_6px_18px_-10px_rgb(4_108_75/0.55)] transition-colors duration-300 group-hover:bg-[#035a3e]"
-            >
-              Book Appointment
-              <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white/15">
-                <ArrowUpRight className="cta-arrow size-4" strokeWidth={2.25} aria-hidden="true" />
-              </span>
-            </span>
-          </a>
 
           <button
             ref={toggleRef}

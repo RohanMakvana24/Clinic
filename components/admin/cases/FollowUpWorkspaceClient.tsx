@@ -319,7 +319,7 @@ export function FollowUpWorkspaceClient({ caseId }: { caseId: string }) {
   const handleCompleteConfirm = (action: CompletionActionMode) => {
     const result = clinicActions.completeConsultationVisit(draftVisit, {
       durationSeconds: elapsedSeconds,
-      bookFollowUpAppointment: draftVisit.followUpPlan.bookAppointment,
+      bookFollowUpAppointment: false,
     });
     deleteCaseDraft(draftVisit.caseId, draftVisit.id);
     setCompleteOpen(false);

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type {
@@ -14,9 +14,22 @@ import {
   formatRxNumber,
 } from "@/lib/admin-rx";
 import { getKolkataHHMM } from "@/lib/admin-queue";
-import { clinicDay, paise } from "@/lib/admin-pharmacy";
+import {
+  calculateInvoiceTotalsPaise,
+  DEFAULT_BILLING_PREFERENCES,
+} from "@/lib/admin-billing";
+import type { BillingInvoice } from "@/lib/admin-billing-types";
+import { medicineList } from "./Medicines";
+import { MedicineSearch } from "./MedicineSearch";
+import { updateClinicStore } from "@/lib/admin-store";
+import {
+  clinicDay,
+  paise,
+  money,
+  supplyVisitMedicines,
+} from "@/lib/admin-pharmacy";
 import { useAdminActions } from "../actions/AdminActionsProvider";
-import { issueFee } from "./Bills";
+
 type Props = { state: Store; patient: Patient };
 export function History({ state: s, patient: p }: Props) {
   const visits = (s.consultationVisits ?? []).filter(
@@ -27,13 +40,13 @@ export function History({ state: s, patient: p }: Props) {
   );
   return (
     <>
-      <p>
-        {p.age} years · {p.gender} · {p.id}
-      </p>
+      <span>
+        {p.age} {p.ageUnit ?? "years"} · {p.gender} · {p.id}
+      </span>{" "}
       <b className="text-amber-900">
         Allergies · {p.allergies || "Not recorded"}
       </b>
-      <details className="mt-3">
+      <details className="mt-1">
         <summary className="cursor-pointer font-semibold">
           Previous visits ({visits.length}) & prescriptions ({rx.length})
         </summary>
@@ -71,7 +84,8 @@ export function Consultation({
   state: s,
   patient: p,
   token: t,
-}: Props & { token: QueueToken }) {
+  onBill,
+}: Props & { token: QueueToken; onBill: (ids: string[], rx: string) => void }) {
   const { notify } = useAdminActions(),
     router = useRouter();
   const today = clinicDay();
@@ -98,10 +112,90 @@ export function Consultation({
   const [busy, lock] = useState(false);
   const existingBill = s.billingInvoices?.find(
     (i) =>
-      i.lifecycleStatus !== "Cancelled" &&
+      i.patientId === p.id &&
+      !["Cancelled", "Draft"].includes(i.lifecycleStatus) &&
       ((!!visit && i.visitId === visit.id) ||
-        (!!appt && i.appointmentId === appt.id)),
+        (!!appt && !i.visitId && i.appointmentId === appt.id)),
   );
+  const freeVisit =
+    !existingBill && visit?.additionalFieldValues?.simpleFee === "0";
+  const [fee, setFee] = useState(
+    String(
+      visit?.additionalFieldValues?.simpleFee ??
+        appt?.fee ??
+        (rate?.defaultChargePaise ?? 0) / 100,
+    ),
+  );
+  const [prices, setPrices] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      items.map((i) => [
+        i.id,
+        visit?.additionalFieldValues?.["price_" + i.id] ?? "",
+      ]),
+    ),
+  );
+  const options = useMemo(() => medicineList(s), [s]);
+  const [selected, select] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      items.map((i) => [
+        i.id,
+        visit?.additionalFieldValues?.["stock_" + i.id] ?? "",
+      ]),
+    ),
+  );
+  function give(id: string, qty: string, price: number) {
+    update(id, { quantity: qty });
+    setPrices((old) => ({
+      ...old,
+      [id]: qty ? String(Math.round(+qty * price) / 100) : "",
+    }));
+  }
+  const prefs = s.billingPreferences ?? DEFAULT_BILLING_PREFERENCES;
+  const consultation =
+    existingBill || freeVisit ? 0 : Math.round(Number(fee) * 100);
+  const charges = items.flatMap((item, index) => {
+    const price = Math.round(Number(prices[item.id] || 0) * 100);
+    return price > 0
+      ? [
+          {
+            id: item.id,
+            sortOrder: index + 1,
+            sourceType: "medicine" as const,
+            category: "Medicine Charges" as const,
+            name: item.medicineName.trim(),
+            medicineName: item.medicineName.trim(),
+            potencyOrStrength: item.strengthOrPotency,
+            description: "",
+            quantity: 1,
+            unitPricePaise: price,
+            prescriptionItemId: item.id,
+          },
+        ]
+      : [];
+  });
+  const billItems =
+    consultation > 0
+      ? [
+          {
+            id: "consultation",
+            sortOrder: 0,
+            sourceType: "custom" as const,
+            category: "General Consultation" as const,
+            name: "Consultation",
+            description: "",
+            quantity: 1,
+            unitPricePaise: consultation,
+          },
+          ...charges,
+        ]
+      : charges;
+  const total = calculateInvoiceTotalsPaise({
+    items: billItems,
+    taxConfig: prefs.tax,
+    applyRoundOff: false,
+  });
+  const due = (existingBill?.balanceDuePaise ?? 0) + total.invoiceTotalPaise;
+  const [payment, setPayment] = useState("Pending");
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -141,7 +235,33 @@ export function Consultation({
     fail("");
     let rxId = "";
     try {
-      const amount = existingBill ? 0 : paise(value("fee"));
+      if (!existingBill && !freeVisit) paise(fee);
+      for (const item of items) {
+        if (finish && selected[item.id] && item.quantity) {
+          const option = options.find((o) => o.v?.sku === selected[item.id]);
+          if (!option || Number(item.quantity) > option.qty)
+            throw Error(
+              "Insufficient stock for " +
+                item.medicineName +
+                ". Check Give qty.",
+            );
+        }
+        if (
+          finish &&
+          selected[item.id] &&
+          !options.some((o) => o.v?.sku === selected[item.id])
+        )
+          throw Error("Choose an active medicine again.");
+
+        if (
+          prices[item.id] &&
+          paise(prices[item.id]) > 0 &&
+          !item.medicineName.trim()
+        )
+          throw Error("Enter a medicine name for each charge.");
+      }
+      const invoices: BillingInvoice[] = existingBill ? [existingBill] : [];
+
       saveVisitTogether((current) => {
         if (
           !current.queueTokens.some(
@@ -198,7 +318,13 @@ export function Consultation({
           internalNotes: { ...v.internalNotes, text: value("notes") },
           additionalFieldValues: {
             ...v.additionalFieldValues,
-            simpleFee: value("fee"),
+            ...Object.fromEntries(
+              items.map((i) => ["price_" + i.id, prices[i.id] ?? ""]),
+            ),
+            ...Object.fromEntries(
+              items.map((i) => ["stock_" + i.id, selected[i.id] ?? ""]),
+            ),
+            simpleFee: freeVisit ? "0" : value("fee"),
           },
           followUpPlan: {
             ...v.followUpPlan,
@@ -242,7 +368,20 @@ export function Consultation({
             },
           };
           if (finish && lines.length) {
-            actions.finalizeDigitalRx(rx);
+            const finalized = actions.finalizeDigitalRx(rx).prescription;
+            if (lines.some((line) => line.quantity && selected[line.id])) {
+              updateClinicStore((state) => {
+                const next = structuredClone(state);
+                supplyVisitMedicines(
+                  next,
+                  finalized.id,
+                  selected,
+                  new Date(),
+                  s.doctor.name,
+                );
+                return next;
+              });
+            }
             updated.prescriptionIds = [
               ...new Set([...(v.prescriptionIds ?? []), rxId]),
             ];
@@ -256,25 +395,65 @@ export function Consultation({
           return;
         }
         actions.completeConsultationVisit(updated);
-        if (amount)
-          issueFee(p.id, amount, "Consultation", {
-            appointmentId: t.appointmentId,
-            caseId: v.caseId,
+        if (billItems.length) {
+          const result = actions.saveBillingInvoice({
+            patientId: p.id,
+            date: today,
             visitId: v.id,
+            caseId: v.caseId,
+            appointmentId: t.appointmentId,
             prescriptionId: rxId || undefined,
+            lifecycle: "Issued",
+            applyRoundOff: false,
+            category: charges.length
+              ? consultation
+                ? "Combined Bill"
+                : "Medicines"
+              : "Consultation",
+            items: billItems.map((line) => ({
+              ...line,
+              id: crypto.randomUUID(),
+              prescriptionId: line.sourceType === "medicine" ? rxId : undefined,
+            })),
           });
+          if (!result.ok) throw Error(result.error);
+          invoices.push(result.invoice);
+        }
+        const allocations = invoices
+          .filter((i) => i.balanceDuePaise > 0)
+          .map((i) => ({
+            invoiceId: i.id,
+            invoiceNumber: i.invoiceNumber,
+            amountPaise: i.balanceDuePaise,
+          }));
+        if (allocations.reduce((sum, a) => sum + a.amountPaise, 0) !== due)
+          throw Error("Balance changed. Reopen the visit.");
+        if (due > 0 && (payment === "Cash" || payment === "UPI")) {
+          const result = actions.recordBillingPayment({
+            date: today,
+            patientId: p.id,
+            status: "Successful",
+            components: [
+              {
+                method: payment,
+                amountPaise: due,
+                tenderedPaise: payment === "Cash" ? due : undefined,
+              },
+            ],
+            allocations,
+          });
+          if (!result.ok) throw Error(result.error);
+        }
       });
-      notify(
-        finish
-          ? amount
-            ? "Visit completed. Payment is ready in Billing."
-            : "Visit completed."
-          : "Draft saved.",
-      );
-      if (finish)
-        router.push(
-          print ? "/admin/prescriptions/" + rxId + "/print" : "/admin/queue",
+      notify(finish ? "Visit completed." : "Draft saved.");
+      if (!finish) return;
+      if (print) router.push("/admin/prescriptions/" + rxId + "/print");
+      else if (invoices.length)
+        onBill(
+          invoices.map((i) => i.id),
+          rxId,
         );
+      else router.push("/admin/queue");
     } catch (e) {
       fail((e as Error).message);
     } finally {
@@ -285,19 +464,29 @@ export function Consultation({
     set((old) => old.map((i) => (i.id === id ? { ...i, ...fields } : i)));
   }
   return (
-    <form onSubmit={submit}>
+    <form className="short-visit" onSubmit={submit}>
       <section>
-        <h2>
-          #{t.tokenNumber} · {p.name}
-        </h2>
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h2>
+            #{t.tokenNumber} · {p.name}
+          </h2>
+          {visit && (
+            <span>
+              {visit.caseNumber} · Visit #{visit.visitNumber}
+            </span>
+          )}
+          <span className="text-slate-600">
+            {p.phone} · {p.area}
+          </span>
+        </div>
         <History state={s} patient={p} />
       </section>
       <section>
-        <h2>Visit notes</h2>
-        <div className="ph-fields">
+        <div className="visit-fields">
           <label>
             Current problem
             <textarea
+              rows={1}
               name="complaint"
               defaultValue={
                 visit?.chiefComplaints[0]?.complaint ?? appt?.reason
@@ -307,97 +496,11 @@ export function Consultation({
           <label>
             Diagnosis
             <textarea
+              rows={1}
               name="diagnosis"
               defaultValue={visit?.clinicalAssessment.provisionalDiagnosis}
             />
           </label>
-          <label className="col-span-full">
-            Private doctor notes
-            <textarea name="notes" defaultValue={visit?.internalNotes.text} />
-          </label>
-        </div>
-      </section>
-      <section>
-        <header>
-          <h2>Prescription</h2>
-          <button type="button" onClick={() => set([...items, blank()])}>
-            + Add medicine
-          </button>
-        </header>
-        {items.map((i, index) => (
-          <div className="ph-fields border-t border-slate-100 pt-3" key={i.id}>
-            <label>
-              Medicine {index + 1}
-              <input
-                list="medicine-names"
-                value={i.medicineName}
-                onChange={(e) =>
-                  update(i.id, {
-                    medicineName: e.target.value,
-                    medicineId: s.medicineCatalog?.find(
-                      (m) => m.name === e.target.value,
-                    )?.id,
-                  })
-                }
-              />
-            </label>
-            <label>
-              Strength / potency
-              <input
-                value={i.strengthOrPotency}
-                onChange={(e) =>
-                  update(i.id, { strengthOrPotency: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              Dosage with unit
-              <input
-                value={i.dosageAmount}
-                onChange={(e) => update(i.id, { dosageAmount: e.target.value })}
-              />
-            </label>
-            <label>
-              Duration
-              <input
-                value={i.durationValue}
-                onChange={(e) =>
-                  update(i.id, {
-                    durationValue: e.target.value,
-                    durationUnit: "Custom",
-                  })
-                }
-              />
-            </label>
-            <label>
-              Timing & instructions
-              <input
-                value={i.customInstructions}
-                onChange={(e) =>
-                  update(i.id, { customInstructions: e.target.value })
-                }
-              />
-            </label>
-            <div className="self-end">
-              <button
-                type="button"
-                onClick={() => set(items.filter((m) => m.id !== i.id))}
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        ))}
-        <datalist id="medicine-names">
-          {s.medicineCatalog
-            ?.filter((m) => !m.archived)
-            .map((m) => (
-              <option value={m.name} key={m.id} />
-            ))}
-        </datalist>
-      </section>
-      <section>
-        <div className="ph-fields">
           <label>
             Follow-up date
             <input
@@ -407,8 +510,182 @@ export function Consultation({
               defaultValue={visit?.followUpPlan.date}
             />
           </label>
-          {existingBill ? (
-            <p>Already billed · {existingBill.invoiceNumber}</p>
+        </div>
+        <details className="mt-2" open={Boolean(visit?.internalNotes.text)}>
+          <summary className="cursor-pointer text-sm font-medium">
+            Private doctor notes
+          </summary>
+          <textarea
+            aria-label="Private doctor notes"
+            name="notes"
+            defaultValue={visit?.internalNotes.text}
+          />
+        </details>
+      </section>
+      <section>
+        <header>
+          <h2>Prescription</h2>
+          <Link target="_blank" href="/admin/medicines">
+            Manage medicines ↗
+          </Link>
+          <button type="button" onClick={() => set([...items, blank()])}>
+            + Add medicine
+          </button>
+        </header>
+        {items.some((i) => selected[i.id]) && (
+          <small>
+            Enter Give qty only for medicines handed out at the clinic. Stock
+            updates when you finish the visit.
+          </small>
+        )}
+        {items.map((i, index) => {
+          const choice = options.find((o) => o.v && o.v.sku === selected[i.id]);
+          const stock = choice?.v;
+          return (
+            <div
+              className={"visit-medicine" + (stock ? " visit-stock" : "")}
+              key={i.id}
+            >
+              <MedicineSearch
+                item={i}
+                s={s}
+                options={options}
+                index={index}
+                choose={({ m, v }) => {
+                  select({ ...selected, [i.id]: v?.sku ?? "" });
+                  update(i.id, {
+                    medicineName: m.name,
+                    medicineId: m.id,
+                    category: m.category,
+                    formulation: v?.form ?? m.formulation,
+                    strengthOrPotency:
+                      v?.potency ??
+                      (m.potencies.length === 1 ? m.potencies[0] : ""),
+                    quantity: "",
+                    quantityUnit: v?.unit ?? "",
+                  });
+                  setPrices({ ...prices, [i.id]: "" });
+                }}
+                edit={(name) => {
+                  if (i.medicineId || selected[i.id]) {
+                    select({ ...selected, [i.id]: "" });
+                    setPrices({ ...prices, [i.id]: "" });
+                  }
+                  update(i.id, {
+                    medicineName: name,
+                    medicineId: undefined,
+                    ...(i.medicineId
+                      ? {
+                          strengthOrPotency: "",
+                          formulation: "Other",
+                          quantity: "",
+                          quantityUnit: "",
+                        }
+                      : {}),
+                  });
+                }}
+              />
+              <label>
+                Strength
+                <input
+                  readOnly={!!stock}
+                  value={i.strengthOrPotency}
+                  onChange={(e) =>
+                    update(i.id, { strengthOrPotency: e.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Dose + unit
+                <input
+                  value={i.dosageAmount}
+                  onChange={(e) =>
+                    update(i.id, { dosageAmount: e.target.value })
+                  }
+                />
+              </label>
+              <label>
+                Duration
+                <input
+                  value={i.durationValue}
+                  onChange={(e) =>
+                    update(i.id, {
+                      durationValue: e.target.value,
+                      durationUnit: "Custom",
+                    })
+                  }
+                />
+              </label>
+              <label>
+                Timing / instructions
+                <input
+                  value={i.customInstructions}
+                  onChange={(e) =>
+                    update(i.id, { customInstructions: e.target.value })
+                  }
+                />
+              </label>
+              {stock && choice && (
+                <label>
+                  Give qty · {stock.unit}
+                  <input
+                    type="number"
+                    step=".001"
+                    min="0.001"
+                    placeholder="Rx only"
+                    value={i.quantity ?? ""}
+                    onChange={(e) => give(i.id, e.target.value, stock.price)}
+                  />
+                  <small
+                    className={
+                      choice.qty <= stock.min
+                        ? "text-amber-800"
+                        : "text-emerald-800"
+                    }
+                  >
+                    Stock {choice.qty} · {money(stock.price)} each
+                  </small>
+                </label>
+              )}
+              <label>
+                Charge (₹)
+                <span className="sr-only"> · Medicine {index + 1}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step=".01"
+                  placeholder="0"
+                  value={prices[i.id] ?? ""}
+                  onChange={(e) =>
+                    setPrices({ ...prices, [i.id]: e.target.value })
+                  }
+                />
+              </label>
+              <div className="self-end">
+                <button
+                  type="button"
+                  aria-label={"Remove medicine " + (index + 1)}
+                  title="Remove medicine"
+                  onClick={() => set(items.filter((m) => m.id !== i.id))}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+      <section>
+        <div className="visit-total">
+          {freeVisit ? (
+            <p>No charge · ₹0</p>
+          ) : existingBill ? (
+            <p>
+              <span title={existingBill.invoiceNumber}>
+                Case fee · ₹{existingBill.netInvoiceValuePaise / 100} ·{" "}
+                {existingBill.balanceDuePaise ? "Pending" : "Paid"}
+              </span>
+            </p>
           ) : (
             <label>
               Consultation fee (₹)
@@ -418,31 +695,51 @@ export function Consultation({
                 type="number"
                 min="0"
                 step=".01"
-                defaultValue={
-                  visit?.additionalFieldValues?.simpleFee ??
-                  appt?.fee ??
-                  (rate?.defaultChargePaise ?? 0) / 100
-                }
+                value={fee}
+                onChange={(e) => setFee(e.target.value)}
               />
             </label>
           )}
+          <span>
+            Medicines{" "}
+            <b>
+              {money(charges.reduce((sum, i) => sum + i.unitPricePaise, 0))}
+            </b>
+          </span>
+          {total.taxPaise > 0 && <span>Tax {money(total.taxPaise)}</span>}
+          {!!existingBill?.balanceDuePaise && (
+            <span>Case due {money(existingBill.balanceDuePaise)}</span>
+          )}
+          <strong className="text-lg">Due now {money(due)}</strong>
+          {due > 0 && (
+            <label>
+              Payment status
+              <select
+                value={payment}
+                onChange={(e) => setPayment(e.target.value)}
+              >
+                <option value="Pending">Pending · Collect later</option>
+                {prefs.enabledPaymentMethods
+                  .filter((m) => m === "Cash" || m === "UPI")
+                  .map((m) => (
+                    <option key={m} value={m}>
+                      Paid · {m}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
         </div>
-        {!existingBill && (
-          <small>
-            Completing the visit sends the fee to Billing for collection. Enter
-            zero for a free visit.
-          </small>
-        )}
         {error && <p role="alert">{error}</p>}
         <footer>
           <button value="draft" disabled={busy}>
             Save draft
           </button>
           <button value="print" disabled={busy}>
-            Complete & print
+            Save & print
           </button>
           <button className="primary" value="finish" disabled={busy}>
-            Complete consultation
+            Save visit
           </button>
         </footer>
       </section>

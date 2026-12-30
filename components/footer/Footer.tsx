@@ -1,7 +1,7 @@
 "use client";
 
 import FuzzyCritterFooter from "@/components/ui/fuzzy-critter-footer";
-import { APPOINTMENT_HREF, NAV_ITEMS } from "@/components/navigation/nav-items";
+import { NAV_ITEMS } from "@/components/navigation/nav-items";
 import { useISTTime } from "@/hooks/useISTTime";
 import { useSite } from "../SitePreview";
 import { directions } from "@/lib/doctor-chapters";
@@ -17,7 +17,7 @@ export default function Footer() {
     {
       title: "Your visit",
       links: [
-        { label: "Book Appointment", href: APPOINTMENT_HREF },
+
         { label: "Patient Reviews", href: "#reviews" },
         { label: "Questions", href: "#faq" },
         { label: "Get directions", href: directions },

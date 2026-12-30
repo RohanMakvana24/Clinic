@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarOff, Plus, X } from "lucide-react";
+import { CalendarOff, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Modal, StatusBadge } from "@/components/admin/ui";
 import type { EnrichedAppointmentRow } from "@/lib/admin-appointments";
@@ -20,7 +20,6 @@ type CalendarMonthViewProps = {
   kolkataNow: { dateISO: string; minute: number };
   onSelectAppointment: (row: EnrichedAppointmentRow) => void;
   onSelectDateDayView: (dateISO: string) => void;
-  onBookSlot: (dateISO: string, time24: string) => void;
 };
 
 export function CalendarMonthView({
@@ -29,7 +28,6 @@ export function CalendarMonthView({
   kolkataNow,
   onSelectAppointment,
   onSelectDateDayView,
-  onBookSlot,
 }: CalendarMonthViewProps) {
   const { dates, monthIndex } = useMemo(
     () => getMonthGridDates(anchorISO),
@@ -123,19 +121,7 @@ export function CalendarMonthView({
                         {rows.length}
                       </span>
                     )}
-                    {inCurrentMonth && dateISO >= kolkataNow.dateISO && !holiday?.closed && (
-                      <button
-                        type="button"
-                        aria-label={`Quick book on ${formatDate(dateISO)}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onBookSlot(dateISO, "09:00");
-                        }}
-                        className="hidden size-5 cursor-pointer place-items-center rounded bg-[#edf6f2] text-[#046c4b] hover:bg-[#046c4b] hover:text-white group-hover:grid"
-                      >
-                        <Plus className="size-3" aria-hidden="true" />
-                      </button>
-                    )}
+
                   </div>
                 </div>
 

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  CalendarPlus,
   FilePlus2,
   Printer,
   ReceiptText,
@@ -27,13 +26,7 @@ const SHORTCUTS: Shortcut[] = [
     href: "/admin/patients/new",
     icon: UserPlus,
   },
-  {
-    id: "appointment",
-    label: "Book Appointment",
-    hint: "Schedule slot",
-    href: "/admin/appointments/new",
-    icon: CalendarPlus,
-  },
+
   {
     id: "case",
     label: "New Case",
@@ -65,7 +58,7 @@ const SHORTCUTS: Shortcut[] = [
 ];
 
 export function QuickActionsStrip() {
-  const { openPatientRegister, openBookAppointment, openQuickBilling } =
+  const { openPatientRegister, openQuickBilling } =
     useAdminActions();
 
   const cardClass =
@@ -101,9 +94,7 @@ export function QuickActionsStrip() {
           const action =
             item.id === "patient"
               ? openPatientRegister
-              : item.id === "appointment"
-                ? () => openBookAppointment()
-                : item.id === "bill"
+              : item.id === "bill"
                   ? () => openQuickBilling()
                   : null;
 

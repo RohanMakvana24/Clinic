@@ -59,7 +59,7 @@ const VISIT_TYPES: AppointmentType[] = [
 
 export function TokenGenerationDrawer({
   open,
-  initialMode = "appointment",
+  initialMode = "existing",
   todayISO,
   baseConsultMins,
   onClose,
@@ -347,7 +347,7 @@ export function TokenGenerationDrawer({
             setMode(id as TokenDrawerMode);
           }}
           items={[
-            { id: "appointment", label: "Appointment", icon: CalendarCheck },
+            { id: "appointment", label: "Existing appointment", icon: CalendarCheck },
             { id: "existing", label: "Existing Patient", icon: Users },
             { id: "walkin", label: "New Walk-in", icon: UserPlus },
           ]}

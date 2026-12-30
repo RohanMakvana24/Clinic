@@ -6,7 +6,6 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
-  CalendarPlus,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -155,7 +154,6 @@ export function PatientsDirectoryClient() {
   const router = useRouter();
   const { state, ready, actions } = useClinicStore();
   const {
-    openBookAppointment,
     openPatientDetails,
     openQuickBilling,
     openPrintCenter,
@@ -424,10 +422,9 @@ export function PatientsDirectoryClient() {
       notify(`Started consultation with ${patient.name}`);
     } else {
       notify(
-        `No active appointment for ${patient.name} — opening booking drawer`,
+        `Open a walk-in case for ${patient.name} from Patients.`,
         "info",
       );
-      openBookAppointment({ initialPatientId: patient.id });
     }
   };
 
@@ -1060,15 +1057,7 @@ export function PatientsDirectoryClient() {
                   </div>
 
                   <div className="mt-4 flex items-center gap-2 border-t border-[#f0f3f4] pt-3">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      icon={CalendarPlus}
-                      onClick={() => openBookAppointment({ initialPatientId: p.id })}
-                      className="flex-1"
-                    >
-                      Book
-                    </Button>
+
                     <Button
                       variant="outline"
                       size="sm"
@@ -1294,18 +1283,7 @@ export function PatientsDirectoryClient() {
                               <span>Edit Patient</span>
                             </button>
                             <div className="my-1 border-t border-[#eef1f3]" />
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                openBookAppointment({ initialPatientId: p.id });
-                              }}
-                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-[#046c4b] hover:bg-[#edf6f2]"
-                            >
-                              <CalendarPlus className="size-3.5" aria-hidden="true" />
-                              <span>Book Appointment</span>
-                            </button>
+
                             <button
                               type="button"
                               role="menuitem"

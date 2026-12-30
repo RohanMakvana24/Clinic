@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   CalendarClock,
   CalendarDays,
-  CalendarPlus,
   ChevronDown,
   FilePlus2,
   FileText,
@@ -104,7 +103,6 @@ export function PatientProfileClient({ patientId }: { patientId: string }) {
   const searchParams = useSearchParams();
   const { state, ready, actions } = useClinicStore();
   const {
-    openBookAppointment,
     openRescheduleAppointment,
     openQuickBilling,
     openPrintCenter,
@@ -334,10 +332,9 @@ export function PatientProfileClient({ patientId }: { patientId: string }) {
       );
     } else {
       notify(
-        `No active appointment for ${patient.name} — opening booking drawer`,
+        `Open a walk-in case for ${patient.name} from Patients.`,
         "info",
       );
-      openBookAppointment({ initialPatientId: patient.id });
     }
   };
 
@@ -464,17 +461,6 @@ export function PatientProfileClient({ patientId }: { patientId: string }) {
               <Pencil className="size-3.5" aria-hidden="true" />
               <span>Edit Patient</span>
             </Link>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={CalendarPlus}
-              disabled={isArchived}
-              onClick={() => openBookAppointment({ initialPatientId: patient.id })}
-              className="h-9"
-            >
-              Book Appointment
-            </Button>
 
             <Button
               size="sm"
@@ -801,7 +787,7 @@ export function PatientProfileClient({ patientId }: { patientId: string }) {
             patient={patient}
             appointments={data.appointments}
             isArchived={isArchived}
-            onBook={() => openBookAppointment({ initialPatientId: patient.id })}
+
             onReschedule={(id) => openRescheduleAppointment(id)}
             onCancel={(id) => {
               actions.updateAppointment(id, { status: "Cancelled" });

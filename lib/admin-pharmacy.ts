@@ -451,6 +451,7 @@ export function initPharmacy(c: Clinic, fresh = false) {
 export type Fields = Record<string, string>;
 export type Task =
   | "Medicine"
+  | "Stock in"
   | "Variant"
   | "Supplier"
   | "Order"
@@ -641,6 +642,42 @@ export function processStock(
           "Check CSV values",
         );
         addMedicine({ name, form, potency, unit, cost, price, qty, no, date });
+      }
+      break;
+    }
+    case "Stock in": {
+      const v = variant(p, f.sku);
+      check(v.active, "Choose an active medicine");
+      const qty = quantity(+f.qty, v);
+      const no = f.no || ref;
+      const existing = p.lots.find(
+        (b) => b.sku === v.sku && b.no === no && b.location === p.location,
+      );
+      if (existing) {
+        check(
+          existing.expiry === (f.date || "") &&
+            status({ ...existing, qty }, v, today) === "Available",
+          "Check the batch expiry and hold status",
+        );
+        change(existing, qty, "Stock in");
+      } else {
+        const lot = createLot(
+          {
+            sku: v.sku,
+            no,
+            expiry: f.date || "",
+            cost: v.cost,
+            location: p.location,
+            held: false,
+            order: "",
+          },
+          qty,
+          "Stock in",
+        );
+        check(
+          status(lot, v, today) === "Available",
+          "Use a valid, unexpired batch",
+        );
       }
       break;
     }
@@ -1059,4 +1096,73 @@ export function processStock(
     createdAt: at,
   });
   return ref;
+}
+
+// Install once so refreshing the clinic never replenishes dispensed stock.
+export function addDemoMedicines(c: Clinic, now = new Date()) {
+  if (c.demoMedicinesAdded) return;
+  const expiry = new Date(now);
+  expiry.setFullYear(expiry.getFullYear() + 2);
+  const examples = [
+    ["Demo Alpha", "Tablet", "A1", "Tablet", "60", "5"],
+    ["Demo Beta", "Drops", "B2", "Bottle", "12", "55"],
+    ["Demo Gamma", "Syrup", "C3", "Bottle", "8", "75"],
+    ["Demo Delta", "Ointment", "D4", "Tube", "3", "40"],
+    ["Demo Epsilon", "Capsule", "E5", "Capsule", "40", "8"],
+  ];
+  for (const [name, form, potency, unit, qty, price] of examples) {
+    if (c.medicineCatalog?.some(m => m.name.toLowerCase() === name.toLowerCase())) continue;
+    processStock(c, "Medicine", {
+      name, form, potency, unit, qty, price, min: "5", cost: "0",
+      no: "DEMO-" + potency, date: clinicDay(expiry),
+      note: "Fictional stock for testing only",
+    }, now, "Demo setup");
+  }
+  c.demoMedicinesAdded = true;
+}
+
+// Supply only quantities explicitly handed over during the visit, earliest expiry first.
+export function supplyVisitMedicines(
+  c: Clinic,
+  rxId: string,
+  selections: Record<string, string>,
+  now = new Date(),
+  actor = c.doctor.name,
+) {
+  const p = c.pharmacy!;
+  const rx = need(
+    c.digitalPrescriptions ?? [],
+    (r) => r.id === rxId,
+    "Prescription not found",
+  );
+  for (const item of rx.items) {
+    const sku = selections[item.id];
+    if (!sku || !item.quantity) continue;
+    const v = variant(p, sku);
+    let left = quantity(Number(item.quantity), v);
+    const picks: Fields = {};
+    for (const lot of eligible(p, v, clinicDay(now))) {
+      const take = Math.min(left, lot.qty);
+      picks[lot.id] = String(take);
+      left = round(left - take);
+      if (!left) break;
+    }
+    check(
+      !left,
+      "Insufficient stock for " + item.medicineName + ". Review Give qty.",
+    );
+    processStock(
+      c,
+      "Supply",
+      {
+        id: rx.id,
+        item: item.id,
+        revision: String(rx.revision),
+        sku,
+        ...picks,
+      },
+      now,
+      actor,
+    );
+  }
 }

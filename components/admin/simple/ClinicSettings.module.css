@@ -1,0 +1,121 @@
+.layout {
+  display: grid;
+  gap: 16px;
+}
+.layout .overview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: linear-gradient(120deg, #e6f3ed, #f7fbf9);
+  border-color: #cce4d8;
+}
+.overview h2 {
+  font-size: clamp(20px, 3vw, 28px);
+}
+.overview p,
+.cards p {
+  margin: 6px 0;
+  color: #48645b;
+}
+.overview a {
+  margin-left: auto;
+}
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 12px;
+  background: #e2f2e9;
+  color: #086347;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.cards section {
+  min-width: 0;
+}
+.cards h2 {
+  margin-top: 12px;
+}
+.cards form {
+  margin-top: 18px;
+}
+.cards label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.controls input {
+  width: 110px;
+}
+.controls button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 7px;
+  color: #086347;
+}
+.rate {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 18px 0 12px;
+  background: #f1f7f4;
+  border-radius: 8px;
+}
+.rate strong {
+  font-size: 18px;
+}
+.layout :is(a, button) {
+  gap: 7px;
+}
+.advanced {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.advanced::-webkit-details-marker {
+  display: none;
+}
+.advanced::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 20px;
+  color: #086347;
+}
+.layout details[open] .advanced::after {
+  content: "−";
+}
+.advanced small {
+  display: block;
+  margin-top: 3px;
+}
+.advancedBody {
+  padding-top: 12px;
+}
+@media (max-width: 620px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .overview a {
+    margin-left: 0;
+  }
+}

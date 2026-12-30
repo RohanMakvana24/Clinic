@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, Plus, Search, X } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { editorial } from "@/app/fonts";
 import {useSite} from "../SitePreview";
 import "./faq.css";
@@ -115,7 +115,7 @@ export default function FaqSection() {
                   Clear <em>answers</em> before you visit.
                 </h2>
                 <p className="faq-lede">
-                  Practical guidance on appointments, remedies, first
+                  Practical guidance on remedies, first
                   consultations and everyday care at {clinic.doctor}&apos;s
                   clinic.
                 </p>
@@ -183,10 +183,6 @@ export default function FaqSection() {
                   )}
                 </p>
 
-                <a href="/appointment" className="faq-rail-cta">
-                  <span>Still unsure? Ask the doctor</span>
-                  <ArrowRight aria-hidden />
-                </a>
               </div>
             </aside>
 
@@ -212,10 +208,7 @@ export default function FaqSection() {
                     >
                       Show all questions
                     </button>
-                    <a href="/appointment" className="faq-rail-cta">
-                      <span>Ask the doctor</span>
-                      <ArrowRight aria-hidden />
-                    </a>
+
                   </div>
                 </div>
               ) : (
@@ -303,10 +296,6 @@ export default function FaqSection() {
                                 ))}
                               </div>
 
-                              <a href="/appointment" className="faq-ask-inline">
-                                <span>Ask about this</span>
-                                <ArrowRight aria-hidden />
-                              </a>
                             </div>
                           </div>
                         </div>

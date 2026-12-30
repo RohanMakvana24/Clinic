@@ -1,5 +1,6 @@
 "use client";
 
+import "../print/clinical-print.css";
 import Image from "next/image";
 import { Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import {
@@ -120,7 +121,8 @@ export function RxPreviewSheet({
     const big = settings.instructionLargeText;
     return (
       <div
-        className={`relative mx-auto flex flex-col justify-between bg-white text-[#111e24] shadow-[0_8px_28px_rgba(15,35,40,0.08)] print:shadow-none ${
+        data-mono={mono}
+      className={`clinic-document clinic-rx-page relative mx-auto flex flex-col justify-between bg-white text-[#111e24] shadow-[0_8px_28px_rgba(15,35,40,0.08)] print:shadow-none ${
           isA5 ? "w-full max-w-[148mm] min-h-[210mm] p-6" : "w-full max-w-[210mm] min-h-[297mm] p-8"
         } ${big ? "text-[14.5px]" : fontScale}`}
       >
@@ -294,7 +296,8 @@ export function RxPreviewSheet({
   // Main Prescription Layout (A4 / A5 / Homeopathy / Pre-printed / Multilingual / Blank)
   return (
     <div
-      className={`relative mx-auto flex flex-col justify-between bg-white text-[#111e24] shadow-[0_8px_28px_rgba(15,35,40,0.08)] print:shadow-none ${
+      data-mono={mono}
+      className={`clinic-document clinic-rx-page relative mx-auto flex flex-col justify-between bg-white text-[#111e24] shadow-[0_8px_28px_rgba(15,35,40,0.08)] print:shadow-none ${
         isA5 ? "w-full max-w-[148mm] min-h-[210mm] p-5" : "w-full max-w-[210mm] min-h-[297mm] p-7"
       } ${fontScale}`}
     >
@@ -316,7 +319,7 @@ export function RxPreviewSheet({
         {isPrePrinted ? (
           <div style={{ height: `${settings.headerHeightMm}mm` }} />
         ) : (
-          <header className={`rx-letterhead mb-3.5 border-b-2 pb-3 ${accentBorder}`}>
+          <header className={`clinic-print-header rx-letterhead mb-3.5 border-b-2 pb-3 ${accentBorder}`}>
             <div className={`flex flex-col gap-1 ${alignClass}`}>
               <div className="flex w-full items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -357,7 +360,7 @@ export function RxPreviewSheet({
 
         {/* Patient Metadata Block */}
         <section
-          className={`mb-4 rounded-[8px] border px-3 py-2.5 ${
+          className={`clinic-print-meta clinic-rx-meta mb-4 rounded-[8px] border px-3 py-2.5 ${
             mono ? "border-neutral-400" : "border-[#dce3e7]"
           } ${accentBg}`}
         >
@@ -451,7 +454,7 @@ export function RxPreviewSheet({
             <span className={`font-serif text-[26px] font-bold leading-none ${accentText}`}>
               Rx
             </span>
-            <h2 className="text-[12px] font-bold uppercase tracking-wider text-[#475861]">
+            <h2 className="clinic-rx-title text-[13px] font-bold uppercase text-[#183e34]">
               {labels.rxHeading}
             </h2>
           </div>
@@ -478,7 +481,7 @@ export function RxPreviewSheet({
             No medicines entered yet. Add entries on the left to preview them here.
           </div>
         ) : (
-          <table className="mb-4 w-full border-collapse text-left">
+          <table className="clinic-print-table mb-4 w-full border-collapse text-left">
             <thead>
               <tr
                 className={`border-b text-[10px] font-bold uppercase tracking-wider text-[#475861] ${

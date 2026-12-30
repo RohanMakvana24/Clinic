@@ -2,7 +2,6 @@ import {
   clinicActions,
   computeClinicStats,
   loadClinicStore,
-  resetDemoData,
 } from "./admin-store";
 import type {
   Appointment,
@@ -25,7 +24,6 @@ import type {
  */
 export const clinicService = {
   getStats: async () => computeClinicStats(loadClinicStore()),
-  resetDemoData: async () => resetDemoData(),
 
   patients: {
     list: async () => loadClinicStore().patients,

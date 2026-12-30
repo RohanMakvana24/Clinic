@@ -8,7 +8,6 @@ import {
   Download,
   IndianRupee,
   ListOrdered,
-  Plus,
   Printer,
   RefreshCw,
   UserPlus,
@@ -86,7 +85,6 @@ function DashboardSkeleton() {
 export function AdminDashboardClient() {
   const { state, ready, actions, stats } = useClinicStore();
   const {
-    openBookAppointment,
     openRescheduleAppointment,
     openPatientDetails,
     openQuickBilling,
@@ -329,14 +327,7 @@ export function AdminDashboardClient() {
             >
               <Printer className="size-4" strokeWidth={1.9} aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={() => openBookAppointment()}
-              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[#046c4b] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#035a3e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#046c4b] whitespace-nowrap"
-            >
-              <Plus className="size-4 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-              <span>New Appointment</span>
-            </button>
+
           </div>
         </div>
 

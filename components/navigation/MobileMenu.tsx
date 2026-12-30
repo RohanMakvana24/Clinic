@@ -1,9 +1,8 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, type RefObject } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { APPOINTMENT_HREF, NAV_ITEMS } from "./nav-items";
+import { NAV_ITEMS } from "./nav-items";
 
 type MobileMenuProps = {
   id: string;
@@ -151,16 +150,6 @@ export function MobileMenu({ id, open, onClose, toggleRef, activeId, hashPrefix 
           })}
         </ul>
 
-        <div data-menu-item className="mt-auto pt-10">
-          <a
-            href={APPOINTMENT_HREF}
-            onClick={onClose}
-            className="flex w-full items-center justify-between rounded-2xl bg-emerald px-6 py-4 text-[15px] font-bold text-white outline-offset-4 focus-visible:outline-2 focus-visible:outline-emerald"
-          >
-            Book Appointment
-            <ArrowUpRight className="size-4" strokeWidth={2.25} aria-hidden="true" />
-          </a>
-        </div>
       </div>
     </div>
   );

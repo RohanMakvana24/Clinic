@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   initPharmacy,
+  addDemoMedicines,
   processStock,
   available,
   payable,
   supplied,
+  supplyVisitMedicines,
   status,
   clinicDay,
   value,
@@ -369,4 +371,39 @@ test("Two partial receipts allocate purchase charges without losing paise", () =
   assert.equal(payable(p, o), 955);
   receive("2");
   assert.equal(payable(p, o), 2865);
+});
+
+test("clinic stock-in and visit supply use available batches in expiry order", () => {
+  const { c, p, v, rx, run, stock, b } = fixture();
+  run("Stock in", { sku: v.sku, qty: "4", no: "EARLY", date: "2027-02-01" });
+  run("Stock in", { sku: v.sku, qty: "2", no: "EARLY", date: "2027-02-01" });
+  assert.equal(stock(), 106);
+  assert.throws(() =>
+    run("Stock in", { sku: v.sku, qty: "1", no: "EARLY", date: "2028-02-01" }),
+  );
+  assert.throws(() =>
+    run("Stock in", { sku: v.sku, qty: "1", no: "OLD", date: "2021-02-01" }),
+  );
+  supplyVisitMedicines(c, rx.id, {}, now);
+  assert.equal(stock(), 106);
+  supplyVisitMedicines(c, rx.id, { I: v.sku }, now);
+  assert.equal(stock(), 96);
+  assert.equal(b.qty, 96);
+  assert.equal(p.lots.find((row) => row.no === "EARLY").qty, 0);
+  assert.throws(() => supplyVisitMedicines(c, rx.id, { I: v.sku }, now));
+  assert.equal(stock(), 96);
+});
+
+test("demo medicines preserve manually entered stock and never refill on reload", () => {
+  const {c,p,stock,run}=fixture();
+  addDemoMedicines(c,now);
+  assert.equal(stock(),100);
+  const sample=c.medicineCatalog.find(m=>m.name==="Demo Alpha");
+  const v=p.variants.find(v=>v.medicine===sample.id);
+  const lot=p.lots.find(l=>l.sku===v.sku);
+  run("Adjust",{id:lot.id,kind:"Decrease",qty:"5",note:"Test"});
+  const restored=JSON.parse(JSON.stringify(c));
+  addDemoMedicines(restored,now);
+  assert.equal(restored.medicineCatalog.length,6);
+  assert.equal(available(restored.pharmacy,v,today),55);
 });

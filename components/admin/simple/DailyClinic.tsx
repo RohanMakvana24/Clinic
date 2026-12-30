@@ -1,4 +1,8 @@
 "use client";
+import { WaitingRoom } from "./WaitingRoom";
+import { ClinicSettings } from "./ClinicSettings";
+import { Medicines } from "./Medicines";
+import { CaseEntry, CasePrint, type Intake } from "./CaseEntry";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -9,6 +13,7 @@ import {
   Users,
   Clock,
   Stethoscope,
+  Pill,
   CalendarCheck,
   Receipt,
   Wallet,
@@ -19,13 +24,17 @@ import {
   ArrowRight,
   Printer,
 } from "lucide-react";
-import { dailyAccess, dailyPages, type DailyPage } from "@/lib/simple-clinic";
+import {
+  mobileMatches,
+  dailyAccess,
+  dailyPages,
+  type DailyPage,
+} from "@/lib/simple-clinic";
 import { useRole } from "../management/Roles";
 import { changeWorkspace } from "./Mode";
 import { useClinicStore } from "../ClinicStoreProvider";
 import { useAdminActions } from "../actions/AdminActionsProvider";
 import {
-  getKolkataHHMM,
   getKolkataDateISO,
   isTokenOnDate,
   sortQueueTokens,
@@ -43,9 +52,9 @@ import type {
 } from "@/lib/admin-types";
 import { money } from "@/lib/admin-pharmacy";
 import { summarize } from "@/lib/admin-reports";
-import { Dialog } from "../pharmacy/Controls";
-import { Consultation, History } from "./Consultation";
-import { Bills, NewBill } from "./Bills";
+import { PatientList, PatientRecord } from "./PatientRecords";
+import { Consultation } from "./Consultation";
+import { VisitBill, Bills, NewBill } from "./Bills";
 import "./daily.css";
 const pages = {
   dashboard: ["Dashboard", LayoutDashboard],
@@ -53,6 +62,7 @@ const pages = {
   patients: ["Patients", Users],
   queue: ["Live queue", Clock],
   "doctor-desk": ["Consultation", Stethoscope],
+  medicines: ["Medicines", Pill],
   "follow-ups": ["Follow-ups", CalendarCheck],
   billing: ["Billing", Receipt],
   expenses: ["Expenses", Wallet],
@@ -118,9 +128,9 @@ export function DailyClinic({
           <b>{nurse ? "Nurse desk" : state.doctor.name}</b>
           <div className="flex items-center gap-3">
             <label>
-              Demo{" "}
+              Role{" "}
               <select
-                aria-label="Demo role"
+                aria-label="Clinic role"
                 value={nurse ? "Nurse" : "Doctor"}
                 onChange={(e) =>
                   changeWorkspace(false, e.target.value === "Nurse")
@@ -165,13 +175,7 @@ function Workspace({
 }) {
   const router = useRouter(),
     { actions } = useClinicStore(),
-    {
-      openPatientRegister,
-      openBookAppointment,
-      openPrintCenter,
-      notify,
-      openRescheduleAppointment,
-    } = useAdminActions();
+    { openPrintCenter, notify } = useAdminActions();
   const today = getKolkataDateISO();
   const [day, setDay] = useState(today),
     [query, setQuery] = useState(""),
@@ -205,8 +209,12 @@ function Workspace({
   const person = patient(profile);
   const dashboard = page === "dashboard";
   const desk = page === "doctor-desk";
+  const [entry, setEntry] = useState<Intake>();
+  const [summary, setSummary] = useState<{ ids: string[]; rx: string }>();
+  const [paper, setPaper] = useState("");
   function checkIn(p: Patient, a?: Appointment) {
     const prior = tokens.find((t) => t.patientId === p.id);
+    if (prior && !nurse) return start(prior);
     if (prior)
       return notify("Already in queue · Token " + prior.tokenNumber, "info");
     if (!a) {
@@ -217,17 +225,11 @@ function Workspace({
           ["Scheduled", "Confirmed", "Checked In"].includes(row.status),
       );
     }
-    const time = getKolkataHHMM();
-    const result = actions.createQueueToken({
-      patientId: p.id,
-      patientName: p.name,
-      appointmentId: a?.id,
-      checkedInAt: time,
-      session: getSessionFromTime(time),
-      priority: a?.type === "Follow-up" ? "Follow-up" : "Normal",
-      status: "Waiting",
+    setEntry({
+      patient: p,
+      appointment: a,
+      preferredCase: page === "patients" ? query.trim() : "",
     });
-    notify("Token " + result.tokenNumber + " · " + p.name);
     setProfile("");
   }
   function start(t: QueueToken) {
@@ -238,18 +240,44 @@ function Workspace({
       return notify(result.error || "Cannot start visit", "error");
     router.push("/admin/doctor-desk");
   }
+  const [selectedSeat, setSelectedSeat] = useState("");
+  function selectSeat(id: string) {
+    setSelectedSeat(id);
+    const row = document.getElementById("queue-" + id);
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: "nearest" });
+  }
   function queueRow(t: QueueToken) {
+    const visit = s.consultationVisits?.find((v) => v.queueTokenId === t.id);
+
     return (
-      <div className="daily-row" key={t.id}>
-        <div>
-          <b>
-            #{String(t.tokenNumber).padStart(3, "0")} · {t.patientName}
-          </b>
-          <small>
-            {t.status} · {t.checkedInAt}
-          </small>
+      <div
+        className={
+          "queue-item" + (selectedSeat === t.id ? " selected-queue-row" : "")
+        }
+        id={"queue-" + t.id}
+        tabIndex={-1}
+        key={t.id}
+      >
+        <div className="queue-item-person">
+          <span
+            className="queue-item-token"
+            aria-label={"Token " + t.tokenNumber}
+          >
+            {String(t.tokenNumber).padStart(3, "0")}
+          </span>
+          <div>
+            <b>{t.patientName}</b>
+            {visit && <small>{visit.caseNumber}</small>}
+          </div>
         </div>
-        <div className="ph-actions">
+        <span className="queue-item-status" data-status={t.status}>
+          {t.status}
+        </span>
+        <div className="ph-actions queue-item-actions">
+          {visit && (
+            <button onClick={() => setPaper(visit.id)}>Case paper</button>
+          )}
           <button
             onClick={() =>
               openPrintCenter({ docType: "token-slip", tokenId: t.id })
@@ -286,14 +314,10 @@ function Workspace({
               {["Scheduled", "Confirmed", "Checked In"].includes(a.status) &&
                 a.date === today && (
                   <button className="primary" onClick={() => checkIn(p, a)}>
-                    Check in & issue token
+                    Open case
                   </button>
                 )}
-              {["Scheduled", "Confirmed"].includes(a.status) && (
-                <button onClick={() => openRescheduleAppointment(a.id)}>
-                  Reschedule
-                </button>
-              )}
+
               <button
                 onClick={() =>
                   openPrintCenter({
@@ -311,17 +335,12 @@ function Workspace({
     );
   }
   const reg = (
-    <button onClick={openPatientRegister}>
+    <button className="primary" onClick={() => setEntry({})}>
       <Plus size={15} />
-      New patient
+      New case
     </button>
   );
-  const book = (
-    <button onClick={() => openBookAppointment()}>
-      <CalendarDays size={15} />
-      New appointment
-    </button>
-  );
+
   const charge = (
     <button onClick={() => setBill("new")}>
       <Receipt size={15} />
@@ -332,12 +351,24 @@ function Workspace({
     <input
       type="search"
       aria-label="Search records"
-      placeholder="Patient name, ID or phone"
+      placeholder="Name, ID, case no. or mobile"
       value={query}
       onChange={(e) => setQuery(e.target.value)}
     />
   );
-  const patients = active.filter((p) => match(p.name, p.phone, p.id));
+  const caseMatches = new Set(
+    query.trim()
+      ? s.clinicalCases
+          ?.filter((c) => match(c.caseNumber))
+          .map((c) => c.patientId)
+      : [],
+  );
+  const patients = active.filter(
+    (p) =>
+      match(p.name, p.phone, p.id) ||
+      caseMatches.has(p.id) ||
+      mobileMatches(p.phone, query),
+  );
   const list = (requests ? pending : appts).filter((a) =>
     match(
       a.patientName,
@@ -356,6 +387,36 @@ function Workspace({
   );
   return (
     <div className="ph daily">
+      {summary && (
+        <VisitBill
+          state={s}
+          ids={summary.ids}
+          close={() => {
+            setSummary(undefined);
+            router.push("/admin/queue");
+          }}
+          prescription={summary.rx}
+        />
+      )}
+      {entry && (
+        <CaseEntry
+          direct={!nurse && current?.status !== "In Consultation"}
+          entry={entry}
+          state={s}
+          close={() => setEntry(undefined)}
+          saved={(id) => {
+            if (!nurse && current?.status !== "In Consultation") {
+              setEntry(undefined);
+              router.push("/admin/doctor-desk");
+              return;
+            }
+            setEntry(undefined);
+            setPaper(id);
+            notify("Case saved · Added to queue");
+          }}
+        />
+      )}
+      {paper && <CasePrint id={paper} state={s} close={() => setPaper("")} />}
       <header>
         <div>
           <small>
@@ -375,12 +436,16 @@ function Workspace({
           </h1>
         </div>
         <div className="ph-actions">
-          {(dashboard || page === "patients" || page === "queue") && reg}
-          {(dashboard || page === "appointments") && book}
-          {(dashboard || page === "billing") && charge}
-          {dashboard && !nurse && (
+          {(dashboard || desk || page === "patients" || page === "queue") &&
+            reg}
+          {(dashboard || desk || page === "queue") && (
+            <Link href="/admin/patients">Old patient</Link>
+          )}
+
+          {((dashboard && nurse) || page === "billing") && charge}
+          {dashboard && !nurse && current && (
             <Link className="primary" href="/admin/doctor-desk">
-              Start consultation <ArrowRight size={15} />
+              Resume visit <ArrowRight size={15} />
             </Link>
           )}
         </div>
@@ -421,16 +486,28 @@ function Workspace({
           )}
         </>
       )}
+      {page === "queue" && (
+        <WaitingRoom
+          tokens={tokens}
+          selected={selectedSeat}
+          select={selectSeat}
+        />
+      )}
       {(page === "queue" || dashboard || desk) &&
         !(desk && current?.status === "In Consultation" && activePatient) && (
           <section>
             <header>
-              <h2>Patient queue · {tokens.length}</h2>
-              <Link href="/admin/patients">Add walk-in</Link>
+              <div className="queue-list-title">
+                <h2>Patient queue</h2>
+                <span>{tokens.length}</span>
+              </div>
+              <button type="button" onClick={() => setEntry({})}>
+                <Plus size={15} aria-hidden /> Add walk-in
+              </button>
             </header>
             {!tokens.length && (
               <p>
-                No patients waiting. Check in an appointment or add a walk-in.
+                No patients waiting. Open a new case or select an old patient.
               </p>
             )}
             {current && queueRow(current)}
@@ -439,6 +516,7 @@ function Workspace({
         )}
       {desk && current?.status === "In Consultation" && activePatient && (
         <Consultation
+          onBill={(ids, rx) => setSummary({ ids, rx })}
           key={current.id}
           state={s}
           token={current}
@@ -477,57 +555,43 @@ function Workspace({
         </section>
       )}
       {page === "patients" && (
-        <section>
-          <header>
-            <h2>Active patients · {patients.length}</h2>
-            {search}
-          </header>
-          {patients.map((p) => (
-            <div className="daily-row" key={p.id}>
-              <div>
-                <b>{p.name}</b>
+        <PatientList
+          patients={patients}
+          search={
+            <>
+              {search}
+              {/^\d{10}$/.test(query.trim()) && (
                 <small>
-                  {p.id} · {p.phone}
+                  Mobile numbers are masked. Verify the patient name and ID.
                 </small>
-              </div>
-              <div className="ph-actions">
-                <button onClick={() => setProfile(p.id)}>View</button>
-                <button
-                  onClick={() =>
-                    openBookAppointment({ initialPatientId: p.id })
-                  }
-                >
-                  Book
-                </button>
-                <button className="primary" onClick={() => checkIn(p)}>
-                  Check in
-                </button>
-              </div>
-            </div>
-          ))}
-          {!patients.length && <p>No matching patients.</p>}
-        </section>
+              )}
+            </>
+          }
+          hasQuery={!!query.trim()}
+          view={setProfile}
+          open={(p) => checkIn(p)}
+          create={() => setEntry({})}
+        />
       )}
       {person && (
-        <Dialog title={person.name} close={() => setProfile("")}>
-          <p>
-            {person.id} · {person.age} years · {person.gender} · {person.phone}
-          </p>
-          {!nurse && <History patient={person} state={s} />}
-          <footer>
-            <button
-              onClick={() => {
-                setProfile("");
-                setBill(person.id);
-              }}
-            >
-              Create bill
-            </button>
-            <button className="primary" onClick={() => checkIn(person)}>
-              Check in
-            </button>
-          </footer>
-        </Dialog>
+        <PatientRecord
+          p={person}
+          state={s}
+          nurse={nurse}
+          close={() => setProfile("")}
+          open={() => {
+            setProfile("");
+            checkIn(person);
+          }}
+          bill={() => {
+            setProfile("");
+            setBill(person.id);
+          }}
+          print={(id) => {
+            setProfile("");
+            setPaper(id);
+          }}
+        />
       )}
       {page === "follow-ups" && (
         <section>
@@ -560,16 +624,6 @@ function Workspace({
                 <div className="ph-actions">
                   <button
                     onClick={() =>
-                      openBookAppointment({
-                        initialPatientId: f.patientId,
-                        initialDate: f.dueDate < today ? today : f.dueDate,
-                      })
-                    }
-                  >
-                    Book visit
-                  </button>
-                  <button
-                    onClick={() =>
                       actions.updateFollowUpWorkflow(f.id, "Completed")
                     }
                   >
@@ -598,6 +652,7 @@ function Workspace({
           </details>
         </section>
       )}
+      {page === "medicines" && <Medicines state={s} />}
       {page === "billing" && <Bills state={s} />}
       {bill && (
         <NewBill
@@ -606,30 +661,7 @@ function Workspace({
           close={() => setBill("")}
         />
       )}
-      {page === "settings" && (
-        <section>
-          <h2>Clinic preferences</h2>
-          {[
-            ["Doctor profile", "profile"],
-            ["Booking hours & holidays", "settings/availability"],
-            ["Consultation fees", "billing/services"],
-          ].map(([label, url]) => (
-            <div className="daily-row" key={url}>
-              <Link href={"/admin/" + url}>
-                {label}
-                <ArrowRight size={14} />
-              </Link>
-            </div>
-          ))}
-          <details className="mt-5">
-            <summary className="cursor-pointer">Advanced settings</summary>
-            <p>Open all modules in this tab. Your records stay the same.</p>
-            <button onClick={() => changeWorkspace(true)}>
-              Open full workspace
-            </button>
-          </details>
-        </section>
-      )}
+      {page === "settings" && <ClinicSettings state={s} />}
       {selected && (
         <OnlineRequestReviewDrawer
           appointment={{

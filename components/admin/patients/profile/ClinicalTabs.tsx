@@ -2,7 +2,6 @@
 
 import {
   CalendarDays,
-  CalendarPlus,
   ChevronDown,
   ChevronUp,
   Eye,
@@ -570,14 +569,12 @@ export function AppointmentsTab({
   patient,
   appointments,
   isArchived,
-  onBook,
   onReschedule,
   onCancel,
 }: {
   patient: Patient;
   appointments: Appointment[];
   isArchived: boolean;
-  onBook: () => void;
   onReschedule: (appointmentId: string) => void;
   onCancel: (appointmentId: string) => void;
 }) {
@@ -712,27 +709,16 @@ export function AppointmentsTab({
             to {patient.id}.
           </p>
         </div>
-        <Button
-          size="sm"
-          icon={CalendarPlus}
-          disabled={isArchived}
-          onClick={onBook}
-        >
-          Book Appointment
-        </Button>
+
       </div>
 
       {appointments.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
           title="No appointments recorded"
-          description={`Schedule the first appointment for ${patient.name} to track visit history.`}
+          description="Past visits will appear here."
           action={
-            !isArchived ? (
-              <Button size="sm" icon={CalendarPlus} onClick={onBook}>
-                Book Appointment
-              </Button>
-            ) : undefined
+            !isArchived ? null : undefined
           }
         />
       ) : (

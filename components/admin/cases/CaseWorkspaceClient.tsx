@@ -291,7 +291,7 @@ export function CaseWorkspaceClient({ caseId }: { caseId: string }) {
 
     const res = clinicActions.completeConsultationVisit(draftVisit, {
       durationSeconds: timerSeconds || undefined,
-      bookFollowUpAppointment: draftVisit.followUpPlan.bookAppointment,
+      bookFollowUpAppointment: false,
     });
     deleteCaseDraft(clinicalCase.id, draftVisit.id);
     setCompleteOpen(false);

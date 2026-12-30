@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CalendarOff, CheckCircle2, Hash, Play, Plus, UserCheck } from "lucide-react";
+import { CalendarDays, CalendarOff, CheckCircle2, Hash, Play, UserCheck } from "lucide-react";
 import { useMemo } from "react";
 import { Button, EmptyState, PatientAvatar, StatusBadge } from "@/components/admin/ui";
 import {
@@ -22,7 +22,6 @@ type CalendarAgendaViewProps = {
   kolkataNow: { dateISO: string; minute: number };
   onSelectAppointment: (row: EnrichedAppointmentRow) => void;
   onAction: (action: AppointmentActionKey, row: EnrichedAppointmentRow) => void;
-  onBookNew: () => void;
   onResetFilters: () => void;
   hasActiveFilters: boolean;
 };
@@ -33,7 +32,6 @@ export function CalendarAgendaView({
   kolkataNow,
   onSelectAppointment,
   onAction,
-  onBookNew,
   onResetFilters,
   hasActiveFilters,
 }: CalendarAgendaViewProps) {
@@ -63,18 +61,14 @@ export function CalendarAgendaView({
         description={
           hasActiveFilters
             ? "Adjust your status, visit type, source, or search filters to view more appointments."
-            : "Schedule a new consultation or step backward/forward using the calendar navigation."
+            : "Use the calendar navigation to view another date range."
         }
         action={
           hasActiveFilters ? (
             <Button variant="outline" size="sm" onClick={onResetFilters}>
               Reset Filters
             </Button>
-          ) : (
-            <Button size="sm" icon={Plus} onClick={onBookNew}>
-              New Appointment
-            </Button>
-          )
+          ) : undefined
         }
       />
     );

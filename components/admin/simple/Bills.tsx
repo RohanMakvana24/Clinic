@@ -9,6 +9,7 @@ import type {
 import { clinicActions } from "@/lib/admin-store";
 import { clinicDay, money, paise } from "@/lib/admin-pharmacy";
 import { useAdminActions } from "../actions/AdminActionsProvider";
+import {PrintDocumentHeader} from "../print/PrintPrimitives";
 import { Dialog, Paper } from "../pharmacy/Controls";
 import { PrintableReceiptSheet } from "../billing/FinancialPrintSheets";
 import { DEFAULT_BILLING_PREFERENCES } from "@/lib/admin-billing";
@@ -110,7 +111,92 @@ export function NewBill({
     </Dialog>
   );
 }
+function issued(i: BillingInvoice) {
+  return i.lifecycleStatus === "Issued" || i.lifecycleStatus === "Adjusted";
+}
+export function VisitBill({
+  state: s,
+  ids,
+  close,
+  prescription,
+}: {
+  state: Store;
+  ids: string[];
+  close: () => void;
+  prescription?: string;
+}) {
+  const invoices = (s.billingInvoices ?? []).filter(
+    (i) => ids.includes(i.id) && issued(i),
+  );
+  const total = invoices.reduce((n, i) => n + i.netInvoiceValuePaise, 0);
+  const due = invoices.reduce((n, i) => n + i.balanceDuePaise, 0);
+  const payments = (s.billingPayments ?? []).filter(
+    (p) =>
+      p.status === "Successful" &&
+      p.allocations.some((a) => ids.includes(a.invoiceId)),
+  );
+  return (
+    <Paper
+      title="Visit bill"
+      close={close}
+      letterhead={
+        <PrintDocumentHeader title="Visit bill" clinicName={s.doctor.clinicName} detail={[s.doctor.name,s.doctor.degree,invoices[0]?.date].filter(Boolean).join(" · ")}/>
+      }
+    >
+      <div className="clinic-print-meta my-3">
+        <b>{invoices[0]?.patientName}</b> · {invoices[0]?.patientId}
+      </div>
+      {invoices.map((i) => (
+        <div key={i.id} className="border-t py-3">
+          <div className="flex flex-wrap justify-between gap-2 text-sm">
+            <b>{i.invoiceNumber}</b>
+            <span>
+              {i.balanceDuePaise
+                ? "Pending " + money(i.balanceDuePaise)
+                : "Paid"}
+            </span>
+          </div>
+          <table className="clinic-print-table my-2">
+            <thead><tr><th>Item</th><th className="clinic-amount">Qty</th><th className="clinic-amount">Amount</th></tr></thead>
+            <tbody>{i.items.map(line=><tr key={line.id}><td>{line.name} {line.potencyOrStrength}</td><td className="clinic-amount">{line.quantity}</td><td className="clinic-amount">{money(line.netAmountPaise)}</td></tr>)}</tbody>
+          </table>
+          <div className="text-sm">
+            {i.category} · {money(i.netInvoiceValuePaise)}
+          </div>
+        </div>
+      ))}
+      <div className="clinic-print-totals">
+      <div>
+        <b>Total</b>
+        <b>{money(total)}</b>
+      </div>
+      <div>
+        <span>
+          Paid{" "}
+          {Array.from(
+            new Set(payments.flatMap((p) => p.components.map((c) => c.method))),
+          ).join(" + ")}
+        </span>
+        {money(total - due)}
+      </div>
+      <div>
+        <span>Balance due</span>
+        {money(due)}
+      </div>
+      </div>
+      {prescription && (
+        <a
+          className="mt-4 inline-block underline print:hidden"
+          href={"/admin/prescriptions/" + prescription + "/print"}
+        >
+          Print prescription
+        </a>
+      )}
+    </Paper>
+  );
+}
 export function Bills({ state: s }: { state: Store }) {
+  const [preview, showBill] = useState<string[]>([]);
   const [query, search] = useState(""),
     [view, set] = useState("Due"),
     [target, select] = useState<BillingInvoice>(),
@@ -118,7 +204,7 @@ export function Bills({ state: s }: { state: Store }) {
     [error, fail] = useState("");
   const rows = (s.billingInvoices ?? []).filter(
     (i) =>
-      !["Draft", "Cancelled"].includes(i.lifecycleStatus) &&
+      issued(i) &&
       (view === "Due"
         ? i.balanceDuePaise > 0
         : view === "Today"
@@ -156,11 +242,37 @@ export function Bills({ state: s }: { state: Store }) {
           <div>
             <b>{i.patientName}</b>
             <small>
-              {i.invoiceNumber} · {i.date} · Total{" "}
+              {i.invoiceNumber} · {i.category} · {i.date} · Total{" "}
               {money(i.netInvoiceValuePaise)}
             </small>
           </div>
           <div className="ph-actions">
+            <button onClick={() => showBill([i.id])}>Print bill</button>
+            {i.visitId &&
+              (s.billingInvoices ?? []).some(
+                (other) =>
+                  other.id !== i.id &&
+                  other.visitId === i.visitId &&
+                  issued(other) &&
+                  other.patientId === i.patientId,
+              ) && (
+                <button
+                  onClick={() =>
+                    showBill(
+                      (s.billingInvoices ?? [])
+                        .filter(
+                          (other) =>
+                            other.visitId === i.visitId &&
+                            issued(other) &&
+                            other.patientId === i.patientId,
+                        )
+                        .map((other) => other.id),
+                    )
+                  }
+                >
+                  Visit bill
+                </button>
+              )}
             {(s.billingPayments ?? [])
               .filter(
                 (p) =>
@@ -189,6 +301,9 @@ export function Bills({ state: s }: { state: Store }) {
         </div>
       ))}
       {!rows.length && <p>No matching bills.</p>}
+      {preview.length > 0 && (
+        <VisitBill state={s} ids={preview} close={() => showBill([])} />
+      )}
       {target && (
         <Dialog
           title={"Collect payment · " + target.patientName}
@@ -261,7 +376,7 @@ export function Bills({ state: s }: { state: Store }) {
         </Dialog>
       )}
       {receipt && (
-        <Paper title="Payment receipt" close={() => print(undefined)}>
+        <Paper title="Payment receipt" letterhead={<></>} close={() => print(undefined)}>
           <PrintableReceiptSheet
             payment={receipt}
             paperSize="A5"

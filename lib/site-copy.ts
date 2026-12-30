@@ -17,12 +17,12 @@ export type FaqItem = {
 export const FAQS: readonly FaqItem[] = [
   {
     id: "appointments",
-    label: "Appointments",
+    label: "Walk-ins",
     category: "Visits",
-    q: "Do I need an appointment?",
-    a: "Booking ahead keeps your waiting time short. Send a request from the Contact section; walk-ins are seen during clinic hours when time allows.",
+    q: "Can I walk in for a visit?",
+    a: "Yes. Visit during clinic hours and register at reception.",
     note: `${clinic.weekdays} · ${clinic.sunday}`,
-    tags: "book booking slot walk in timing hours open",
+    tags: "walk in timing hours open",
     related: [1, 6],
   },
   {

@@ -27,7 +27,6 @@ type CalendarWeekViewProps = {
   allAppointments: EnrichedAppointmentRow[];
   kolkataNow: { dateISO: string; minute: number };
   onSelectAppointment: (row: EnrichedAppointmentRow) => void;
-  onBookSlot: (dateISO: string, time24: string) => void;
   onRequestDropReschedule: (
     row: EnrichedAppointmentRow,
     targetDateISO: string,
@@ -42,7 +41,6 @@ export function CalendarWeekView({
   allAppointments,
   kolkataNow,
   onSelectAppointment,
-  onBookSlot,
   onRequestDropReschedule,
   onDayHeaderClick,
 }: CalendarWeekViewProps) {
@@ -125,7 +123,7 @@ export function CalendarWeekView({
           const isPast =
             dateISO < kolkataNow.dateISO ||
             (isToday && minute <= kolkataNow.minute - 15);
-          const canBook =
+          const canReschedule =
             isWorking &&
             !matchingBlock &&
             activeCellAppts.length === 0 &&
@@ -166,11 +164,7 @@ export function CalendarWeekView({
                 if (!row) return;
                 onRequestDropReschedule(row, dateISO, time24);
               }}
-              onClick={() => {
-                if (cellAppts.length === 0 && canBook) {
-                  onBookSlot(dateISO, time24);
-                }
-              }}
+
               className={`group relative min-h-[54px] border-r border-[#eef1f3] p-1 transition-colors last:border-r-0 ${
                 !isWorking
                   ? "bg-[#f4f6f7]"
@@ -182,8 +176,8 @@ export function CalendarWeekView({
                   ? dropValidation.ok
                     ? "!bg-[#d1fae5]/70 ring-2 ring-inset ring-[#046c4b]"
                     : "!bg-[#fee2e2]/70 ring-2 ring-inset ring-[#dc2626]"
-                  : canBook && cellAppts.length === 0
-                    ? "cursor-pointer hover:bg-[#edf6f2]/80"
+                  : canReschedule && cellAppts.length === 0
+                    ? "hover:bg-[#edf6f2]/80"
                     : ""
               }`}
             >
@@ -258,14 +252,7 @@ export function CalendarWeekView({
                   <Ban className="size-3 shrink-0" aria-hidden="true" />
                   <span className="truncate">{matchingBlock.title}</span>
                 </div>
-              ) : (
-                isWorking &&
-                canBook && (
-                  <span className="pointer-events-none hidden h-full w-full items-center justify-center text-[10.5px] font-medium text-[#046c4b]/70 group-hover:flex">
-                    + Book
-                  </span>
-                )
-              )}
+              ) : null}
             </div>
           );
         })}

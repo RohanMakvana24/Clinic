@@ -220,10 +220,8 @@ const REMEDIES: ReadonlyArray<{
   { name: "Aconitum Napellus", potency: "30C", form: "Drops", packSize: "20 ml", price: 130 },
 ];
 
-export function createSeedClinicState(now = new Date()): ClinicStoreState {
-  const today = addDaysISO(now, 0);
-
-  const doctor: Doctor = {
+export function clinicProfile(): Doctor {
+  return {
     id: "DOC-001",
     name: "Dr. Vijay J. Sagar",
     degree: "BHMS",
@@ -235,6 +233,12 @@ export function createSeedClinicState(now = new Date()): ClinicStoreState {
     city: "Rajkot, Gujarat",
   };
 
+}
+
+// Used only to identify rows installed by older demo releases.
+export function createSeedClinicState(now = new Date()): ClinicStoreState {
+  const today = addDaysISO(now, 0);
+  const doctor = clinicProfile();
   const staff: StaffMember[] = [
     {
       id: formatId("STF", 1),

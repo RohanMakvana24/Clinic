@@ -521,6 +521,9 @@ export type DoctorNote = {
 };
 
 export type ClinicStoreState = {
+  demoRemoved?: boolean;
+  demoMedicinesAdded?: boolean;
+  caseValidityDays?: number;
   pharmacy?: import("./admin-pharmacy").Pharmacy;
   version: number;
   seededAt: string;

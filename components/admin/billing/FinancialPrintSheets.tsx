@@ -31,6 +31,8 @@ type SharedPrintOptions = {
   doctorDegree?: string;
 };
 
+import { ClinicLogoMark } from "../print/PrintPrimitives";
+
 function ClinicLetterheadHeader({
   opts,
   title,
@@ -56,16 +58,10 @@ function ClinicLetterheadHeader({
   }
   const accent = opts.monochrome ? "text-[#111827] border-[#111827]" : "text-[#046c4b] border-[#046c4b]";
   return (
-    <div className={`flex items-start justify-between gap-4 border-b-2 pb-3 ${accent}`}>
+    <div data-mono={!!opts.monochrome} className={`clinic-document clinic-print-header flex items-start justify-between gap-4 border-b-2 pb-3 ${accent}`}>
       <div className="flex items-start gap-3">
         {showLogo && (
-          <div
-            className={`grid shrink-0 place-items-center rounded-lg font-bold ${
-              compact ? "size-9 text-[15px]" : "size-11 text-[18px]"
-            } ${opts.monochrome ? "bg-[#111827] text-white" : "bg-[#046c4b] text-white"}`}
-          >
-            AC
-          </div>
+          <ClinicLogoMark size={compact ? 34 : 43} monochrome={opts.monochrome} />
         )}
         <div>
           <p className={`${compact ? "text-[15px]" : "text-[18px]"} font-bold leading-tight ${opts.monochrome ? "text-[#111827]" : "text-[#046c4b]"}`}>
@@ -395,7 +391,7 @@ export function PrintableInvoiceSheet({
       </div>
 
       {/* Item Table — strictly NO clinical diagnosis or private doctor notes */}
-      <table className="mt-5 w-full border-collapse text-left">
+      <table data-mono={!!opts.monochrome} className="clinic-document clinic-print-table mt-5 w-full border-collapse text-left">
         <thead>
           <tr
             className={`border-y text-[10.5px] font-semibold uppercase tracking-wide ${
@@ -751,7 +747,7 @@ export function PrintableLedgerSheet({
           </p>
         </div>
       </div>
-      <table className="mt-4 w-full border-collapse text-left text-[11.5px]">
+      <table data-mono={!!opts.monochrome} className="clinic-document clinic-print-table mt-4 w-full border-collapse text-left text-[11.5px]">
         <thead>
           <tr className="border-y border-[#cbd5e1] bg-[#f8fafc] text-[10.5px] font-semibold uppercase text-[#475569]">
             <th className="px-2 py-2">Date</th>
@@ -845,7 +841,7 @@ export function PrintableDailyClosingSheet({
       </div>
 
       {detailed && (
-        <table className="mt-4 w-full border-collapse text-left text-[11.5px]">
+        <table data-mono={!!opts.monochrome} className="clinic-document clinic-print-table mt-4 w-full border-collapse text-left text-[11.5px]">
           <thead>
             <tr className="border-y border-[#cbd5e1] bg-[#f8fafc] text-[10px] font-semibold uppercase text-[#475569]">
               <th className="px-2.5 py-2">Payment Method</th>

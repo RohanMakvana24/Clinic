@@ -994,7 +994,7 @@ export function PrintCenterModal({
               style={{ transform: `scale(${zoom})` }}
             >
               <div
-                className="admin-print-sheet bg-white shadow-[0_14px_40px_-14px_rgba(15,23,42,0.28)] ring-1 ring-black/5"
+                className="admin-print-sheet clinic-document bg-white shadow-[0_14px_40px_-14px_rgba(15,23,42,0.28)] ring-1 ring-black/5"
                 style={{
                   width: `${dims.widthMm}mm`,
                   minHeight:

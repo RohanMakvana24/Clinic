@@ -69,7 +69,6 @@ import type {
 } from "@/lib/admin-rx-types";
 import { formatDate } from "@/lib/admin-format";
 import { getKolkataDateISO } from "@/lib/admin-queue";
-import { getSlotsForDate } from "@/lib/admin-slots";
 
 type Props = {
   prescriptionId?: string;
@@ -265,11 +264,6 @@ export function RxBuilderClient({ prescriptionId }: Props) {
       .sort((a, b) => (a.date < b.date ? 1 : -1));
   }, [state, rx]);
 
-  const availableSlots = useMemo(() => {
-    if (!rx?.followUpPlan.date || !state) return [];
-    return getSlotsForDate(rx.followUpPlan.date, state.appointments);
-  }, [rx, state]);
-
   const { duplicateNames } = useMemo(
     () =>
       rx
@@ -461,7 +455,7 @@ export function RxBuilderClient({ prescriptionId }: Props) {
       return;
     }
     const { prescription: finalized } = actions.finalizeDigitalRx(rx, {
-      bookFollowUpAppointment: rx.followUpPlan.bookAppointment,
+      bookFollowUpAppointment: false,
     });
     deleteRxDraft(rx.id, rx.patientId);
     setReviewOpen(false);
@@ -1135,32 +1129,6 @@ export function RxBuilderClient({ prescriptionId }: Props) {
                     </FormField>
                   </div>
 
-                  {rx.followUpPlan.date && (
-                    <FormField label="Preferred Clinic Slot (Optional)">
-                      <Select
-                        value={rx.followUpPlan.time ?? ""}
-                        onChange={(e) =>
-                          setRx({
-                            ...rx,
-                            followUpPlan: {
-                              ...rx.followUpPlan,
-                              time: e.target.value || undefined,
-                            },
-                          })
-                        }
-                      >
-                        <option value="">No slot selected (Reminder only)</option>
-                        {availableSlots
-                          .filter((s) => !s.booked && !s.blocked)
-                          .map((s) => (
-                            <option key={s.time} value={s.time}>
-                              {s.label} ({s.session})
-                            </option>
-                          ))}
-                      </Select>
-                    </FormField>
-                  )}
-
                   <FormField label="Purpose / Reason">
                     <Input
                       value={rx.followUpPlan.reason ?? ""}
@@ -1174,24 +1142,6 @@ export function RxBuilderClient({ prescriptionId }: Props) {
                     />
                   </FormField>
 
-                  <label className="flex cursor-pointer items-center gap-2 text-[12px] text-[#33464f]">
-                    <input
-                      type="checkbox"
-                      disabled={!rx.followUpPlan.time}
-                      checked={rx.followUpPlan.bookAppointment && Boolean(rx.followUpPlan.time)}
-                      onChange={(e) =>
-                        setRx({
-                          ...rx,
-                          followUpPlan: {
-                            ...rx.followUpPlan,
-                            bookAppointment: e.target.checked,
-                          },
-                        })
-                      }
-                      className="h-3.5 w-3.5 rounded text-[#0f766e]"
-                    />
-                    Also create confirmed follow-up appointment (requires slot)
-                  </label>
                 </div>
               )}
             </div>
