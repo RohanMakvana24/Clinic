@@ -1,5 +1,7 @@
 "use client";
 
+import { DailyClinic } from "./simple/DailyClinic";
+import { SimpleContext, useSimpleMode, changeWorkspace } from "./simple/Mode";
 import { StaffShell, useRole } from "./management/Roles";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -67,6 +69,7 @@ function writeSidebarCollapsed(next: boolean): void {
 export function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const role = useRole();
+  const simple = useSimpleMode();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -92,7 +95,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   // Global Ctrl+K / Cmd+K shortcut to toggle command palette
   useEffect(() => {
-    if (role !== "Doctor" || sessionState === "loading" || sessionState === null) return;
+    if (simple || role !== "Doctor" || sessionState === "loading" || sessionState === null) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -101,7 +104,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [sessionState, role]);
+  }, [sessionState, role, simple]);
 
   useEffect(() => {
     return () => {
@@ -141,6 +144,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const handleConfirmLogout = useCallback(() => {
     setLogoutOpen(false);
     sessionStorage.removeItem("aastha_demo_role");
+    sessionStorage.removeItem("aastha_workspace");
     clearAdminSession();
     router.replace("/admin");
   }, [router]);
@@ -156,6 +160,17 @@ export function AdminLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
+
+  if (simple) return (
+    <SimpleContext.Provider value={true}>
+      <ClinicStoreProvider>
+        <AdminActionsProvider>
+          <DailyClinic logout={handleRequestLogout}>{children}</DailyClinic>
+          {logoutOpen && <LogoutConfirmModal onCancel={handleCancelLogout} onConfirm={handleConfirmLogout} />}
+        </AdminActionsProvider>
+      </ClinicStoreProvider>
+    </SimpleContext.Provider>
+  );
 
   if (role !== "Doctor") return (
     <ClinicStoreProvider>
@@ -190,6 +205,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             />
 
             <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-7">
+              <button className="admin-print-hidden mb-4 cursor-pointer text-sm font-semibold text-emerald-800" onClick={() => changeWorkspace(false)}>← Return to simple view</button>
               {children}
             </main>
           </div>

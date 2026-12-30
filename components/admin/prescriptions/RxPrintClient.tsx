@@ -1,5 +1,6 @@
 "use client";
 
+import { useSimple } from "../simple/Mode";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Printer, Save } from "lucide-react";
@@ -34,6 +35,7 @@ const PRINT_TEMPLATES: Array<{ id: RxPrintTemplateId; label: string }> = [
 ];
 
 export function RxPrintClient({ id }: Props) {
+  const simple = useSimple();
   const { state, ready } = useClinicStore();
   const { notify } = useAdminActions();
 
@@ -75,7 +77,7 @@ export function RxPrintClient({ id }: Props) {
           title="Prescription not found"
           description="Unable to load prescription for printing."
           action={
-            <Link href="/admin/prescriptions">
+            <Link href={simple ? "/admin/dashboard" : "/admin/prescriptions"}>
               <Button>Back to Prescriptions</Button>
             </Link>
           }
@@ -112,20 +114,20 @@ export function RxPrintClient({ id }: Props) {
       <div className="no-print">
         <PageHeader
           icon={Printer}
-          title={`Print Studio — ${rx.prescriptionNumber}`}
-          description="Configure A4/A5 layout, multilingual labels, letterhead mode, or save as PDF using your browser's Print dialog."
+          title={simple ? "Prescription" : `Print Studio — ${rx.prescriptionNumber}`}
+          description={simple ? rx.patientName : "Configure A4/A5 layout, multilingual labels, letterhead mode, or save as PDF using your browser's Print dialog."}
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              <Link href={`/admin/prescriptions/${rx.id}`}>
+              <Link href={simple ? "/admin/dashboard" : `/admin/prescriptions/${rx.id}`}>
                 <Button variant="secondary">
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Back
                 </Button>
               </Link>
-              <Button variant="secondary" onClick={handleSaveDefaults}>
+              {!simple && <Button variant="secondary" onClick={handleSaveDefaults}>
                 <Save className="h-3.5 w-3.5" />
                 Save as Default
-              </Button>
+              </Button>}
               <Button onClick={() => window.print()}>
                 <Printer className="h-3.5 w-3.5" />
                 Print / Save PDF
@@ -135,9 +137,9 @@ export function RxPrintClient({ id }: Props) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className={simple ? "overflow-x-auto" : "grid grid-cols-1 gap-4 lg:grid-cols-12"}>
         {/* Controls */}
-        <aside className="no-print space-y-3 rounded-[14px] border border-[#e5e9ec] bg-white p-4 lg:col-span-3">
+        {!simple && <aside className="no-print space-y-3 rounded-[14px] border border-[#e5e9ec] bg-white p-4 lg:col-span-3">
           <FormField label="Print Template">
             <Select
               value={settings.templateId}
@@ -262,7 +264,7 @@ export function RxPrintClient({ id }: Props) {
           <p className="rounded-md bg-[#fffaf0] px-2.5 py-2 text-[11px] text-[#7c4f0a]">
             Private internal doctor notes are strictly excluded from all printouts.
           </p>
-        </aside>
+        </aside>}
 
         {/* Live Print Preview */}
         <div className="space-y-6 rounded-[14px] bg-[#edf2f4] p-4 lg:col-span-9 print:bg-white print:p-0">

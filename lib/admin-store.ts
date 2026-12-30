@@ -293,6 +293,7 @@ function persistStore(
   state: ClinicStoreState,
   syncMsg?: ClinicSyncMessage,
   emit = true,
+  requireStorage = false,
 ): void {
   const inventoryChanged = memoryStore?.pharmacy && state.pharmacy !== memoryStore.pharmacy;
   if (typeof window === "undefined") { memoryStore = state; return; }
@@ -301,6 +302,7 @@ function persistStore(
     window.localStorage.setItem(CLINIC_STORE_KEY, serialized);
     cachedRaw = serialized;
   } catch {
+    if (requireStorage) throw new Error("Browser storage unavailable. Visit not saved.");
     if (!inventoryChanged && memoryStore && state.expenses !== memoryStore.expenses) throw new Error("Storage unavailable. Expense was not saved.");
     if (inventoryChanged) throw new Error("Storage unavailable. No inventory changes saved.");
     // Graceful fallback when localStorage is unavailable or quota exceeded:
@@ -585,6 +587,7 @@ export function reconcileInvoices(
 
 function demoActor(state: ClinicStoreState) {
   const role = currentRole();
+  if (role === "Receptionist" && window.sessionStorage.getItem("aastha_workspace") !== "advanced") return "Nurse (demo)";
   return role === "Doctor" ? state.doctor.name : role + " (demo)";
 }
 
@@ -611,9 +614,26 @@ function appendActivityLog(
   return [entry, ...state.activityLogs].slice(0, 100);
 }
 
+// Collect synchronous visit, prescription and billing updates into one store write.
+let pendingVisit: ClinicStoreState | undefined;
+export function saveVisitTogether(run: (current: ClinicStoreState) => void) {
+  if (pendingVisit) throw new Error("Another visit is being saved.");
+  const current = loadClinicStore();
+  pendingVisit = current;
+  let next: ClinicStoreState;
+  try {
+    run(current);
+    next = pendingVisit;
+  } finally {
+    pendingVisit = undefined;
+  }
+  persistStore(next, undefined, true, true);
+}
+
 export function updateClinicStore(
   updater: (current: ClinicStoreState) => ClinicStoreState,
 ): ClinicStoreState {
+  if (pendingVisit) return (pendingVisit = updater(pendingVisit));
   const current = loadClinicStore();
   const next = updater(current);
   persistStore(next);

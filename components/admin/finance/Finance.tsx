@@ -1,4 +1,5 @@
 "use client";
+import { useSimple } from "../simple/Mode";
 import { useState } from "react";
 import Link from "next/link";
 import { Wallet, ChartColumn, FileChartColumn } from "lucide-react";
@@ -25,6 +26,7 @@ export function Finance({ view }: { view: View }) {
   );
 }
 function Workspace({ view, state }: { view: View; state: ClinicStoreState }) {
+  const simple = useSimple();
   const today = clinicDay();
   const month = today.slice(0, 8) + "01";
   const [range, set] = useState<Period>({ from: month, to: today });
@@ -43,7 +45,7 @@ function Workspace({ view, state }: { view: View; state: ClinicStoreState }) {
         }
         description="Aastha Clinic · Demo records · Dates inclusive, India time"
       />
-      <nav>
+      {!simple && <nav>
         {Object.keys(views).map((v) => (
           <Link
             key={v}
@@ -53,7 +55,7 @@ function Workspace({ view, state }: { view: View; state: ClinicStoreState }) {
             {v[0].toUpperCase() + v.slice(1)}
           </Link>
         ))}
-      </nav>
+      </nav>}
       <section className="ph-actions">
         {(["from", "to"] as const).map((k) => (
           <label key={k} className="capitalize">

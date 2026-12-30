@@ -18,6 +18,8 @@ import {
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
+import { useSimple } from "../simple/Mode";
+import { useRole } from "../management/Roles";
 import { useMemo, useState } from "react";
 import { useAdminActions } from "@/components/admin/actions/AdminActionsProvider";
 import { useClinicStore } from "@/components/admin/ClinicStoreProvider";
@@ -57,6 +59,8 @@ export function OnlineRequestReviewDrawer({
   onNotify,
 }: OnlineRequestReviewDrawerProps) {
   const { state, actions } = useClinicStore();
+  const simple = useSimple();
+  const nurse = useRole() === "Receptionist";
   const { openPrintCenter } = useAdminActions();
   const todayISO = toISODate(new Date());
 
@@ -186,7 +190,7 @@ export function OnlineRequestReviewDrawer({
         note: `Confirmed slot: ${formatDate(appointment.date)} at ${formatTime(appointment.time)}`,
         patientMessage: `Confirmed for ${formatDate(appointment.date)} at ${formatTime(appointment.time)}.`,
         patientVisible: true,
-        by: state.doctor.name,
+        by: nurse ? "Nurse (demo)" : state.doctor.name,
       },
     });
     onNotify(
@@ -223,7 +227,7 @@ export function OnlineRequestReviewDrawer({
         note: `Suggested alternative slot: ${formatDate(suggestDate)} at ${formatTime(suggestTime)}`,
         patientMessage: `Suggested alternative time: ${formatDate(suggestDate)} at ${formatTime(suggestTime)}.`,
         patientVisible: true,
-        by: state.doctor.name,
+        by: nurse ? "Nurse (demo)" : state.doctor.name,
       },
     });
     onNotify(
@@ -253,7 +257,7 @@ export function OnlineRequestReviewDrawer({
         patientMessage: payload.patientMessage,
         internalRemark: payload.internalRemark || undefined,
         patientVisible: true,
-        by: state.doctor.name,
+        by: nurse ? "Nurse (demo)" : state.doctor.name,
       },
     });
     setShowRejectModal(false);
@@ -272,7 +276,7 @@ export function OnlineRequestReviewDrawer({
         action: "Patient Linked",
         note: `Linked to existing patient record ${confirmLinkPatient.id} (${confirmLinkPatient.name})`,
         patientVisible: false,
-        by: state.doctor.name,
+        by: nurse ? "Nurse (demo)" : state.doctor.name,
       },
     });
     onNotify(
@@ -316,7 +320,7 @@ export function OnlineRequestReviewDrawer({
         action: "Patient Linked",
         note: `Registered new patient ${created.id} and linked request`,
         patientVisible: false,
-        by: state.doctor.name,
+        by: nurse ? "Nurse (demo)" : state.doctor.name,
       },
     });
 
@@ -369,10 +373,10 @@ export function OnlineRequestReviewDrawer({
                 <Button
                   size="sm"
                   icon={CheckCircle2}
-                  disabled={!requestedSlotCheck.available}
+                  disabled={!requestedSlotCheck.available || (simple && !isLinked)}
                   onClick={handleApprove}
                 >
-                  Confirm Appointment
+                  {simple && !isLinked ? "Link a patient first" : "Confirm Appointment"}
                 </Button>
               </>
             ) : (
@@ -395,7 +399,7 @@ export function OnlineRequestReviewDrawer({
                   >
                     Print Slip
                   </Button>
-                  {isLinked && (
+                  {isLinked && !simple && (
                     <Link
                       href={`/admin/patients/${appointment.patientId}`}
                       onClick={onClose}
@@ -676,16 +680,16 @@ export function OnlineRequestReviewDrawer({
                       </p>
                     </div>
                   </div>
-                  <Link
+                  {!simple && <Link
                     href={`/admin/patients/${appointment.patient.id}`}
                     className="text-[12px] font-semibold text-[#046c4b] hover:underline"
                   >
                     View EMR
-                  </Link>
+                  </Link>}
                 </div>
 
                 {/* Previous Visit History */}
-                <div className="rounded-xl border border-[#e5e9ec] bg-white p-3">
+                {!simple && <div className="rounded-xl border border-[#e5e9ec] bg-white p-3">
                   <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-[#2c383b]">
                     <History className="size-3.5 text-[#046c4b]" aria-hidden="true" />
                     <span>Previous Visit History</span>
@@ -718,7 +722,7 @@ export function OnlineRequestReviewDrawer({
                       ))}
                     </ul>
                   )}
-                </div>
+                </div>}
               </div>
             ) : matches.length === 0 ? (
               <p className="rounded-xl border border-dashed border-[#dce3e1] bg-[#fafbfb] p-3 text-[12.5px] text-[#647175]">

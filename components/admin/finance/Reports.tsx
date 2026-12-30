@@ -1,3 +1,4 @@
+import { useSimple } from "../simple/Mode";
 import { useState } from "react";
 import { Download, Printer } from "lucide-react";
 import type { ClinicStoreState as Store } from "@/lib/admin-types";
@@ -138,63 +139,89 @@ export function Reports({
   range: Period;
   analytics: boolean;
 }) {
+  const simple = useSimple();
   const [printing, print] = useState(false);
   const r = summarize(state, range),
     dues = balances(state, range.to);
   const title = "Clinic summary · " + range.from + " – " + range.to + " · IST";
-  const groups: Record<string, Record<string, number>> = {
-    "Patient activity": {
-      "Completed visits": r.visits,
-      "New patients": r.fresh,
-      "Returning patients": r.returning,
-      Appointments: r.appointments,
-      Cancellations: r.cancelled,
-      "Follow-ups due": r.followUps,
-      "Of which completed": r.completed,
-    },
-    Collections: {
-      "Gross receipts": r.gross,
-      Refunds: r.refunds,
-      "Net collections": r.net,
-      "Outstanding at end": dues,
-    },
-    Expenses: {
-      "Paid expenses": r.paid,
-      "Pending expenses": r.pending,
-      "Total register": r.paid + r.pending,
-      "Other drawer expenses": r.petty,
-      "Total paid including suppliers": r.paid + r.petty + r.suppliers,
-      "Supplier payments less refunds": r.suppliers,
-    },
-    "Profit estimate": {
-      "Issued invoices": r.billed,
-      "Medicine sales (included)": r.medicines,
-      Tax: r.tax,
-      Credits: r.credits,
-      "Operating expenses": r.operating,
-      "Stock consumed and written off": r.cost,
-      "Demo profit / loss": r.profit,
-    },
-  };
+  const groups: Record<string, Record<string, number>> = simple
+    ? {
+        "Patient activity": {
+          "Completed visits": r.visits,
+          "New patients": r.fresh,
+          "Returning patients": r.returning,
+          "Follow-ups due": r.followUps,
+        },
+        "Income & expenses": {
+          "Net collections": r.net,
+          "Outstanding at end": dues,
+          "Net billed before tax": r.billed - r.tax - r.credits,
+          "Operating expenses": r.operating,
+          "Medicine costs": r.cost,
+          "Estimated profit / loss": r.profit,
+        },
+      }
+    : {
+        "Patient activity": {
+          "Completed visits": r.visits,
+          "New patients": r.fresh,
+          "Returning patients": r.returning,
+          Appointments: r.appointments,
+          Cancellations: r.cancelled,
+          "Follow-ups due": r.followUps,
+          "Of which completed": r.completed,
+        },
+        Collections: {
+          "Gross receipts": r.gross,
+          Refunds: r.refunds,
+          "Net collections": r.net,
+          "Outstanding at end": dues,
+        },
+        Expenses: {
+          "Paid expenses": r.paid,
+          "Pending expenses": r.pending,
+          "Total register": r.paid + r.pending,
+          "Other drawer expenses": r.petty,
+          "Total paid including suppliers": r.paid + r.petty + r.suppliers,
+          "Supplier payments less refunds": r.suppliers,
+        },
+        "Profit estimate": {
+          "Issued invoices": r.billed,
+          "Medicine sales (included)": r.medicines,
+          Tax: r.tax,
+          Credits: r.credits,
+          "Operating expenses": r.operating,
+          "Stock consumed and written off": r.cost,
+          "Demo profit / loss": r.profit,
+        },
+      };
   const breakdown: Record<string, number> = {};
   for (const e of state.expenses)
     if (within(e.date, range))
       breakdown[e.category] =
         (breakdown[e.category] ?? 0) + Math.round(e.amount * 100);
-  if (Object.keys(breakdown).length) groups["Register by category"] = breakdown;
-  const notes = [
-    "New and returning patients are unique attendees, classified by completed visits before the start date. Linked completed appointments count once. Follow-ups exclude cancellations.",
-    "Collections use receipt and refund dates. Outstanding includes earlier invoices and uses current invoice status. Expense status is current, grouped by expense date.",
-    "Demo profit = issued invoices after discounts − tax − credits − operating expenses (paid, pending and other drawer expenses) − stock consumed at lot cost. Medicine sales are invoice lines before later credits.",
-    "Stock includes dispensing less reversals, damage, wastage and expiry write-offs. Purchases, legacy Medicine Stock expenses and supplier payments are excluded from profit. Untracked costs are omitted.",
-    ...(r.unknown
-      ? [
-          "Missing or zero lot cost on " +
-            r.unknown +
-            " movements. Estimate is incomplete.",
-        ]
-      : []),
-  ];
+  if (!simple && Object.keys(breakdown).length)
+    groups["Register by category"] = breakdown;
+  const notes = simple
+    ? [
+        "Demo profit uses invoices after discounts, credits and tax, less operating expenses (including unpaid expenses) and recorded medicine costs. Collections use payment dates.",
+        ...(r.unknown
+          ? ["Some medicine costs are missing. The estimate is incomplete."]
+          : []),
+      ]
+    : [
+        "New and returning patients are unique attendees, classified by completed visits before the start date. Linked completed appointments count once. Follow-ups exclude cancellations.",
+        "Collections use receipt and refund dates. Outstanding includes earlier invoices and uses current invoice status. Expense status is current, grouped by expense date.",
+        "Demo profit = issued invoices after discounts − tax − credits − operating expenses (paid, pending and other drawer expenses) − stock consumed at lot cost. Medicine sales are invoice lines before later credits.",
+        "Stock includes dispensing less reversals, damage, wastage and expiry write-offs. Purchases, legacy Medicine Stock expenses and supplier payments are excluded from profit. Untracked costs are omitted.",
+        ...(r.unknown
+          ? [
+              "Missing or zero lot cost on " +
+                r.unknown +
+                " movements. Estimate is incomplete.",
+            ]
+          : []),
+      ];
   const rows = Object.entries(groups).flatMap(([name, items]) =>
     Object.entries(items).map(([label, n]) => ({
       name,

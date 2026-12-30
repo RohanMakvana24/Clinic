@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useSimple } from "../simple/Mode";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useClinicStore } from "../ClinicStoreProvider";
@@ -195,6 +196,7 @@ export function Expenses({
   range: Period;
   reveal: (date: string) => void;
 }) {
+  const simple = useSimple();
   const [editing, edit] = useState<Expense | "new">(),
     [history, show] = useState<Expense>();
   const [filters, set] = useState({
@@ -235,7 +237,7 @@ export function Expenses({
         <header>
           <h2>Expense register</h2>
           <div className="ph-actions">
-            <Link href="/admin/purchases">Stock purchases</Link>
+            {!simple && <Link href="/admin/purchases">Stock purchases</Link>}
             <button className="primary" onClick={() => edit("new")}>
               <Plus size={16} />
               Add expense
@@ -319,10 +321,10 @@ export function Expenses({
           </table>
         </div>
         {!rows.length && <p>No matching expenses.</p>}
-        <p>
+        {!simple && <p>
           Use Stock purchases for new inventory. Supplier payments are shown
           separately in Reports.
-        </p>
+        </p>}
       </section>
       {editing && (
         <Form

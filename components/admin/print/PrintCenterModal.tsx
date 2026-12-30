@@ -11,6 +11,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSimple } from "../simple/Mode";
 import { useClinicStore } from "@/components/admin/ClinicStoreProvider";
 import { Button, SearchableSelect, Select } from "@/components/admin/ui";
 import { isLabCategory } from "@/lib/admin-doc-db";
@@ -82,6 +83,7 @@ export function PrintCenterModal({
   onClose,
 }: PrintCenterModalProps) {
   const { state } = useClinicStore();
+  const simple = useSimple();
   const prefs = useMemo(() => loadPrintPreferences(), []);
 
   const startingType: PrintDocType = initialDocType ?? prefs.defaultDocType ?? "id-card";
@@ -464,7 +466,7 @@ export function PrintCenterModal({
       {/* Top Toolbar */}
       <header className="print-controls-hidden flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#d4dbde] bg-white px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
-          <button
+          {!simple && <button
             type="button"
             onClick={() => setControlsOpen((v) => !v)}
             className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-medium transition-colors ${
@@ -475,7 +477,7 @@ export function PrintCenterModal({
           >
             <SlidersHorizontal className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Settings</span>
-          </button>
+          </button>}
 
           <div className="min-w-0">
             <h2 className="truncate text-[14.5px] font-semibold text-[#162123]">
@@ -533,7 +535,7 @@ export function PrintCenterModal({
             size="sm"
             icon={RotateCcw}
             onClick={handleReset}
-            className="hidden sm:inline-flex"
+            className={simple ? "hidden" : "hidden sm:inline-flex"}
           >
             Reset
           </Button>
@@ -564,7 +566,7 @@ export function PrintCenterModal({
       {/* Main Split Workspace */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left Settings Sidebar */}
-        {controlsOpen && (
+        {!simple && controlsOpen && (
           <aside className="print-controls-hidden w-[290px] shrink-0 overflow-y-auto border-r border-[#d4dbde] bg-white p-4">
             <div className="space-y-4 text-[12.5px]">
               {/* Document Type */}

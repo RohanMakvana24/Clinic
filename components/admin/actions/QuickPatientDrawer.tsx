@@ -6,6 +6,7 @@ import {
   ExternalLink,
   UserPlus,
 } from "lucide-react";
+import { useSimple } from "../simple/Mode";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useClinicStore } from "@/components/admin/ClinicStoreProvider";
@@ -68,6 +69,7 @@ export function QuickPatientDrawer({
   onError,
 }: QuickPatientDrawerProps) {
   const router = useRouter();
+  const simple = useSimple();
   const { state, actions } = useClinicStore();
 
   const nextId = useMemo(
@@ -218,7 +220,7 @@ export function QuickPatientDrawer({
                 {nextId}
               </span>
             </div>
-            <button
+            {!simple && <button
               type="button"
               onClick={() => {
                 savePatientDraft(
@@ -242,7 +244,7 @@ export function QuickPatientDrawer({
             >
               <span>Open Full Registration</span>
               <ExternalLink className="size-3" aria-hidden="true" />
-            </button>
+            </button>}
           </div>
 
           {/* Duplicate warning */}
@@ -264,7 +266,7 @@ export function QuickPatientDrawer({
                             ({m.id} · {m.phone})
                           </span>
                         </span>
-                        {onViewExisting && (
+                        {!simple && onViewExisting && (
                           <button
                             type="button"
                             onClick={() => {
