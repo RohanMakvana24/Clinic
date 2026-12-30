@@ -42,7 +42,7 @@ const pages = {
   website: [
     Globe,
     "Website preview",
-    "Review the current homepage and booking schedule.",
+    "Edit a browser-only draft and review the booking schedule.",
   ],
 } as const;
 const profileFields = {
@@ -80,7 +80,10 @@ function Editor({
           );
           if (Object.values(fields).some((v) => !v))
             return fail("Complete all fields.");
-          if (!/^[+0-9 ()-]{7,22}$/.test(fields.phone))
+          if (
+            (person === "new" || fields.phone !== person.phone) &&
+            !/^\+?\d{7,15}$/.test(fields.phone.replace(/[ ()-]/g, ""))
+          )
             return fail("Enter a valid phone number.");
           if (!staff) actions.saveDoctorProfile(fields);
           else if (person === "new")

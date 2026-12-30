@@ -16,7 +16,7 @@ import {
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { editorial } from "@/app/fonts";
-import { clinic } from "@/lib/clinic-data";
+import {useSite} from "../SitePreview";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useBrandTransition } from "../providers/BrandTransitionProvider";
 import { OpenStatus } from "./OpenStatus";
@@ -49,6 +49,7 @@ function Actions() {
 }
 
 function ClinicInfo() {
+  const {clinic}=useSite();
   return (
     <div className="clinic-info">
       <a href="#about-doctor">

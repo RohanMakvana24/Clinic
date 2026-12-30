@@ -17,12 +17,13 @@ import { gsap } from "@/lib/gsap";
 import { editorial } from "@/app/fonts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { chapters, actionLabel, directions } from "@/lib/doctor-chapters";
-import { clinic } from "@/lib/clinic-data";
+import {useSite} from "../SitePreview";
 import "./desk.css";
 
 const Scene = dynamic(() => import("./DeskScene"), { ssr: false });
 const icons = [UserRound, Leaf, Hospital, Target];
 export default function DoctorDesk() {
+  const {clinic}=useSite();
   const root = useRef<HTMLElement>(null),
     modal = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();

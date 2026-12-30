@@ -1,6 +1,6 @@
-# Aastha Clinic · Remaining work
+# Aastha Clinic · Demo handoff
 
-Resume from the current main branch. Phases 1–11 are implemented in the local demo. Phase 12 is partially implemented. Use this file for current progress and [the original handoff](CLINIC_HANDOFF.md#12a--staff-and-permissions) for the longer scope. Its Phase 4 starting point is historical.
+Phases 1–12 are implemented for a browser-local demonstration. Use fictional records only. Demo roles simulate interface permissions and provide no server-side protection. Use this file for current progress and [the original handoff](CLINIC_HANDOFF.md#12a--staff-and-permissions) for the longer scope. Its Phase 4 starting point is historical.
 
 ## Current checkpoint
 
@@ -8,27 +8,25 @@ Resume from the current main branch. Phases 1–11 are implemented in the local 
 - Phase 11 includes expense records and receipts, reports, estimated profit, analytics, CSV and print/PDF.
 - Phase 12A includes a staff directory and a tab-specific demo role switch. Doctor has the full workspace. Receptionist has a separate appointment and queue view with check-in, token creation and slip printing. Pharmacist uses the pharmacy workspace. These views provide no real access security.
 - Phase 12B includes profile editing, activity filters, settings links, a reset confirmation and a calendar redirect. The settings page reuses the billing, schedule and print screens. Reset replaces the clinic register. Separate schedules, uploads, site preferences and login are outside its scope.
+- Phase 12C adds a local website draft under `aastha_website_preview_v1`. Open `/admin/website`, edit the clinic details, announcement, services, FAQs or reviews, then select **Save draft** and **Preview saved draft**. Only `/?preview=clinic` reads this copy. Revert restores the original text. Booking hours and exceptions come from the separate shared availability editor. Changes there affect appointment availability.
+- Phase 12D fixes masked phone editing, role attribution for appointment and stock events, receipt print isolation, prescription logo and letterhead printing. The npm lockfile now includes the dependencies declared in package.json.
 
-## Next implementation · 12C
+## Phase 12E · Doctor demo script
 
-The website screen currently links to the homepage and availability settings. **The content editor and local preview are pending.**
+Use a fresh browser profile and two tabs on the same origin. Do not reset an existing demonstration.
 
-1. Start in `components/admin/management/Website.tsx`. Add editable clinic details, services, FAQs, reviews and announcements. Keep existing service IDs, icons, ordering and animation metadata.
-2. Store only draft text overrides under a dedicated browser storage key. Provide save, discard and confirmed revert. Show a clear error on invalid data or storage failure.
-3. Add a local preview URL using the existing `app/page.tsx` sections. Keep the normal homepage unchanged. Reuse `lib/clinic-availability.ts` for timings and exceptions. Keep fallback content, responsive layout and animations.
-4. Verify draft persistence after refresh, edits in a second tab, revert and unchanged normal homepage. Do not publish externally.
+1. At `/appointment`, send a fictional request for an open slot today. Keep its reference.
+2. In `/admin/appointments`, match or register the patient, approve the request and preview the slip. Check in once, issue a token and find it in the queue.
+3. Call the patient at Doctor Desk. Complete a case visit, finalize a demonstration prescription with a follow-up date and preview the printout.
+4. In Pharmacy, dispense one unit from an available batch. Confirm the stock change. Issue one invoice, collect the balance and print the receipt.
+5. Reload. Check the patient history, follow-up, queue, remaining balance and dashboard. Open Reports for today and compare collections with the receipt.
+6. Show the staff role switch, then return to Doctor. Save a website announcement, show the local preview beside the normal homepage and restore the original text.
 
-## Remaining validation and fixes
+## Verification and limits
 
-- [ ] **12A** Test each role at /admin/staff, refresh and switch back. Try direct links, browser back, Ctrl/Cmd+K, print and action shortcuts. Confirm receptionist tokens appear once and pharmacy users cannot start billing. Check role and actor attribution in logs. Review inactive staff handling.
-- [ ] **12B** Test staff edits, profile persistence, fee and numbering changes on a new invoice, activity filters and preferences. Confirm reset cancellation leaves data unchanged. Test confirmed reset only in a disposable browser context with unrelated storage keys. Check document links and settings persistence.
-- [ ] **12D** Audit navigation, drawers, searches and print shortcuts across all modules. Test keyboard, focus, mobile, tablet, desktop, contrast, loading and empty states. Review optional dark mode. Add role, reset and website regression tests. Check clean dependency installation because an earlier npm ci reported a lockfile mismatch.
-- [ ] **12E** Rehearse the script below with fictional records. Record failures, refresh results, counts and totals. The full workflow has not been verified at this checkpoint.
+- Browser checks covered saving, reloading, editing in a separate preview tab, reverting drafts, role switching, denied direct routes, activity filters, cancelling and confirming a reset, unrelated storage preservation, profile and staff edits, service fees and invoice prefix settings.
+- Management screens were checked at 390, 820 and 1366 px. A production smoke check opened 53 admin URLs. The automated suite includes schedule, pharmacy, finance, role and draft tests.
+- In an isolated browser, a public appointment request produced a linked patient, one queue token, case, prescription, one-unit stock deduction, invoice, ₹500 payment and follow-up. Receipt and prescription PDFs were inspected. Intermediate clinical and billing steps used the application's store actions. The full click-by-click workflow, every drawer and shortcut, exact dashboard counter changes and physical printer output remain manual checks.
+- A clean npm install via `npm ci` succeeded in a temporary directory. npm reported ESLint peer dependency warnings. Optional dark mode was left out. No backend, external publishing or WhatsApp automation is included.
 
-## Doctor demo script
-
-Open the website and admin in two tabs on the same origin in a fresh browser context. Submit a fictional appointment and retain its reference. Match or register the patient, approve the request, preview the slip, check in once and issue one token. Call the patient at Doctor Desk, complete a visit and finalize the prescription. Preview the prescription, dispense stock, bill once, collect payment and preview the receipt. Schedule a follow-up. Refresh and verify the patient timeline, queue, stock, balance, follow-up and dashboard counts.
-
-## Verification commands
-
-Run `node --test tests/*.mjs`, `npx tsc --noEmit`, ESLint for changed files and `npm run build`. Use the installed Next.js guides and project AGENTS.md. Keep the demo browser-local. Preserve existing records. No backend or WhatsApp automation is planned in this phase.
+Run `node --test tests/*.mjs`, lint changed files, and run `npm run build` for the production and TypeScript checks.

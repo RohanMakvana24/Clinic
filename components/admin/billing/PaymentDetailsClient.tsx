@@ -285,7 +285,7 @@ export function PaymentDetailsClient({ paymentId }: { paymentId: string }) {
                   ))}
                 </div>
               </div>
-              <div className="admin-receipt-print-area overflow-x-auto rounded-lg border border-[#e5eae8] bg-[#f1f5f4] p-3">
+              <div className="payment-receipt-sheet admin-receipt-print-area overflow-x-auto rounded-lg border border-[#e5eae8] bg-[#f1f5f4] p-3">
                 <PrintableReceiptSheet
                   payment={payment}
                   paperSize={paperSize}

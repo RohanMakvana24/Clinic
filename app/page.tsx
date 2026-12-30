@@ -1,3 +1,4 @@
+import { SitePreview } from "@/components/SitePreview";
 import ClinicHours from "@/components/clinic-hours/ClinicHours";
 import ContactSection from "@/components/contact/ContactSection";
 import FaqSection from "@/components/faq/FaqSection";
@@ -10,16 +11,18 @@ import ServicesSection from "@/components/services/ServicesSection";
 
 export default function Home() {
   return (
-    <main className="relative">
-      <Hero />
-      <ServicesSection />
-      <DoctorDesk />
-      <WhyAastha />
-      <ClinicHours />
-      <ReviewsSection />
-      <FaqSection />
-      <ContactSection />
-      <Footer />
-    </main>
+    <SitePreview>
+      <main className="relative">
+        <Hero />
+        <ServicesSection />
+        <DoctorDesk />
+        <WhyAastha />
+        <ClinicHours />
+        <ReviewsSection />
+        <FaqSection />
+        <ContactSection />
+        <Footer />
+      </main>
+    </SitePreview>
   );
 }

@@ -1,3 +1,4 @@
+import {currentRole} from "./admin-roles";
 import { expenseChange, pettyCash, supplierPaid } from "./admin-reports";
 import { initPharmacy, processStock, alerts as pharmacyAlerts, clinicDay, type Task, type Fields } from "./admin-pharmacy";
 import { addDaysISO, formatId } from "./admin-format";
@@ -582,6 +583,11 @@ export function reconcileInvoices(
   });
 }
 
+function demoActor(state: ClinicStoreState) {
+  const role = currentRole();
+  return role === "Doctor" ? state.doctor.name : role + " (demo)";
+}
+
 function appendActivityLog(
   state: ClinicStoreState,
   action: string,
@@ -595,7 +601,7 @@ function appendActivityLog(
       "LOG",
       state.activityLogs.map((log) => log.id),
     ),
-    actor: actor ?? state.doctor.name,
+    actor: actor ?? demoActor(state),
     action,
     entityType,
     entityId,
@@ -619,7 +625,7 @@ export function commitPharmacy(expected: ClinicStoreState, task: Task, fields: F
   if (current !== expected || window.localStorage.getItem(CLINIC_STORE_KEY) !== cachedRaw)
     throw new Error("Clinic records changed. Close and reopen this action to review current balances.");
   const next = structuredClone(current);
-  const reference = processStock(next, task, fields);
+  const reference = processStock(next, task, fields, new Date(), demoActor(current));
   persistStore(next);
   return reference;
 }
@@ -923,7 +929,7 @@ export const clinicActions = {
         nextHistory.push({
           ...historyEvent,
           at: historyEvent.at ?? nowIso,
-          by: historyEvent.by ?? state.doctor.name,
+          by: historyEvent.by ?? demoActor(state),
         });
       } else if (rescheduled) {
         const nextDate = fields.date ?? existing.date;
@@ -940,7 +946,7 @@ export const clinicActions = {
           patientVisible: true,
           patientMessage: fields.patientMessage,
           internalRemark: fields.internalRemark,
-          by: state.doctor.name,
+          by: demoActor(state),
         });
       } else if (fields.status && fields.status !== existing.status) {
         const actionMap: Record<string, string> = {
@@ -967,7 +973,7 @@ export const clinicActions = {
           patientVisible: true,
           patientMessage: fields.patientMessage,
           internalRemark: fields.internalRemark,
-          by: state.doctor.name,
+          by: demoActor(state),
         });
       }
 
@@ -1294,7 +1300,7 @@ export const clinicActions = {
             status: input.status,
             at: nowIso,
             note: `Issued Token ${tokenLabel} (${input.priority})`,
-            by: state.doctor.name,
+            by: demoActor(state),
           },
         ],
       };
@@ -1325,7 +1331,7 @@ export const clinicActions = {
                       note: `Queue token ${tokenLabel} issued (${created.session} Session)`,
                       patientMessage: `Queue token ${tokenLabel} assigned.`,
                       patientVisible: true,
-                      by: state.doctor.name,
+                      by: demoActor(state),
                     },
                   ],
                 }

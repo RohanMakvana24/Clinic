@@ -8,7 +8,7 @@ import {
   TestimonialList,
   type TestimonialType,
 } from "@/components/ui/chanhdai-testimonials-02";
-import { clinic } from "@/lib/clinic-data";
+import {useSite} from "../SitePreview";
 import "./reviews.css";
 
 const CATEGORIES = [
@@ -22,121 +22,8 @@ const CATEGORIES = [
 type Category = (typeof CATEGORIES)[number];
 
 // Sample patient reviews — awaiting real approved testimonials from Aastha Clinic.
-const PATIENT_REVIEWS_ROW_1: TestimonialType[] = [
-  {
-    authorName: "Bhavesh Patel",
-    authorTagline: "Chronic Care · Rajkot",
-    category: "Chronic Care",
-    avatarTone: "bg-[#e1ece5] text-[#046c4b]",
-    verified: true,
-    quote:
-      "Dr. Sagar actually takes time to listen to the whole history instead of rushing through a two-minute prescription.",
-  },
-  {
-    authorName: "Neha Joshi",
-    authorTagline: "Child Health · Chandreshnagar",
-    category: "Child Health",
-    avatarTone: "bg-[#eee4d3] text-[#6d5228]",
-    verified: true,
-    quote:
-      "Our son used to catch frequent colds every winter. The gentle treatment plan and calm guidance helped our family breathe easier.",
-  },
-  {
-    authorName: "Rakesh Makwana",
-    authorTagline: "Skin & Allergy · Rajkot",
-    category: "Skin & Allergy",
-    avatarTone: "bg-[#e2e7eb] text-[#354c5a]",
-    verified: true,
-    quote:
-      "Clear explanations about dosage, realistic timelines and follow-ups. No tall claims — just thoughtful, steady care.",
-  },
-  {
-    authorName: "Komal Mehta",
-    authorTagline: "Family Care · Mavdi",
-    category: "Family Care",
-    avatarTone: "bg-[#ebe2de] text-[#6c4134]",
-    verified: true,
-    quote:
-      "Three generations of our house visit Aastha Clinic. It feels calm, organized and easy to talk openly about any concern.",
-  },
-  {
-    authorName: "Dipak Gohil",
-    authorTagline: "Chronic Care · Rajkot",
-    category: "Chronic Care",
-    avatarTone: "bg-[#e1ece5] text-[#046c4b]",
-    verified: true,
-    quote:
-      "My first consultation covered sleep, appetite and stress triggers too. That detailed attention made a real difference.",
-  },
-  {
-    authorName: "Priya Trivedi",
-    authorTagline: "Skin & Allergy · Nana Mava",
-    category: "Skin & Allergy",
-    avatarTone: "bg-[#eee4d3] text-[#6d5228]",
-    verified: true,
-    quote:
-      "Every follow-up review felt genuinely attentive. My seasonal skin flare-ups are far more manageable now.",
-  },
-];
-
-const PATIENT_REVIEWS_ROW_2: TestimonialType[] = [
-  {
-    authorName: "Mitesh Solanki",
-    authorTagline: "Family Care · Mayani Chowk",
-    category: "Family Care",
-    avatarTone: "bg-[#e2e7eb] text-[#354c5a]",
-    verified: true,
-    quote:
-      "Clean clinic right near Mayani Chowk and very courteous staff. You never feel hurried when asking questions.",
-  },
-  {
-    authorName: "Aarti Pandya",
-    authorTagline: "Child Health · Rajkot",
-    category: "Child Health",
-    avatarTone: "bg-[#e1ece5] text-[#046c4b]",
-    verified: true,
-    quote:
-      "Dr. Vijay explains remedies in plain Gujarati and English so parents actually understand what to observe at home.",
-  },
-  {
-    authorName: "Sanjay Bhatt",
-    authorTagline: "Chronic Care · Kalawad Road",
-    category: "Chronic Care",
-    avatarTone: "bg-[#ebe2de] text-[#6c4134]",
-    verified: true,
-    quote:
-      "I appreciated how carefully my existing medicines were noted before starting anything new. Very responsible approach.",
-  },
-  {
-    authorName: "Foram Jadeja",
-    authorTagline: "Skin & Allergy · Rajkot",
-    category: "Skin & Allergy",
-    avatarTone: "bg-[#eee4d3] text-[#6d5228]",
-    verified: true,
-    quote:
-      "Dust allergy bothered me for years. Consistent follow-ups and practical daily advice helped settle it gently.",
-  },
-  {
-    authorName: "Jignesh Vora",
-    authorTagline: "Family Care · Rajkot",
-    category: "Family Care",
-    avatarTone: "bg-[#e2e7eb] text-[#354c5a]",
-    verified: true,
-    quote:
-      "Simple instructions, fair timings morning and evening, and honest guidance on when a follow-up is really needed.",
-  },
-  {
-    authorName: "Payal Chauhan",
-    authorTagline: "Child Health · Gundawadi",
-    category: "Child Health",
-    avatarTone: "bg-[#e1ece5] text-[#046c4b]",
-    verified: true,
-    quote:
-      "Our daughter actually looks forward to her visits here. Calm, warm and patient with young kids every time.",
-  },
-];
-
 export default function ReviewsSection() {
+  const {clinic,PATIENT_REVIEWS_ROW_1,PATIENT_REVIEWS_ROW_2}=useSite();
   const reduced = useReducedMotion();
   const [category, setCategory] = useState<Category>("All");
   const [paused, setPaused] = useState(false);

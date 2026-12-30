@@ -478,10 +478,10 @@ export function processStock(
   task: Task,
   f: Fields,
   now = new Date(),
+  actor = c.staff[0]?.name || c.doctor.name,
 ) {
   const at = now.toISOString(),
-    today = clinicDay(now),
-    actor = c.staff[0]?.name || c.doctor.name;
+    today = clinicDay(now);
   const p = c.pharmacy!;
   const catalog = c.medicineCatalog!;
   // Work on a detached store snapshot. Publish only once every validation has passed.

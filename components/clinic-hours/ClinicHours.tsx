@@ -1,4 +1,5 @@
 "use client";
+import {useSite} from "../SitePreview";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -47,6 +48,7 @@ function Trace() {
   );
 }
 export default function ClinicHours() {
+  const {hours}=useSite();
   const root = useRef<HTMLElement>(null),
     stage = useRef<HTMLDivElement>(null),
     modal = useRef<HTMLDialogElement>(null);
@@ -60,8 +62,8 @@ export default function ClinicHours() {
   const reduced = useReducedMotion();
   const now = useISTTime();
   const selected = chosen ?? now?.day ?? 0;
-  const day = now ? daySchedule(now, (selected - now.day + 7) % 7) : null;
-  const status = now ? availability(now) : null;
+  const day = now ? daySchedule(now, (selected - now.day + 7) % 7,hours) : null;
+  const status = now ? availability(now,hours) : null;
   const onLive = useCallback(() => setLive(true), []),
     onFail = useCallback(() => setFailed(true), []);
   const show = live && !failed;

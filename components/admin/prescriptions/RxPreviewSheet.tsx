@@ -126,12 +126,12 @@ export function RxPreviewSheet({
       >
         <div>
           {!isPrePrinted ? (
-            <header className={`mb-4 border-b-2 pb-3 ${accentBorder}`}>
+            <header className={`rx-letterhead mb-4 border-b-2 pb-3 ${accentBorder}`}>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   {settings.showLogo && (
                     <Image
-                      src="/images/clinic-logo.png"
+                      src="/images/aastha-clinic-icon.png"
                       alt={doctor.clinicName}
                       width={42}
                       height={42}
@@ -316,13 +316,13 @@ export function RxPreviewSheet({
         {isPrePrinted ? (
           <div style={{ height: `${settings.headerHeightMm}mm` }} />
         ) : (
-          <header className={`mb-3.5 border-b-2 pb-3 ${accentBorder}`}>
+          <header className={`rx-letterhead mb-3.5 border-b-2 pb-3 ${accentBorder}`}>
             <div className={`flex flex-col gap-1 ${alignClass}`}>
               <div className="flex w-full items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   {settings.showLogo && (
                     <Image
-                      src="/images/clinic-logo.png"
+                      src="/images/aastha-clinic-icon.png"
                       alt={doctor.clinicName}
                       width={isA5 ? 38 : 48}
                       height={isA5 ? 38 : 48}

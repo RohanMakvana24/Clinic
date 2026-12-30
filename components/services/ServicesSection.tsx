@@ -1,5 +1,6 @@
 "use client";
 
+import {useSite} from "../SitePreview";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { DEFAULT_SERVICE, SERVICES } from "@/lib/services-data";
@@ -20,6 +21,7 @@ import "./services.css";
 const AnatomyScene = dynamic(() => import("../three/AnatomyScene"), { ssr: false });
 
 export default function ServicesSection() {
+  const {services}=useSite();
   const [index, setIndex] = useState(DEFAULT_SERVICE);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const [near, setNear] = useState(false);
@@ -100,10 +102,10 @@ export default function ServicesSection() {
   // Centralised state → scene.
   useEffect(() => {
     const rt = runtime.current;
-    rt.service = SERVICES[index];
+    rt.service = services[index];
     rt.reduced = reduced;
     rt.input.wake();
-  }, [index, reduced]);
+  }, [index, reduced, services]);
 
   // Lazy-mount near the viewport; render only while the stage is visible and
   // the tab is shown (the hero canvas suspends the same way).
@@ -142,7 +144,7 @@ export default function ServicesSection() {
     reduced,
   );
 
-  const service = SERVICES[index];
+  const service = services[index];
 
   return (
     <section
@@ -157,7 +159,7 @@ export default function ServicesSection() {
         <ServicesHeader />
         <div ref={track} className="svc-track">
           <div ref={stage} className="svc-stage">
-            <ServiceNavigation services={SERVICES} index={index} onSelect={navigate} />
+            <ServiceNavigation services={services} index={index} onSelect={navigate} />
 
             <div className="svc-view" data-live={live} data-failed={failed}>
               <div
@@ -188,7 +190,7 @@ export default function ServicesSection() {
             </div>
 
             <ServiceDetails
-              services={SERVICES}
+              services={services}
               index={index}
               prevIndex={prevIndex}
               reduced={reduced}

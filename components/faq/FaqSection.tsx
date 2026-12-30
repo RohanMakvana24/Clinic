@@ -3,104 +3,15 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, Plus, Search, X } from "lucide-react";
 import { editorial } from "@/app/fonts";
-import { clinic } from "@/lib/clinic-data";
+import {useSite} from "../SitePreview";
 import "./faq.css";
 
-type FaqCategory = "All" | "Visits" | "Medicines" | "Care";
-
-type FaqItem = {
-  id: string;
-  label: string;
-  category: Exclude<FaqCategory, "All">;
-  q: string;
-  a: string;
-  note?: string;
-  tags: string;
-  related: readonly number[];
-};
-
+import type { FaqCategory,FaqItem } from "@/lib/site-copy";
 const CATEGORIES: readonly FaqCategory[] = [
   "All",
   "Visits",
   "Medicines",
   "Care",
-];
-
-// Demo copy: general guidance, awaiting the doctor's review.
-const FAQS: readonly FaqItem[] = [
-  {
-    id: "appointments",
-    label: "Appointments",
-    category: "Visits",
-    q: "Do I need an appointment?",
-    a: "Booking ahead keeps your waiting time short. Send a request from the Contact section; walk-ins are seen during clinic hours when time allows.",
-    note: `${clinic.weekdays} · ${clinic.sunday}`,
-    tags: "book booking slot walk in timing hours open",
-    related: [1, 6],
-  },
-  {
-    id: "first-visit",
-    label: "First visit",
-    category: "Visits",
-    q: "How long does a first consultation take?",
-    a: "Longer than a follow-up. Homeopathic case-taking covers your symptoms, history, sleep, appetite and mood, so plan for some extra time. Follow-ups are shorter.",
-    tags: "time duration long minutes case taking",
-    related: [6, 4],
-  },
-  {
-    id: "medicines",
-    label: "Medicines",
-    category: "Medicines",
-    q: "Can I keep taking my current medicines?",
-    a: "Do not stop any medicine another doctor has prescribed without speaking to them first. Tell the doctor about everything you take, so your treatment can be planned around it.",
-    tags: "allopathy tablets stop continue together other",
-    related: [6, 3],
-  },
-  {
-    id: "diet",
-    label: "Diet",
-    category: "Medicines",
-    q: "Are there food rules with remedies?",
-    a: "Some remedies come with simple instructions, such as leaving a gap after eating or drinking before a dose. The doctor will tell you exactly what applies to you.",
-    tags: "food eat drink coffee onion garlic restrictions dose",
-    related: [4, 2],
-  },
-  {
-    id: "results",
-    label: "Results",
-    category: "Care",
-    q: "How soon will I feel better?",
-    a: "It differs from person to person, and depends on the complaint and how long you have had it. Your progress is reviewed at every follow-up visit.",
-    tags: "results improve better quick fast follow up progress",
-    related: [1, 3],
-  },
-  {
-    id: "age-groups",
-    label: "Age groups",
-    category: "Care",
-    q: "Can children and older adults be seen?",
-    a: "The doctor assesses every patient individually. A parent or guardian should come with children, and older patients are welcome to bring a family member.",
-    tags: "kids child baby elderly senior parents family",
-    related: [0, 2],
-  },
-  {
-    id: "what-to-bring",
-    label: "What to bring",
-    category: "Visits",
-    q: "What should I bring to my visit?",
-    a: "Previous reports, prescriptions and a list of medicines you take now. A note of when your symptoms began and what changes them helps too.",
-    tags: "documents reports prescription papers carry",
-    related: [1, 2],
-  },
-  {
-    id: "emergencies",
-    label: "Emergencies",
-    category: "Care",
-    q: "What if it is an emergency?",
-    a: "For a medical emergency, go to the nearest hospital or call 108 straight away. The clinic is for consultations during its working hours.",
-    tags: "urgent emergency ambulance accident 108 serious",
-    related: [0, 5],
-  },
 ];
 
 const formatIndex = (index: number) => String(index + 1).padStart(2, "0");
@@ -115,6 +26,7 @@ function matchesQuery(item: FaqItem, normalizedQuery: string) {
 }
 
 export default function FaqSection() {
+  const {clinic,FAQS}=useSite();
   const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [category, setCategory] = useState<FaqCategory>("All");
@@ -132,7 +44,7 @@ export default function FaqSection() {
           (category === "All" || item.category === category) &&
           matchesQuery(item, normalizedQuery),
       ),
-    [category, normalizedQuery],
+    [category, normalizedQuery, FAQS],
   );
 
   const openFaq = (index: number, focus = false) => {

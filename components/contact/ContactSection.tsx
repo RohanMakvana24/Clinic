@@ -14,14 +14,15 @@ import {
 } from "lucide-react";
 import { editorial } from "@/app/fonts";
 import { useISTTime } from "@/hooks/useISTTime";
-import { clinic } from "@/lib/clinic-data";
+import {useSite} from "../SitePreview";
 import { availability } from "@/lib/clinic-schedule";
 import PulseMap from "./PulseMap";
 import "./contact.css";
 
 export default function ContactSection() {
+  const {clinic,hours}=useSite();
   const now = useISTTime();
-  const status = now ? availability(now) : null;
+  const status = now ? availability(now,hours) : null;
   const [copied, setCopied] = useState(false);
 
   async function copyAddress() {

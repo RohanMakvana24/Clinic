@@ -10,3 +10,15 @@ export function allowed(role: Role, path: string) {
     /^\/admin\/(pharmacy|inventory|purchases|suppliers)(\/|$)/.test(root)
   );
 }
+
+export const roleKey = "aastha_demo_role";
+export function currentRole(): Role {
+  try {
+    return (
+      roles.find((r) => r === window.sessionStorage.getItem(roleKey)) ??
+      "Doctor"
+    );
+  } catch {
+    return "Doctor";
+  }
+}

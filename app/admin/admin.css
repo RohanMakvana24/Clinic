@@ -370,10 +370,26 @@
 }
 
 @media print {
+  /* Keep the receipt in normal flow so a long payment can span pages. */
+  body:not(.admin-printing-center):has(.payment-receipt-sheet) :has(.payment-receipt-sheet) > :not(.payment-receipt-sheet):not(:has(.payment-receipt-sheet)) {
+    display: none !important;
+  }
+  body:not(.admin-printing-center) .admin-shell-main:has(.payment-receipt-sheet),
+  body:not(.admin-printing-center) .admin-shell-main :has(.payment-receipt-sheet),
+  .payment-receipt-sheet {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+  .payment-receipt-sheet > div { max-width: 100%; }
+
   .admin-print-hidden,
   .admin-sidebar-desktop,
   .admin-toast,
-  header {
+  header:not(.rx-letterhead) {
     display: none !important;
   }
 

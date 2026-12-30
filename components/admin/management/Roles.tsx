@@ -2,23 +2,25 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { roles, allowed, type Role } from "@/lib/admin-roles";
+import {
+  roles,
+  allowed,
+  currentRole,
+  roleKey as key,
+  type Role,
+} from "@/lib/admin-roles";
 import { clinicDay } from "@/lib/admin-pharmacy";
 import { getKolkataHHMM } from "@/lib/admin-queue";
 import { useClinicStore } from "../ClinicStoreProvider";
 import { Paper } from "../pharmacy/Controls";
 import "../pharmacy/pharmacy.css";
-const key = "aastha_demo_role";
+
 function subscribe(cb: () => void) {
   window.addEventListener(key, cb);
   return () => window.removeEventListener(key, cb);
 }
 export function useRole() {
-  return useSyncExternalStore(
-    subscribe,
-    () => roles.find((r) => r === sessionStorage.getItem(key)) ?? "Doctor",
-    () => "Doctor" as Role,
-  );
+  return useSyncExternalStore(subscribe, currentRole, () => "Doctor" as Role);
 }
 export function RolePicker() {
   const role = useRole(),

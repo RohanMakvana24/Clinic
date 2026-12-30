@@ -3,34 +3,35 @@
 import FuzzyCritterFooter from "@/components/ui/fuzzy-critter-footer";
 import { APPOINTMENT_HREF, NAV_ITEMS } from "@/components/navigation/nav-items";
 import { useISTTime } from "@/hooks/useISTTime";
-import { clinic } from "@/lib/clinic-data";
+import { useSite } from "../SitePreview";
 import { directions } from "@/lib/doctor-chapters";
 import "./footer.css";
 
-const columns = [
-  {
-    title: "Explore",
-    links: NAV_ITEMS.map(({ label, id }) => ({ label, href: "#" + id })),
-  },
-  {
-    title: "Your visit",
-    links: [
-      { label: "Book Appointment", href: APPOINTMENT_HREF },
-      { label: "Patient Reviews", href: "#reviews" },
-      { label: "Questions", href: "#faq" },
-      { label: "Get directions", href: directions },
-    ],
-  },
-  {
-    title: "Clinic hours",
-    links: [clinic.weekdays, clinic.sunday].map((label) => ({
-      label,
-      href: "#clinic-timings",
-    })),
-  },
-];
-
 export default function Footer() {
+  const { clinic } = useSite();
+  const columns = [
+    {
+      title: "Explore",
+      links: NAV_ITEMS.map(({ label, id }) => ({ label, href: "#" + id })),
+    },
+    {
+      title: "Your visit",
+      links: [
+        { label: "Book Appointment", href: APPOINTMENT_HREF },
+        { label: "Patient Reviews", href: "#reviews" },
+        { label: "Questions", href: "#faq" },
+        { label: "Get directions", href: directions },
+      ],
+    },
+    {
+      title: "Clinic hours",
+      links: [clinic.weekdays, clinic.sunday].map((label) => ({
+        label,
+        href: "#clinic-timings",
+      })),
+    },
+  ];
+
   const now = useISTTime();
   const year = now ? new Date(now.date).getUTCFullYear() + " " : "";
 
