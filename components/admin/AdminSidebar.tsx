@@ -1,5 +1,7 @@
 "use client";
 
+import { useScrollLock } from "./ui/useScrollLock";
+
 import { ChevronDown, LogOut, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -328,17 +330,22 @@ export function AdminSidebar({
 }: AdminSidebarProps) {
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
-  // Close mobile drawer on Escape and lock body scroll while open
+  useScrollLock(mobileOpen);
   useEffect(() => {
     if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Match lg:hidden so a hidden drawer never keeps the desktop page locked.
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    if (desktop.matches) {
+      onCloseMobile();
+      return;
+    }
+    desktop.addEventListener("change", onCloseMobile);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onCloseMobile();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      desktop.removeEventListener("change", onCloseMobile);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [mobileOpen, onCloseMobile]);

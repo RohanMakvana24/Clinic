@@ -28,7 +28,7 @@ export function Tabs({
     return (
       <div
         role="tablist"
-        className={`inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-[#e5e9ec] bg-[#f3f6f5] p-1 ${className}`}
+        className={`inline-flex max-w-full items-center gap-1 overflow-x-auto overflow-y-hidden rounded-lg border border-[#e5e9ec] bg-[#f3f6f5] p-1 ${className}`}
       >
         {items.map((item) => {
           const Icon = item.icon;
@@ -67,7 +67,7 @@ export function Tabs({
   return (
     <div
       role="tablist"
-      className={`flex items-center gap-5 overflow-x-auto border-b border-[#e5e9ec] ${className}`}
+      className={`flex items-center gap-5 overflow-x-auto overflow-y-hidden border-b border-[#e5e9ec] ${className}`}
     >
       {items.map((item) => {
         const Icon = item.icon;
@@ -79,7 +79,7 @@ export function Tabs({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(item.id)}
-            className={`relative -mb-px inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-2 pb-3 pt-1 text-[13.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#046c4b] ${
+            className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-2 pb-3 pt-1 text-[13.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#046c4b] ${
               active
                 ? "border-[#046c4b] text-[#046c4b]"
                 : "border-transparent text-[#5c696d] hover:text-[#162123]"

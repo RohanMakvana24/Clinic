@@ -1,5 +1,7 @@
 "use client";
 
+import { useScrollLock } from "./useScrollLock";
+
 import { AlertTriangle, X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "./Button";
@@ -30,16 +32,14 @@ export function Modal({
   children,
   footer,
 }: ModalProps) {
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onClose]);
@@ -113,16 +113,14 @@ export function SideDrawer({
   children,
   footer,
 }: SideDrawerProps) {
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onClose]);

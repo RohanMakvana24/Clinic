@@ -1,5 +1,7 @@
 "use client";
 
+import { useScrollLock } from "./ui/useScrollLock";
+
 import {
   ArrowRight,
   CalendarCheck,
@@ -72,13 +74,11 @@ export function GlobalSearchPalette({ onClose }: GlobalSearchPaletteProps) {
   );
   const [activeIndex, setActiveIndex] = useState(0);
 
+  useScrollLock(true);
   useEffect(() => {
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 20);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     return () => {
       window.clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
     };
   }, []);
 
